@@ -127,6 +127,29 @@ function fitted(person) {
     : own.copy(person).scale(scale.setScalar(much)).setPosition(spot.x, spot.y, spot.z);
 }
 
+// After dark everybody goes home. `whereAtNight` gives where somebody is by now and how they move, or null for somebody who
+// stays as they are, or false for somebody who is in bed. It draws what they left behind by itself. See going-home.js.
+let whereAtNight = null;
+export const sendHome = (find) => (whereAtNight = find);
+/** Those who are up all night are drawn as they are. */
+export function awake(draw) {
+  const atNight = whereAtNight;
+  whereAtNight = null;
+  draw();
+  whereAtNight = atNight;
+}
+
+/** Somebody who works, at the size they have on the land. Everybody who goes home at night is drawn by this. */
+export function drawWorker(person, pose, look = LOOKS.plain, headSize = 1) {
+  const now = whereAtNight?.(person, pose, drawHeld);
+  if (now) {
+    ({ person, pose } = now);
+  }
+  if (now !== false) {
+    drawTownsperson(person, pose, look, headSize);
+  }
+}
+
 export function drawThing(person, thing) {
   const there = fitted(person);
   if (there) {
@@ -196,13 +219,14 @@ function wear(person, name, bone, up) {
 
 // `look` is one from src/movement/looks.js, or nothing for a plain worker.
 export function drawPerson(person, pose, look, headSize) {
-  const sent = whereTo?.(person);
+  // Whoever is in bed when an enemy comes stays indoors.
+  const sent = whereAtNight ? null : whereTo?.(person);
   if (sent) {
     ({ person, pose } = sent);
   }
   const there = sent !== false && fitted(person);
   if (there) {
-    drawTownsperson(there, pose, look, headSize);
+    drawWorker(there, pose, look, headSize);
   }
 }
 

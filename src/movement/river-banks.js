@@ -2,7 +2,8 @@
 // In the flood the edge moves up to the end of the fields, and people and boats move with it.
 import { godGoesBy } from "./festivals.js";
 import { groundHeight } from "../art/ground.js";
-import { drawScene } from "../art/small-scenes.js";
+import { drawScene, onTheLand } from "../art/small-scenes.js";
+import { shineAt } from "../art/moving-lights.js";
 import { putThing } from "../art/river-life-models.js";
 import { clamp, TAU } from "../lib/maths.js";
 import { riverZ } from "../map/geography.js";
@@ -197,6 +198,8 @@ export function animateFishingBoats(time, busy) {
         putThing("canoe", x, y - 0.03, z, heading, [1.25, 1.1, 1.05]);
       }
       const deck = y + (felucca ? 0.1 : 0.04);
+      const [lampX, lampZ] = onTheLand([x + ahead * 0.34, z]);
+      shineAt(lampX, y + 0.11, lampZ, 1.1);
       if (peopleShow(spot.x)) {
         const beat = time * 3 + number;
         twoFishermen({ x, ahead, away: spot.side * away, heading, deck, number, beat });

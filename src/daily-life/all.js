@@ -42,7 +42,7 @@ wallsAre((x, z) => {
   return squares.get(key)(x, z);
 });
 
-export function animateDailyLife(time, keptClear) {
+export function animateDailyLife(time, keptClear, lateTime = time) {
   startSplashes();
   startCloths();
   startLooking();
@@ -75,7 +75,7 @@ export function animateDailyLife(time, keptClear) {
     const { size } = landMemory().cities[index];
     const content = city.folk >= CONTENT;
     if (content) {
-      animateSeason(index, own, number + 60, keptClear);
+      animateSeason(index, own, number + 60, keptClear, lateTime + index * 23);
     }
     // At the start of the flood, the whole country drank for Hathor.
     const feast = season === FLOOD && month === 1 && content ? 1 : 0;

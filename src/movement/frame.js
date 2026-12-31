@@ -34,6 +34,9 @@ import { animateFarmers, animateTownsfolk } from "./land-people.js";
 import { animateWakes } from "./wakes.js";
 import { animateRiverLife } from "./river-life.js";
 import { animateSettlements } from "./settlement-people.js";
+import { startNight } from "./going-home.js";
+import { awake } from "./skeleton.js";
+import { night, passNight } from "./night-clock.js";
 import { landHoldsStill, landTime } from "./raid-clock.js";
 import { animateHeldPeople, animateWalkers, finishCrowd, startCrowd } from "./people.js";
 
@@ -50,11 +53,16 @@ export function drawFrame(seconds) {
   startBoats();
   startThings(seconds);
   // While a city is being taken the people nearby have other things to do than their work.
-  const theirTime = landTime(seconds, time);
-  const theirSeconds = landHoldsStill() ? 0 : seconds;
+  // At night they are at home. Those who are up anyway go by `lateTime`.
+  passNight(seconds, day.at, landHoldsStill());
+  const lateTime = landTime(seconds, time, night.is);
+  const theirTime = lateTime - night.slept;
+  const theirSeconds = landHoldsStill() || night.is ? 0 : seconds;
+  const buildersSeconds = night.is ? 0 : seconds;
   startCrowd();
+  startNight();
   animateWalkers(theirSeconds, theirTime);
-  animateHeldPeople(time);
+  awake(() => animateHeldPeople(time));
   animateDockCrowds(theirSeconds, theirTime);
   animateDropRing(seconds, time);
   animateDust(seconds);
@@ -65,15 +73,17 @@ export function drawFrame(seconds) {
   animateFarmers(theirSeconds, theirTime);
   animateTownsfolk(theirTime);
   animateSettlements(theirTime);
-  animateCityBuilders(seconds, time);
+  animateCityBuilders(buildersSeconds, time - night.slept);
   animateGreatWalls(seconds);
   animateWallBuilders(theirSeconds, theirTime);
-  animateArrivals(theirSeconds, theirTime);
-  animateRaisingGods(seconds, time);
-  animateAtABuilding(seconds, time);
-  animateRiverLife(theirSeconds, theirTime, seconds, time);
+  awake(() => {
+    animateArrivals(seconds, lateTime);
+    animateRaisingGods(seconds, time);
+    animateAtABuilding(seconds, time);
+  });
+  animateRiverLife(theirSeconds, theirTime, seconds, time, lateTime);
   animateCityPeople(time);
-  animateTorchBearers(time);
+  awake(() => animateTorchBearers(time));
   finishCrowd();
   animateRiverBoats(seconds, time);
   animateBarge(realSeconds);

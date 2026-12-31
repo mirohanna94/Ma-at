@@ -15,6 +15,8 @@ import { unevenness } from "../map/land-spots.js";
 import { RUN } from "../map/torch-ways.js";
 import { state } from "../rules/state.js";
 import { view } from "./camera.js";
+import { shineAt } from "../art/moving-lights.js";
+import { night as bedtime } from "./night-clock.js";
 import { childLook, townLook } from "./looks.js";
 import { jobPose, walkPose } from "./poses.js";
 import { drawTownsperson } from "./skeleton.js";
@@ -59,13 +61,15 @@ function gather(plan) {
     const number = NUMBERS + plan.index * 1000 + i;
     const size = CITIZEN_SIZE * (0.94 + unevenness(number, 1) * 0.12);
     const luck = unevenness(number, 5);
-    list.push({ ...one, number, luck, size, look: townLook(number), behind: 0 });
+    const sleepy = unevenness(number, 11);
+    list.push({ ...one, number, luck, sleepy, size, look: townLook(number), behind: 0 });
     // Some of them take a child along.
     if (one.goal !== "stay" && unevenness(number, 8) < 0.2) {
       list.push({
         ...one,
         number,
         luck,
+        sleepy,
         size: size * CHILD,
         look: childLook(number),
         child: true,
@@ -108,8 +112,40 @@ function turnBack(one, time) {
   }
 }
 
+// ---- At night ----
+
+const WATCHMEN = 0.035; // of them, with a torch
+const TO_BED = 5; // seconds, between the first and the last who go home
+const GET_UP = 9;
+const HOMEWARDS = 0.8; // how much faster they walk at dusk
+const DUSK = 20; // seconds
+
+const watches = (one) => !one.child && one.goal !== "stay" && one.sleepy < WATCHMEN;
+function isInBed(one) {
+  const { is, bed, up } = bedtime;
+  return is && (up < 0 ? bed > one.sleepy * TO_BED : up < one.sleepy * GET_UP);
+}
+
+// Everybody turns round for home when it gets dark, and sets out from there in the morning. The watchmen fetch a torch.
+function keepHours(one, time) {
+  const inBed = isInBed(one);
+  if (inBed === !!one.inBed) {
+    return;
+  }
+  one.inBed = inBed;
+  if (one.goal === "stay") {
+    return;
+  }
+  if (inBed) {
+    turnBack(one, time);
+  } else if (one.gone) {
+    const round = roundOf(one);
+    one.skips = (one.skips ?? 0) + round - wrapped(time + one.luck * 977, round);
+  }
+}
+
 // Those who stand about in the squares run into the nearest house. Says whether they are inside, and moves them on their way.
-function hide(one, { plan, size }, isAfraid, seconds, spot) {
+function hide(one, { plan, size }, isAfraid, seconds, spot, pace) {
   if (!one.refuge) {
     if (!isAfraid) {
       return false;
@@ -122,7 +158,7 @@ function hide(one, { plan, size }, isAfraid, seconds, spot) {
   }
   const { x, z } = one.refuge;
   const far = Math.hypot(x - spot.x, z - spot.z);
-  one.out = Math.max(0, Math.min(far, one.out + (isAfraid ? RUN : -PACE) * seconds));
+  one.out = Math.max(0, Math.min(far, one.out + (isAfraid ? pace : -PACE) * seconds));
   const isInside = one.out === far;
   if (one.out > 0) {
     spot.turn = Math.atan2((x - spot.x) * (isAfraid ? 1 : -1), (z - spot.z) * (isAfraid ? 1 : -1));
@@ -200,15 +236,19 @@ export function animateCityPeople(time) {
         turnBack(one, time + city.hurry + (one.skips ?? 0));
       }
     }
+    keepHours(one, time + (city.hurry ?? 0) + (one.skips ?? 0));
     const spot = whereNow(one, time + (city.hurry ?? 0), plan.facing);
+    if (watches(one) && spot.atHome) {
+      one.torch = one.inBed;
+    }
     // Whoever has lost their house, or is afraid, stays inside the next time they get home.
     // While builders are at work on the temple, nobody goes there to pray.
-    const stays = one.luck < away || (one.goal === "temple" && isBuilding);
+    const stays = one.luck < away || (one.goal === "temple" && isBuilding) || (one.inBed && !watches(one));
     if (stays !== !!one.gone && (spot.atHome || !one.seen) && one.goal !== "stay") {
       one.gone = stays;
     }
     if (one.goal === "stay") {
-      one.gone = hide(one, city, stays, one.seen ? seconds : 99, spot);
+      one.gone = hide(one, city, stays, one.seen ? seconds : 99, spot, night ? RUN : PACE * (1 + HOMEWARDS));
     }
     one.seen = true;
     if (one.gone) {
@@ -216,6 +256,10 @@ export function animateCityPeople(time) {
     }
     const { x, z, turn, walked, job, load } = spot;
     const runs = !!night;
+    if (one.torch) {
+      const [ahead, high] = [0.17 * one.size, 0.6 * one.size];
+      shineAt(x + Math.sin(turn) * ahead, STREET_LEVEL + high, z + Math.cos(turn) * ahead, 7 * one.size);
+    }
     place.position.set(x, STREET_LEVEL, z);
     place.rotation.set(0, turn, 0);
     place.scale.setScalar(one.size * (one.child ? 1 : one.look.size));
@@ -223,15 +267,17 @@ export function animateCityPeople(time) {
     if (reach && withJoints < MOST_WITH_JOINTS && Math.hypot(x - view.x, z - lookZ) < reach) {
       withJoints++;
       const beat = time + one.number;
-      const pose = job
-        ? jobPose(job, beat * 2)
-        : walkPose(
-            walked / (STRIDE * one.size * (runs ? 2 : 1)),
-            runs ? 1.3 : 1,
-            one.child || runs ? undefined : load,
-            beat,
-            runs,
-          );
+      const pose = one.torch
+        ? walkPose((walked ?? 0) / (STRIDE * one.size), job ? 0 : 1, "torch", beat)
+        : job
+          ? jobPose(job, beat * 2)
+          : walkPose(
+              walked / (STRIDE * one.size * (runs ? 2 : 1)),
+              runs ? 1.3 : 1,
+              one.child || runs ? undefined : load,
+              beat,
+              runs,
+            );
       drawTownsperson(place.matrix, pose, one.look, one.child ? CHILD_HEAD : 1);
     } else {
       const crowd = one.look.body === "woman" ? women : men;
@@ -246,7 +292,9 @@ export function animateCityPeople(time) {
       const isBuilding = city.temple?.built < 1;
       const night = nightOf(city);
       // Time goes faster for people who run.
-      city.hurry = (city.hurry ?? 0) + (night ? seconds * (RUN / PACE - 1) : 0);
+      const goesHome = bedtime.is && bedtime.up < 0 && bedtime.bed < DUSK;
+      city.hurry =
+        (city.hurry ?? 0) + (night ? seconds * (RUN / PACE - 1) : goesHome ? seconds * HOMEWARDS : 0);
       people.forEach((one) => show(one, city, away, isBuilding, night));
     }
   }
