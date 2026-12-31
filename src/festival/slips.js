@@ -1,6 +1,7 @@
 // What people let slip at the festival, to somebody in a borrowed cloak. It's always true, because it comes from what is
 // really going on in the game: a plot, a tax that was kept back, something that a city can't forget, a lie, or a child who
 // has followed the pharaoh there. When there's nothing to give away, they tell a story of their own.
+import { letsSlip } from "./held.js";
 import { peopleAreCareful, theyWereListenedTo } from "./rules.js";
 import { CAREFUL, SLIPS, STORIES } from "./text.js";
 import { clamp } from "../lib/maths.js";
@@ -276,9 +277,15 @@ export function whatIsHeard(city, many) {
   );
   // What matters most comes first, and it isn't the same thing every year.
   const first = kinds.includes("plot") ? ["plot"] : [];
-  const rest = kinds.filter((kind) => kind !== "plot").sort(() => random() - 0.5);
+  // Somebody may name their own god where they ought to name the city's (held.js).
+  const god = letsSlip(city);
+  const rest = [...kinds.filter((kind) => kind !== "plot"), ...(god ? ["god"] : [])].sort(
+    () => random() - 0.5,
+  );
   return [
-    ...[...first, ...rest].slice(0, many - 1).map((kind) => () => KINDS[kind].tell(city)),
+    ...[...first, ...rest]
+      .slice(0, many - 1)
+      .map((kind) => () => (kind === "god" ? god : KINDS[kind].tell(city))),
     () => aStory(told),
   ];
 }

@@ -2,7 +2,9 @@
 // gods. It imports nothing but the state, so that anybody can listen without the two needing each other.
 //
 //   onFestival(({ god, city, size, turn }) => ...)     `size` is 1 for one city, and 2 for all of Egypt. `city` is null then
-//   askAboutGods({ isBanned, followersOf, letsSlip })  answers instead of the plain ones below
+//   askAboutGods({ isBanned, followersOf, letsSlip })  answers instead of the plain ones below. `letsSlip(city)` gives what
+//                                                      somebody at a lamp says who names their own god, or null. It has the
+//                                                      same shape as the others in slips.js: { who, mood, text, answers }
 import { state } from "../rules/state.js";
 
 const listeners = [];
@@ -14,7 +16,7 @@ const answers = { ...plain };
 export const askAboutGods = (better) => Object.assign(answers, better);
 export const isBanned = (god) => answers.isBanned(god);
 export const followersOf = (god, city) => answers.followersOf(god, city);
-export const letsSlip = (who) => answers.letsSlip(who);
+export const letsSlip = (city) => answers.letsSlip(city);
 
 /** Missing until the winemakers have spoken of one. docs/STATE.md says what is in it. */
 export const festivalStore = () => (state.festival ??= { count: 0 });

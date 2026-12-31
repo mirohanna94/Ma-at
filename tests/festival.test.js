@@ -338,3 +338,13 @@ test("nothing that was written is never said", () => {
   lines(text).forEach((line) => assert.doesNotMatch(line, /\bking\b|—|camel|hack/i));
   assert.ok(NOTES);
 });
+
+test("somebody at a lamp can give their own god away", async () => {
+  const { whatIsHeard } = await import("../src/festival/slips.js");
+  const line = { who: "vizier", mood: "calm", text: "By Anubis, that's good.", answers: [] };
+  held.askAboutGods({ letsSlip: (city) => (city === MEMPHIS ? line : null) });
+  const said = (city) => whatIsHeard(city, 3).map((next) => next().text);
+  assert.ok(said(MEMPHIS).includes(line.text));
+  assert.ok(!said(BUBASTIS).includes(line.text));
+  held.askAboutGods({ letsSlip: () => null });
+});
