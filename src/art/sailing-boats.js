@@ -49,8 +49,8 @@ export function shapeOf(faces) {
 const mirrored = ([x, y, z]) => [-x, y, z];
 
 // A hull from cross-sections. Along the boat `part` goes from 0 at the back to 1 at the front, and `beam`, `foot` and
-// `rim` say how wide, how low and how high it is there.
-function hull({ from, to, steps, beam, foot, rim, planks, edge, deck, sink }) {
+// `rim` say how wide, how low and how high it is there. `bands` are painted rows: the colours that take turns along each.
+export function hull({ from, to, steps, beam, foot, rim, planks, bands = {}, edge, deck, sink }) {
   const rows = 6;
   const faces = [];
   const section = (step) => {
@@ -73,7 +73,8 @@ function hull({ from, to, steps, beam, foot, rim, planks, edge, deck, sink }) {
     for (let row = 0; row < rows; row++) {
       // Short planks laid like bricks, as Herodotus saw it done.
       const plank = Math.floor((step + (row % 2)) / 2);
-      const colour = row === rows - 1 ? edge : planks[(row * 3 + plank * 5) % planks.length];
+      const wood = planks[(row * 3 + plank * 5) % planks.length];
+      const colour = row === rows - 1 ? edge : (bands[row]?.[step % bands[row].length] ?? wood);
       const side = [here[row], here[row + 1], next[row + 1], here[row], next[row + 1], next[row]];
       add(side, colour);
       add(side.map(mirrored).toReversed(), colour);

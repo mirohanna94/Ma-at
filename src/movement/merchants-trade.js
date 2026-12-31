@@ -2,6 +2,7 @@
 // be sold abroad. Every load is carried by hand, from the boat to the stack and from the stack to the boat, so nothing comes or
 // goes by itself. If no other guild has anything to sell, they only have their own linen, and there's less of it.
 import { groundHeight } from "../art/ground.js";
+import { MERCHANT_DECK } from "../art/merchant-boat.js";
 import { putThing } from "../art/river-life-models.js";
 import { asHigh, COUNTRY, inTheScene, onTheLand } from "../art/small-scenes.js";
 import { BANK_TOP } from "../art/water.js";
@@ -10,8 +11,9 @@ import { clamp, lerp } from "../lib/maths.js";
 import { riverZ } from "../map/geography.js";
 import { riverHalfWidth } from "../map/river-shape.js";
 import { at, put, work } from "./bank-work.js";
-import { carryOneByOne } from "./one-by-one.js";
-import { standingHeight, waterTop } from "./river-people.js";
+import { boatman } from "./boatman.js";
+import { carryOneByOne, tripsOf } from "./one-by-one.js";
+import { drawAtWork, standingHeight, waterTop } from "./river-people.js";
 import { goodsBoat } from "./river-traffic.js";
 
 const WARES = {
@@ -49,11 +51,15 @@ const waitsFirst = (spots) => (person) => spots(IN_THE_YARD.length - 1 - person)
 const LOADS = 8;
 const OWN_LOADS = 4;
 const IN_A_ROW = 4;
+const BOATMANS = 9; // his number, after the eight who carry and the one who writes
 const BOAT = 0.55; // along the bank
 const ASHORE = 0.12; // from the water, where there's no boat
-const AFLOAT = 0.36; // from the bank to the middle of the boat
+const AFLOAT = 0.44; // from the bank to the middle of the boat
 const BOARDS = { from: 0.3, to: -0.24 }; // the landing, seen from where the bank begins
-const DECK = 0.09;
+// In the boat, from her middle towards the landing: where somebody stands, where the goods are, and where he rests under the awning.
+const BOATMAN = 0.17;
+const CARGO = -0.17;
+const IN_THE_SHADE = [-0.84, -0.02];
 const STEP = 0.14; // how far the step in front of the landing reaches, where the land is lower than the rim of the bank
 const WAY_BACK = 0.8; // along the bank, beside those who load
 const LANE = 0.27; // between two people who load side by side
@@ -61,6 +67,7 @@ const LAYER = 0.13;
 const WALKS = 0.55; // as in one-by-one.js
 const BENDING = 2; // seconds, to pick something up and put it down
 const DONE_BY = 44;
+const EACH = 2.1; // seconds between two of them, so that whoever is in the boat keeps up
 
 const sizeOf = (name) => SIZES[name] ?? 1;
 
@@ -133,15 +140,29 @@ function quayOf(place, time) {
   drawLanding(at, bends, top, ground);
   const y = waterTop() + Math.sin(time * 1.3) * 0.006;
   const [boatX, boatZ] = at(0, -AFLOAT);
-  putThing("canoe", boatX, asHigh(boatX, boatZ, y), boatZ, Math.PI / 2 - bends, [1.6, 1.3, 1.6]);
+  putThing("merchantBoat", boatX, asHigh(boatX, boatZ, y), boatZ, Math.PI / 2 - bends);
+  const deck = y + MERCHANT_DECK * COUNTRY;
+  const up = (sceneX, sceneZ, high) => asHigh(sceneX, sceneZ, deck + high * COUNTRY);
+  const onDeck = (along, across, high) => {
+    const [sceneX, sceneZ] = at(along, -AFLOAT + across * COUNTRY);
+    return [sceneX, sceneZ, up(sceneX, sceneZ, high)];
+  };
+  const [landX, landZ] = at(0, 0);
+  const lies = (n, layer) => onDeck(slot(n), CARGO, layer * LAYER);
   return {
     at,
     heightAt,
-    lies: (n, layer) => {
-      const [lieX, lieZ] = at(slot(n), -AFLOAT);
-      const high = asHigh(lieX, lieZ, y) + DECK + layer * LAYER;
-      return [lieX, lieZ, high - standingHeight(lieX, lieZ)];
+    aboard: {
+      spot: onDeck,
+      up,
+      slot,
+      faces: Math.atan2(landX - boatX, landZ - boatZ),
+      lane: BOATMAN,
+      // He holds things out halfway between his own hands and those of whoever stands on the landing.
+      raise: clamp((top - deck) / COUNTRY / 2, 0, 0.24),
+      rests: IN_THE_SHADE,
     },
+    lies,
     stands: (n) => at(slot(n), BOARDS.to + 0.05),
     past: (n) => at(slot(n), BOARDS.from + STEP),
     wayBack: [at(WAY_BACK, BOARDS.from + STEP), at(WAY_BACK, BOARDS.to + 0.05)],
@@ -181,7 +202,7 @@ const load = (place, things, number, lies) => ({
   count: things.length,
   people: carriersFor(place, things.length, lies),
   number,
-  setsOff: (person) => person * 1.3 + layerOf(person) * 2.6, // when the row before has left
+  setsOff: (person) => person * EACH + layerOf(person) * 2.6, // when the row before has left
   rests: (person) => RESTS[person % RESTS.length],
   thing: (n) => things[n],
   size: (n) => sizeOf(things[n]),
@@ -190,14 +211,28 @@ const load = (place, things, number, lies) => ({
 // Those with empty hands walk round the others, so that they never meet.
 const besideTheStacks = (place) => at(place, 1.35, 0.25);
 
+// Whoever is in the boat hands the things over, or takes them. Without a boat there's nobody.
+function carryOver(age, number, { aboard }, inTheBoat, unloads, options) {
+  if (!aboard) {
+    carryOneByOne(age, options);
+    return;
+  }
+  const trips = tripsOf(options);
+  const slot = (n) => aboard.slot(unloads ? otherEnd(n) : n);
+  const man = boatman(age, trips, unloads, { ...aboard, slot, lies: inTheBoat }, number + BOATMANS);
+  carryOneByOne(age, { ...options, trips, helps: { [unloads ? "from" : "to"]: man.thingAt } });
+  man.draw();
+}
+
 // The top ones come out first.
 function unload(place, things, number, time, age) {
   const quay = quayOf(place, time);
   const { lies, stands, past, wayBack, heightAt } = quay;
   const top = layerOf(things.length - 1);
-  carryOneByOne(age, {
+  const inTheBoat = (n) => lies(otherEnd(n), top - layerOf(n));
+  carryOver(age, number, quay, inTheBoat, true, {
     ...load(place, things, number, lies),
-    from: (n) => lies(otherEnd(n), top - layerOf(n)),
+    from: inTheBoat,
     to: stacked(place),
     waitsAt: waitsFirst(byTheWater(quay)),
     restsAt: inTheYard(place),
@@ -228,7 +263,11 @@ export const merchantsAtWork = [
   (place, number, time) => {
     const beat = time * 3 + number;
     const things = waresNow();
-    quayOf(place, time);
+    const { aboard } = quayOf(place, time);
+    if (aboard) {
+      const [x, z, y] = aboard.spot(...aboard.rests, 0);
+      drawAtWork(x, z, aboard.faces, "sit", number + BOATMANS, beat, { y });
+    }
     showStack(place, things);
     put("scales", place, 0, -0.1);
     [-0.85, 0.85].forEach((along, i) => {
@@ -245,10 +284,11 @@ export const merchantsAtWork = [
     const quay = quayOf(place, time);
     const { lies, stands, past, wayBack, heightAt } = quay;
     const toTheYard = [...wayBack].reverse();
-    carryOneByOne(age, {
+    const inTheBoat = (n) => lies(n, layerOf(n));
+    carryOver(age, number, quay, inTheBoat, false, {
       ...load(place, things, number, lies),
       from: (n) => stacked(place)(next(n)),
-      to: (n) => lies(n, layerOf(n)),
+      to: inTheBoat,
       waitsAt: waitsFirst(inTheYard(place)),
       restsAt: byTheWater(quay),
       stands: { to: stands },
@@ -266,7 +306,7 @@ export const merchantsAtWork = [
   (place, number, time, age) => {
     const beat = time * 3 + number;
     const count = clamp(waresNow().length, OWN_LOADS, LOADS);
-    const things = Array.from({ length: count }, (_, n) => FROM_ABROAD[n % FROM_ABROAD.length]);
+    const things = Array.from({ length: count }, (_, n) => FROM_ABROAD[placeInRow(n) % FROM_ABROAD.length]);
     unload(place, things, number, time, age);
     work(place, -0.45, 0.95, [1, 0], "write", number + 8, beat);
   },

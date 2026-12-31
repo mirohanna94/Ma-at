@@ -419,6 +419,9 @@ const boats = [
       },
     })),
   },
+  models("merchant-boat", "boats", "Merchants’ boat", [["Tied up at their landing", "merchantBoat"]], {
+    az: 1.1,
+  }),
   models("reed-boat", "boats", "Reed boat", [["Fishermen’s boat", "canoe"]], { az: 1.1 }),
   {
     id: "barge",
