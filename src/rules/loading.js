@@ -16,7 +16,7 @@ export const boatsLoading = () =>
   state.fleet ? fleet().boats.filter((boat) => loadsOn(boat).some(notGoneYet)) : [];
 // A boat that's already on the river, or shut in a harbour, can't take anything.
 export const boatsAtTheQuay = () =>
-  state.fleet ? fleet().boats.filter((boat) => loadsOn(boat).every(notGoneYet)) : [];
+  state.fleet ? fleet().boats.filter((boat) => !boat.waits && loadsOn(boat).every(notGoneYet)) : [];
 export const goodsOn = (boat) => loadsOn(boat).filter(notGoneYet);
 // What goes without her: by felucca, or on foot.
 export const goodsWithoutBoat = (by) => goodsLeaving().filter((load) => load.by === by);
@@ -74,7 +74,7 @@ export function putOnBoat(load, boat) {
     return 0;
   }
   takeFrom(load, amount);
-  add(load, amount, { by: "boat", boat: boat.id, months: monthsByBoat(load.from, load.to) });
+  add(load, amount, { by: "boat", boat: boat.id, months: monthsByBoat(load.from, load.to, boat) });
   setAway(boat);
   return amount;
 }
@@ -127,7 +127,11 @@ export function splitTheGold(boat) {
     const byBoat = other ? Math.min(half, roomOn(other)) : 0;
     if (byBoat >= 0.05) {
       takeFrom(load, byBoat);
-      add(load, byBoat, { by: "boat", boat: other.id, months });
+      add(load, byBoat, {
+        by: "boat",
+        boat: other.id,
+        months: monthsByBoat(load.from, load.to, other),
+      });
       setAway(other);
       moved += byBoat;
     }
