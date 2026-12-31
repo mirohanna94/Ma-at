@@ -144,3 +144,47 @@ In the game since 2026-12-29.
   `src/movement/torch-bearers.js` draws it. The first torch of a raid lands at `FIRE` in `src/movement/raid-clock.js`, so the
   words on the map and the fall of Osiris fit it. The scene lasts 25 seconds.
 - Not done: raiders who are beaten off never get as far as this, and nobody fights them in the streets yet.
+
+## Walking into the other eight cities
+
+Asked for on 2026-12-30: "Each one should be enterable like Thebes. With quarters and stuff". Not started.
+
+Today all nine can be sailed to and have a stay, but only Thebes brings the camera down into the streets and puts signs on its
+places. The other eight are a list of places in a window over the map (`src/events/city-stay.js`, where `visitThebes` is the only
+city with `drawn`). `src/ui/city-view.js` is written for Thebes alone: its places, `GREAT_CITY`, and its flights. All nine already
+grow on the map, so each can be entered where it stands.
+
+### Guilds shape the city
+
+Asked for on 2026-12-30: each city should feel distinct, "perhaps having a guild does a lot to shape what a city's insides looks
+like", so that "we should just make the guilds about the city designs". One district is designed for each guild, and the guilds a
+city has decide how it looks. Not started.
+
+- Most of the drawing exists. `src/cities/quarters.js` and `more-quarters.js` have a quarter for every trade, made for the older
+  Thebes, which is no longer opened. They have to be brought into the growing cities, in their style and at their size. What the
+  masters say is in `src/text/guild-quarters.js`.
+- Suggested, not decided: a city keeps its own god's temple and its own land, so that two cities with the same guild still differ,
+  and a district grows or empties as its guild rises or fades.
+- Suggested, not decided: one sign for each guild that can be seen across the map, which could be where its district begins.
+  Weavers: dyed cloth on roofs. Smiths: smoke, and a glow at night. Winemakers: green arbours and stacked jars. Papyrus makers:
+  pale sheets drying. Boatmen: a half-built hull on the bank. Woodcutters: log piles. Builders: ramps and scaffolding. Artisans:
+  half-carved statues. Miners: donkey trains and heaps of ore. Merchants: awnings and foreign boats. Soldiers: shields along the
+  walls. Scribes: a quiet court of people writing. Physicians: a herb garden with people waiting. Keepers of the dead: bare white
+  walls, and a line of lamps at night.
+- Open: what a city without a guild looks like inside. Without an answer to that, the young cities would still look alike.
+
+### The god shapes it too
+
+Asked for on 2026-12-30: each god has three facets, picked differently in each game, for a city and for a person. A city can love
+Hathor for wine or for another reason, so the god is only "a bit of a tell". What a city's people love in their god also changes
+how the city looks: a warrior town of Osiris differs from a warrior town of another god. Not started. Which facets there are
+belongs to the plan for people's own gods. How they look belongs here.
+
+- Suggested, not decided: the guild decides which districts stand there, and the god's facet decides what runs through all of them:
+  colours, what hangs over doors, small shrines, animals in the streets, and what people do in front of the temple. Then each
+  guild and each facet is drawn once, and nobody has to draw every pair.
+- Suggested example, a warrior town of Osiris. If they love him for the dead, there are stones for the fallen with lamps at night.
+  If they love him for the grain that comes back, there are green beds and barley at the doors of the barracks.
+- Asked: "do the people as a whole have a slider?" Today a city only has what it thinks of the pharaoh and what it remembers
+  (`src/rules/city-moods.js`). It has no character of its own. Suggested, not decided: the facet is that character, so the look of
+  a town is the clue to it, and nothing is shown as a number.

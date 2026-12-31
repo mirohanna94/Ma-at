@@ -4927,7 +4927,9 @@ canvas.signs {
   overflow: hidden;
   pointer-events: none;
 }
-.citysign {
+/* only the word and its light can be tapped, because the room around them covers other signs */
+.citysign span,
+.citysign::after {
   pointer-events: auto;
 }
 .incity :is(#tags, #news, #foot, #more, #turn, #marks, #landnews) {
@@ -4987,6 +4989,8 @@ canvas.signs {
   color: #ffe2a0;
 }
 .citysign span {
+  margin: -5px -8px;
+  padding: 5px 8px;
   transform: translateY(calc(-1 * var(--up, 0px)));
 }
 .citysign::before {
@@ -5026,6 +5030,10 @@ canvas.signs {
 }
 #citysigns.flying .citysign {
   opacity: 0;
+}
+#citysigns.flying .citysign span,
+#citysigns.flying .citysign::after,
+.citysign.off::after {
   pointer-events: none;
 }
 @media (min-aspect-ratio: 1/1) {
