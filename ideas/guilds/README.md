@@ -354,7 +354,7 @@ Not built, and to be asked about first: scribes and keepers of the dead making f
 
 ## Weavers and papyrus makers
 
-**Status:** built on a branch (2026-12-30), waiting for a yes. Agreed on 2026-12-30.
+**Status:** in the game, approved 2026-12-31. Agreed on 2026-12-30.
 
 Asked for, on the weavers: while the guild exists all boats carry big, bright, whole sails and go faster, and without it they're
 small and patched. No second kind of linen, "it'll just be a visual representation rather than being a secondary source to

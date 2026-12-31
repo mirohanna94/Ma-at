@@ -10,7 +10,7 @@ import { addBody, finishBodies, MOST_BODIES, startBodies } from "../art/people-b
 import { farPeople, farWomen, MOST_FAR_PEOPLE, MOST_TOOLS, tools } from "../art/people-models.js";
 import { camera, renderer, world } from "../art/stage.js";
 import { clamp } from "../lib/maths.js";
-import { BODY_SCALE, open, places, poseBody, turns } from "./body-poses.js";
+import { BODY_SCALE, inPalm, open, places, poseBody, turns } from "./body-poses.js";
 import { view } from "./camera.js";
 import { BONES } from "./bones.js";
 import { LOOKS, SKIN } from "./looks.js";
@@ -134,9 +134,12 @@ export function drawThing(person, thing) {
   }
 }
 
+// What a hand closes around without a tool of its own: the scene draws it, or it is about to be picked up.
+const NOT_DRAWN = ["heldElsewhere", "emptyPalm"];
+const IN_PALM = 0.006; // how far out of the fist a stone sits
 function drawHeld(person, { name: usual, at, direction, size = 1 }) {
   const name = usual === "shield" && clothes ? clothes.shield : usual;
-  if (counts[name] < MOST_TOOLS) {
+  if (!NOT_DRAWN.includes(name) && counts[name] < MOST_TOOLS) {
     putTool(name, person, pointAlong(at, direction, 1).scale(sized.setScalar(size)));
   }
 }
@@ -233,6 +236,10 @@ export function drawTownsperson(person, pose, look = LOOKS.plain, headSize = 1) 
     wear(person, clothes.head, BONES.head, HEAD_DOWN);
   }
   for (let i = 0; i < pose.held; i++) {
-    drawHeld(person, pose.things[i]);
+    const thing = pose.things[i];
+    if (thing.palm !== null) {
+      inPalm(thing.at, thing.palm, look.body, IN_PALM);
+    }
+    drawHeld(person, thing);
   }
 }

@@ -30,7 +30,8 @@ const JOBS = (
   "eat drink pourBeer laugh laughSitting haggle haggleSitting takeSheet rollUp stoop handOver weighOut flute clap dance wrestle punt " +
   "clappers count " +
   "haggleWithBread haggleWithFish haggleWithCloth haggleWithGreens waitForBuyers fanFlies foldedArms circle lying " +
-  "embrace"
+  "embrace weaveAcross weaveAcrossOpposite weaveUpright joinThread spin stripStalk hammerSitting hammerOnGround " +
+  "blowPipe poundStone rubStone poundGrain tread"
 ).split(" ");
 // These are done once, in so many seconds, and their time goes from 0 to 1.
 const ONCE = {
@@ -44,6 +45,10 @@ const ONCE = {
   "putDown:linenBale:0.25": 1.5,
 };
 
+// And for these it goes from 0 to 100.
+const TO_A_HUNDRED = { pullUp: 2.4, heatPiece: 4.4, reachStone: 1, tongsLift: 1.2, tongsLay: 1 };
+Object.assign(ONCE, TO_A_HUNDRED);
+
 const EVERYBODY = [
   ...[...JOBS, ...Object.keys(ONCE)].map((job) => [job, "man"]),
   ...WOMEN.map((job) => [job, "woman"]),
@@ -55,7 +60,9 @@ for (const [job, body] of EVERYBODY) {
     const seconds = ONCE[job] ?? 30;
     for (let picture = 0; picture < PICTURES * seconds; picture++) {
       const passed = picture / PICTURES;
-      const time = ONCE[job] ? passed / seconds : 100 + passed * (OWN_PACE[job] ?? 3);
+      const time = ONCE[job]
+        ? (passed / seconds) * (TO_A_HUNDRED[job] ? 100 : 1)
+        : 100 + passed * (OWN_PACE[job] ?? 3);
       poseBody(jobPose(job, time), body);
       const now = { places: places.slice(), turns: turns.slice() };
       if (before) {

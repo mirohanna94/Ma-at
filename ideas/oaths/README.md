@@ -46,7 +46,7 @@ with ten reigns each.
 
 ## 2. Who your pharaoh is decides what you can say
 
-**Asked for ("pretty materially").** Built on a branch, waiting for a yes to go into the game.
+**Asked for ("pretty materially").** In the game, approved 2026-12-31.
 
 - **Answers disappear.** Somebody gentle never sees "Have him beaten", and somebody timid never sees "I'll lead them
   myself". An answer that pulls hard is hidden from everybody who leans the other way, and one that pulls less only from

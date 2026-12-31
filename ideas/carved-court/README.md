@@ -50,7 +50,7 @@ The pictures are made by `tools/carve-walls/court_boats.py`.
 
 Asked for on 2026-12-30: the two ways out that were only words get pictures like everybody else on the wall, a palace for walking
 through it and a moon for slipping out. Rolled-up scrolls were added the same day, because there was no way from the wall to the
-scribe. Built on 2026-12-30, and waiting for a verdict (`ways-out.jpg`).
+scribe. Approved on 2026-12-31 (`ways-out.jpg`).
 
 - All four stand on one line at the foot of the wall, also on a phone. The moon loses its paint once you've been out.
 - The scrolls turn the camera to the scribe. Whoever came from the wall goes back to the wall afterwards, and not to the Nile.
@@ -85,4 +85,4 @@ how they look now.
 The turn to the scribe used to end at a blank wall, and then the scribe's room was suddenly there. Yousef, on the clip: "a reaaaally ugly
 cut". Now there is a painted door in the left wall of the court. Through it you see the real room, with the scribe at work, and the camera
 goes in through the door, over the scribe's shoulder and down to the scrolls in one move, and out again the same way. The old wall over
-the shelves is the game's own carving of scribes counting the harvest, from the tomb of Menna. Not live yet.
+the shelves is the game's own carving of scribes counting the harvest, from the tomb of Menna. Approved (2026-12-31).

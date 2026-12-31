@@ -5,7 +5,7 @@ themselves.
 
 ![They stand half up to reach for the water](rowing.jpg)
 
-**Built, waiting for a verdict:**
+**In the game, approved 2026-12-31:**
 
 - Twelve real people row, with the same bodies as everybody else on the map. They wear white cloth, with blue ribbons on one
   side of the barge and red ones on the other.
