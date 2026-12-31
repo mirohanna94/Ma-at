@@ -5,8 +5,10 @@ import { clamp, lerp } from "../lib/maths.js";
 import { GIZA_SHIFT } from "../map/geography.js";
 import { blend, darkness, DAY_LASTS, FIRST, lightFrom, lookAt, NOON, shadowsEvery } from "./hours.js";
 import { showSky } from "./sky.js";
+import { setSoftShade } from "./soft-shade.js";
 import { skyLight, stage, sunLight } from "./stage.js";
 import { shadowsMoved } from "./still-shadows.js";
+import { wallsUpClose } from "./worn.js";
 
 export const day = { at: FIRST, dark: 0, gloom: 0 };
 
@@ -90,6 +92,8 @@ export function lightTheLand(seconds, { x, z, distance, zoom, inside, clear = 0 
   skyLight.color.copy(now.sky);
   skyLight.groundColor.copy(now.ground);
   skyLight.intensity = now.sheen * lerp(0.2, 1, left) * lerp(1, CLEAR.sheen, sharp);
+  setSoftShade(clear * (1 - inside) * (1 - day.dark * 0.4));
+  wallsUpClose.value = clear * (1 - inside);
   stage.background.copy(now.haze);
   stage.fog.color.copy(now.haze);
   showSky(seconds, clear * (1 - inside), now.haze, day.dark);

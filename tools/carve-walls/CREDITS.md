@@ -30,6 +30,16 @@ Davies in 1965, Charles K. Wilkinson in 1986).
 | barber      | [A Barber at Work and Men Waiting Their Turn](https://www.metmuseum.org/art/collection/search/557688)                   | Nina de Garis Davies   | 30.4.40          | spare       |
 | wine-stores | [Wine and Papyrus for the Treasuries of Amun, Tomb of Rekhmire](https://www.metmuseum.org/art/collection/search/544627) | Charles K. Wilkinson   | 30.4.151         | spare       |
 
+## The temple of Ptah at Memphis
+
+`ptah_temple.py` makes `src/assets/temple/ptah-temple.webp`, the scene on the temple's gates. No generative AI was used.
+
+- The scene is put together as on a [relief of a temple of Ptah](https://www.metmuseum.org/art/collection/search/545851) (Met
+  64.285, Public Domain), where the pharaoh strikes an enemy in front of the god.
+- Ptah is traced from an [ancient artist's sketch of him](https://www.metmuseum.org/art/collection/search/549255) (Met
+  14.6.213, Public Domain). The sketch has only outlines. The colours are the ones usual for him, and were added by us.
+- The pharaoh and his enemy are those of the wall `smiting-kush`, and the frieze is that of the wall `horus`.
+
 ## The court menu
 
 The people carved in the court menu (`public/court/`) come from the same kind of copies, also marked Public Domain (CC0)
@@ -103,11 +113,11 @@ They stand beside the boat, and are made by `court_ways.py`. Nobody painted the 
 find free pictures of, so the palace is a rich man's house. The holes in its plaster are closed with the colour of the wall beside them.
 The moon and the scrolls come from small objects, so only their shapes are real: they are drawn again and painted flat, as on a wall.
 
-| Picture | What it really is                                                                    | Met picture                                                                                              | Accession number                |
-| ------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- | ------------------------------- |
-| palace  | The house of Nebamun, with date palms, copied by Charles K. Wilkinson           | [Nebamun Supervising Estate Activities](https://www.metmuseum.org/art/collection/search/545114)          | 30.4.57                         |
-| moon    | The full moon in a crescent, on a baboon's head, 664–332 BC                           | [Amulet of a Baboon Wearing a Lunar Disk](https://www.metmuseum.org/art/collection/search/550995)        | 68.170                          |
-| scrolls | Drawn after faience models of papyrus rolls from the tomb of Thutmose IV             | [Model of Papyrus Roll](https://www.metmuseum.org/art/collection/search/544838)                          | 30.8.32, and also 30.8.33 and 34 |
+| Picture | What it really is                                                        | Met picture                                                                                       | Accession number                 |
+| ------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- | -------------------------------- |
+| palace  | The house of Nebamun, with date palms, copied by Charles K. Wilkinson    | [Nebamun Supervising Estate Activities](https://www.metmuseum.org/art/collection/search/545114)   | 30.4.57                          |
+| moon    | The full moon in a crescent, on a baboon's head, 664–332 BC              | [Amulet of a Baboon Wearing a Lunar Disk](https://www.metmuseum.org/art/collection/search/550995) | 68.170                           |
+| scrolls | Drawn after faience models of papyrus rolls from the tomb of Thutmose IV | [Model of Papyrus Roll](https://www.metmuseum.org/art/collection/search/544838)                   | 30.8.32, and also 30.8.33 and 34 |
 
 ## The wall of a hungry year
 

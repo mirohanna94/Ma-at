@@ -30,8 +30,18 @@ import {
   WAYS,
 } from "./fallen-houses.js";
 import { buildCityWall, buildTemple, buildTempleGods } from "./great-temple.js";
+import { showCarvings } from "./temple-carvings.js";
 import { wearDown, WEARS_DOWN } from "./worn.js";
-import { addMesh, box, builtMaterial, copiesMade, material, models, paintedMaterial } from "./shapes.js";
+import {
+  addMesh,
+  box,
+  builtMaterial,
+  copiesMade,
+  material,
+  models,
+  paintedMaterial,
+  stoneMaterial,
+} from "./shapes.js";
 import { world } from "./stage.js";
 import { wallSoFar } from "./wall-rows.js";
 import { GROUND_NAMES, GROUND_WORK, groundPicture } from "./city-ground.js";
@@ -381,9 +391,11 @@ function allInRows(group) {
     }
     before = share;
     works ??= meshesIn(group).map((mesh) =>
-      mesh.material === builtMaterial && !mesh.userData.isTree
+      (mesh.material === builtMaterial || mesh.material === stoneMaterial) && !mesh.userData.isTree
         ? buildInRows(mesh, { rows: TEMPLE_ROWS, colour: "#d8bd8c" })
-        : { set: (built) => comesLast(mesh, built) },
+        : mesh.userData.isCarving
+          ? { set: (built) => showCarvings(mesh, clamp((built - 0.9) / 0.1, 0, 1)) }
+          : { set: (built) => comesLast(mesh, built) },
     );
     works.forEach((work) => work.set(share));
   };

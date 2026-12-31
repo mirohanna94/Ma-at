@@ -16,6 +16,7 @@ import "../../src/main.js";
 import { landKinds } from "../../src/art/land-models.js";
 import { box, builtMaterial, cylinder, material, paintedMaterial } from "../../src/art/shapes.js";
 import { showState } from "../../src/art/show-state.js";
+import { drawLand } from "../../src/art/soft-shade.js";
 import { camera, renderer, stage } from "../../src/art/stage.js";
 import { view, viewGoal } from "../../src/movement/camera.js";
 import { drawFrame } from "../../src/movement/frame.js";
@@ -219,7 +220,7 @@ globalThis.film = {
       if (shadowsNext) {
         // Without a graphics card, houses that have just changed can come out black in the picture that also draws shadows.
         renderer.shadowMap.autoUpdate = false;
-        renderer.render(stage, camera);
+        drawLand();
       }
     }
     return document.getElementById("c").toDataURL("image/jpeg", 0.93).split(",")[1];

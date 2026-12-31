@@ -97,6 +97,8 @@ export const MEMPHIS_VIEWS = {
     ["Streets", -5.6, 1.4, 4.4, 0.5, 0.3],
     ["Market", -7, 4, 4.6, 0.55, -0.2],
     ["From the river", -0.5, 3, 15, 0.175, 0.42],
+    ["Temple", -1.1, 4.4, 5.6, 0.36, 0.3],
+    ["Hall", 5.6, 10, 5, 0.42, 0.1],
   ].map(([name, u, v, d, el, az]) => ({
     name,
     set: () => memphisWith(["builders", "weavers"]),

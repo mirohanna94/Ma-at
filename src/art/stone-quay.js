@@ -4,7 +4,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { HOUSE_SIZE } from "../map/city-plan.js";
 import { BANK } from "../map/district-ground.js";
 import { GOLD, sloping } from "./city-parts.js";
-import { addMesh, box, builtMaterial, cylinder } from "./shapes.js";
+import { addMesh, box, cylinder, stoneMaterial } from "./shapes.js";
 import { aged } from "./worn.js";
 
 const STONE = "#dcc79c";
@@ -57,12 +57,12 @@ export function buildQuay({ toMap, facing, reachedAt }, floor) {
     const shape = aged(
       // It ages from its foot up, and the foot is under the water.
       mergeGeometries(parts.map((part) => (part.index ? part.toNonIndexed() : part))).translate(0, down, 0),
-      { much: 0.003 },
+      { much: 0 },
     ).translate(0, -down, 0);
     const { x, z } = toMap(u, BANK);
     const [before, after] = [toMap(u - 0.5, BANK), toMap(u + 0.5, BANK)];
     const bend = Math.atan2(before.z - after.z, after.x - before.x); // the bank isn't quite straight
-    const mesh = addMesh(shape, builtMaterial, x, floor, z, facing + bend);
+    const mesh = addMesh(shape, stoneMaterial, x, floor, z, facing + bend);
     mesh.scale.setScalar(HOUSE_SIZE);
     return { mesh, from };
   };

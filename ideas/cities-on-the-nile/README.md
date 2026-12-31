@@ -227,10 +227,10 @@ scale down to a phone version later". An ordinary laptop or MacBook is the measu
   little less sharp by itself (`src/art/steady-speed.js`).
 - Not done: clouds' shadows over the land, soft shade in every corner, and the same look for the rest of the map.
 - Not tested on a real laptop.
-- To do when Memphis is made properly: real Egyptian carvings on the temple, no block figures. Yousef: "Your temple does not have proper
-  Egyptian drawings on it". Now `strikingPharaoh` in `src/art/city-parts.js` draws them from boxes. A good source is the
-  [relief of a temple of Ptah with Haremhab striking an enemy](https://www.metmuseum.org/art/collection/search/545851) (Met, public
-  domain), and `public/walls/smiting-*.webp` are already ours.
+- Real Egyptian carvings on the temple instead of block figures (Yousef: "Your temple does not have proper Egyptian drawings on it"):
+  `src/art/temple-carvings.js`, made by `tools/carve-walls/ptah_temple.py`. The old pharaoh's temple next door has them too.
+- Soft shade in corners and under roofs: `src/art/soft-shade.js`, only down in the town, and never on a phone or a tablet.
+- Walls up close: plaster with bare brick, or cut stone (`closeWalls` in `src/art/worn.js`).
 - The look stays stylized and never aims for photoreal (Yousef, after going through Memphis).
 
 ## The ground under a city (2026-12-31)

@@ -20,7 +20,7 @@ import { drawSailors } from "./sail-crews.js";
 import { startThings } from "../art/river-life-models.js";
 import { animateSails } from "../art/sails.js";
 import { animateFlood, colourGrass, growCrops } from "../art/seasons.js";
-import { camera, renderer, stage } from "../art/stage.js";
+import { drawLand } from "../art/soft-shade.js";
 import { lightLamps } from "../art/town-lamps.js";
 import { waterClock } from "../art/water.js";
 import { showWind } from "../art/wind.js";
@@ -111,6 +111,6 @@ export function drawFrame(seconds) {
   blowSand(view.x, riverZ(view.x) * 0.6 + view.z);
   lightLamps(day.dark);
   if (!throughTheDoor()) {
-    renderer.render(stage, camera);
+    drawLand();
   }
 }

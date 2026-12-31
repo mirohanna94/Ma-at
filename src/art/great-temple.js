@@ -6,8 +6,9 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { column, cornice, GOLD, LIMEWASH, mast, obelisk, pylon, silo, sloping } from "./city-parts.js";
 import { CITY_LOOKS, ownThings, terracedTemple } from "./city-buildings.js";
 import { godShapes, goldenLook } from "./gods.js";
-import { addMesh, box, builtMaterial } from "./shapes.js";
+import { addMesh, box, builtMaterial, stoneMaterial } from "./shapes.js";
 import { world } from "./stage.js";
+import { carvingsOn } from "./temple-carvings.js";
 import { aged } from "./worn.js";
 import { chance } from "../lib/chance.js";
 import { HOUSE_SIZE } from "../map/city-plan.js";
@@ -39,7 +40,14 @@ function wall(x0, z0, x1, z1) {
   return parts;
 }
 
-function greatTemple() {
+// The gates of a great temple and of a small one.
+const GREAT_GATES = [
+  { z: 0, width: 4, height: 2.5, depth: 0.62, fine: 1 },
+  { z: -2.9, width: 3.3, height: 1.9, depth: 0.5, fine: 1 },
+];
+const SMALL_GATES = [{ z: 0, width: 3.2, height: 1.9, depth: 0.5, fine: 0.9 }];
+
+function greatTemple(carved) {
   const parts = [
     ...wall(-HALF, 0, -1.9, 0),
     ...wall(1.9, 0, HALF, 0),
@@ -47,8 +55,7 @@ function greatTemple() {
     ...wall(-HALF, 0, -HALF, BACK),
     ...wall(HALF, 0, HALF, BACK),
     box(7, 0.02, 8.8, PAVING, 0, 0, -4.4),
-    ...pylon({ z: 0, width: 4, height: 2.5, depth: 0.62, stone: STONE, fine: 1 }),
-    ...pylon({ z: -2.9, width: 3.3, height: 1.9, depth: 0.5, stone: STONE, fine: 1 }),
+    ...GREAT_GATES.flatMap((gate) => pylon({ ...gate, stone: STONE, carved })),
   ];
   for (const side of [-1, 1]) {
     parts.push(
@@ -107,10 +114,10 @@ function greatTemple() {
   return parts;
 }
 
-function smallTemple(stone) {
+function smallTemple(stone, carved) {
   const parts = [
     box(4.6, 0.02, 6, PAVING, 0, 0, -2.2),
-    ...pylon({ z: 0, width: 3.2, height: 1.9, depth: 0.5, stone, fine: 0.9 }),
+    ...SMALL_GATES.flatMap((gate) => pylon({ ...gate, stone, carved })),
     box(2.6, 0.95, 1.7, STONE, 0, 0, -2.9),
     ...cornice(2.6, 1.7, BLUE, 0, 0.95, -2.9),
     box(1.7, 0.7, 1.1, STONE, 0, 0, -4.2),
@@ -134,32 +141,41 @@ const STONES = [STONE, "#f1e6cc", "#e2a78f"];
 // `kind` is "small" or "great". The temple of one of the other cities has that city's own things in front of it: `city` is its id.
 export function buildTemple(kind, number = 0, city = "wst") {
   const own = city !== "wst";
+  const carved = yardsOf(city).length > 0;
   const name = kind + (kind === "small" ? number % 3 : "") + (own ? city : "");
   if (!shapes[name]) {
     const stone = own ? CITY_LOOKS[city].stone : STONES[number % 3];
-    const parts = kind === "small" ? (city === "abd" ? stepsOfOsiris() : smallTemple(stone)) : greatTemple();
+    const parts =
+      kind === "small"
+        ? city === "abd"
+          ? stepsOfOsiris()
+          : smallTemple(stone, carved)
+        : greatTemple(carved);
     if (own) {
       parts.push(...inFront(city, kind === "small" ? 1.5 : 1.9));
     }
     // A town that you walk into has a landing and paving of its own (stone-quay.js).
-    if (!yardsOf(city).length && (own || kind === "great")) {
+    if (!carved && (own || kind === "great")) {
       parts.push(...landing(kind));
     }
     const trees = parts.filter(({ userData }) => userData.isTree);
     shapes[name] = {
-      // Sharp light would show every bend in the walls of a town that you walk into.
+      // Sharp light would show every bend in the walls of a town that you walk into, and every crack between their pieces.
       built: aged(
         mergeGeometries(parts.filter(({ userData }) => !userData.isTree)),
-        yardsOf(city).length ? { much: 0.002 } : {},
+        carved ? { much: 0 } : {},
       ),
       trees: trees.length ? aged(mergeGeometries(trees)) : null,
     };
   }
   const group = new Group();
   const { built, trees } = shapes[name];
-  addMesh(built, builtMaterial, 0, 0, 0, 0, group);
+  addMesh(built, carved ? stoneMaterial : builtMaterial, 0, 0, 0, 0, group);
   if (trees) {
     addMesh(trees, builtMaterial, 0, 0, 0, 0, group).userData.isTree = true;
+  }
+  if (carved) {
+    carvingsOn(group, kind === "small" ? SMALL_GATES : GREAT_GATES);
   }
   return group;
 }
