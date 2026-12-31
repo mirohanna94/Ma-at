@@ -2,7 +2,8 @@
 import { nameTheHome } from "../palace/name.js";
 import { inUnits } from "../text/amounts.js";
 import { drawFace } from "../art/faces.js";
-import { carvedFace } from "../art/forty-faces.js";
+import { carvedFace, crownedFace } from "../art/forty-faces.js";
+import { wearsCrown } from "../regalia/store.js";
 import { addCarving } from "../art/carved-face.js";
 import { bandsFor, groundFor, pieceOfStone } from "../art/grounds.js";
 import { byId, make } from "../lib/dom.js";
@@ -116,7 +117,8 @@ async function fillDialog(scene) {
     wallShown = picture ? scene.wall : undefined;
   }
   const person = personFor(scene.who) || personFor("vizier");
-  const faceIn = (mood) => carvedFace(scene.who, person, mood);
+  const crowned = wearsCrown(scene.who);
+  const faceIn = (mood) => (crowned ? crownedFace : carvedFace)(scene.who, person, mood);
   const face = faceIn(scene.mood);
   const picture = face && (await readyPicture(face));
   if (face) {
@@ -127,6 +129,7 @@ async function fillDialog(scene) {
   byId("card").classList.toggle("unseen", !!scene.unseen);
   byId("dlg").hidden = false;
   drawPortrait(scene, person, picture);
+  byId("card").classList.toggle("crowned", crowned && !!picture && !scene.unseen);
   byId("nm").textContent = person.n;
   byId("nm").append(make("small", "", person.r + (person.nick ? ", “" + person.nick + "”" : "")));
   byId("txt").textContent = inUnits(scene.kind === "crown" ? scene.text : say(scene.text));

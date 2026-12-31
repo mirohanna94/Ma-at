@@ -109,4 +109,13 @@ export function carvedFace(who, person, mood = "calm") {
   return `faces/${face}-${mood}-${paint}`;
 }
 
+// The same face under the crown of the great wife. Only the faces of great ladies have one, from tools/real-faces/make_crown.py.
+export function crownedFace(who, person, mood) {
+  const file = carvedFace(who, person, mood);
+  return file && CROWNED.includes(file.slice("faces/".length).split("-")[0])
+    ? file.replace("faces/", "faces/crowned-")
+    : file;
+}
+export const CROWNED = KINDS.lady;
+
 export const EVERY_FACE = PAINTS;
