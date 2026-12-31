@@ -15,6 +15,7 @@ import {
 import { lotsOf } from "../map/growing-cities.js";
 import { freeLand, THEBAN_TEMPLE } from "../map/land-spots.js";
 import { fieldEdge, riverHalfWidth, standsOnIsland } from "../map/river-shape.js";
+import { landingLiesAt } from "../map/stone-landing.js";
 import { isDry } from "../map/waters.js";
 import { crewsOf } from "../rules/city-crews.js";
 import { state } from "../rules/state.js";
@@ -179,6 +180,7 @@ export const attackedAt = (x, side) =>
 // `except` is a place that may be close by, because the same people work there.
 export const bankWorkStandsOn = (x, side, except) =>
   attackedAt(x, side) ||
+  landingLiesAt(x, side) ||
   taken().some(
     (place) => place.id !== except?.id && place.side === side && Math.abs(place.x - x) < HALF_WIDTH + 1.2,
   );

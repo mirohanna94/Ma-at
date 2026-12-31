@@ -557,6 +557,13 @@ export const putInPlace = (name, x, y, z, turn = 0, size = 1, tilt = 0, lean = 0
 // is by now.
 let whoPutsDown = null;
 export const lowerThings = (find) => (whoPutsDown = find);
+/** What lies in a stack is in nobody's hands, however close they stand, so it stays where it is. */
+export function lyingStill(draw) {
+  const find = whoPutsDown;
+  whoPutsDown = null;
+  draw();
+  whoPutsDown = find;
+}
 
 function put(name, spot, turn, size, tilt, lean) {
   if (TAME[name]) {

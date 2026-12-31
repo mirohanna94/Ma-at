@@ -35,6 +35,26 @@ export function passNight(seconds, at, isBusy = false) {
   }
 }
 
+/** How far ropes have been let down for the night: 0 while they pull, and 1 on the ground. */
+export const ropesDown = () =>
+  !night.is
+    ? 0
+    : night.up < 0
+      ? Math.min(1, night.bed / 1.5)
+      : within((COMES_BACK + READY - night.up) / 1.5, 1);
+
+/** Whoever has something half lifted when it gets dark puts it back, or puts it down. `half` is where it lies still, and this
+ * gives how far they are now, for a movement that is `since` seconds old. */
+export function settles(movement, half, lifts, seconds) {
+  if (night.is && night.up < 0) {
+    if (lifts) {
+      movement.since = Math.min(movement.since, Math.max(half - 0.01, movement.since - seconds));
+    } else {
+      movement.since = Math.max(movement.since, Math.min(half, movement.since + seconds));
+    }
+  }
+}
+
 const within = (value, most) => Math.max(0, Math.min(most, value));
 
 /**

@@ -436,6 +436,22 @@ function lowers(time, load, high = 0) {
   }
 }
 
+// Both hands around a block, so high above the ground and so far in front. The body bends down to it and leans out for it.
+// `askew` is how far the block is turned, and `half` is from its middle to each hand.
+const ROUND_A_BLOCK = 0.122;
+function handles(up, out, askew = 0, half = ROUND_A_BLOCK) {
+  const low = smooth(clamp((0.4 - up) / 0.32, 0, 1));
+  const far = smooth(clamp((out - 0.2) / 0.26, 0, 1));
+  const holds = smooth(clamp((out - 0.04) / 0.12, 0, 1));
+  brace(0.05 * Math.max(low, far));
+  pose.hip.y = STANDING_HIP - low * 0.13;
+  pose.hip.z = -0.04 * low;
+  pose.bend = 0.05 + Math.min(0.95, low * 0.7 + far * 0.45);
+  const [wide, turned] = [lerp(0.12, half, holds), askew * holds];
+  handA.set(-wide * Math.cos(turned), up, out + wide * Math.sin(turned));
+  handB.set(wide * Math.cos(turned), up, out - wide * Math.sin(turned));
+}
+
 const jobs = {
   hoe(time) {
     const down = strike(time);
@@ -1541,6 +1557,8 @@ export function jobPose(job, time) {
   } else if (/^(putDown|pickUp):/.test(job)) {
     const [what, load, high = 0] = job.split(":");
     lowers(what === "putDown" ? time : 1 - time, load, +high);
+  } else if (job.startsWith("handles:")) {
+    handles(...job.split(":").slice(1).map(Number));
   }
   findRecordedLimbs();
   return breather ? watchPose(pose, breather.job, time, breather.amount, TOOL_OF_WORK[job]) : pose;
@@ -1585,7 +1603,7 @@ export function ownPose(time, fill) {
   return pose;
 }
 
-const DRAWN_APART = ["inHands", "onHead", "lowInHands", "blockOnShoulder"];
+const DRAWN_APART = ["inHands", "onHead", "lowInHands", "blockOnShoulder", "blockInHands"];
 
 export function walkPose(phase, amount, tool, time = 0, running = false) {
   stand();
@@ -1625,6 +1643,10 @@ export function walkPose(phase, amount, tool, time = 0, running = false) {
     pose.nod = -0.2;
     handA.set(-0.085, 0.29, 0.19);
     handB.set(0.085, 0.29, 0.19);
+  } else if (tool === "blockInHands") {
+    pose.bend = 0.04;
+    handA.set(-ROUND_A_BLOCK, 0.37, 0.2);
+    handB.set(ROUND_A_BLOCK, 0.37, 0.2);
   } else if (tool === "inHands") {
     // Holds something in front of them with both hands.
     pose.bend = 0.06;
