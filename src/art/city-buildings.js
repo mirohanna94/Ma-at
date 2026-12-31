@@ -448,10 +448,7 @@ const OWN_THINGS = {
       ...cat(side * 0.36, 0.34, 0.62),
     ]),
   ],
-  mem: () => [
-    ...pair((side) => seatedPharaoh(side * 0.36, 0.42, 0.62, "#d99a7c")),
-    ...[0, 1, 2].map((i) => box(0.15, 0.1, 0.12, "#f7efdc", 1.22 + (i % 2) * 0.17, i > 1 ? 0.1 : 0, 0.8)),
-  ],
+  mem: () => pair((side) => seatedPharaoh(side * 0.36, 0.42, 0.62, "#d99a7c")),
   her: () => [
     ...pair((side) => [...ramSphinx(side * 0.26, 0.36, 0.7), palm(side * 0.72, -0.8, 0.6, "palmB", side)]),
     ...silo(1.5, 0.78, 0.9),

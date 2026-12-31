@@ -31,6 +31,7 @@ import { buildWildAnimals } from "./wild-models.js";
 import { buildHippoPool } from "./hippo-pool.js";
 import { buildWorkplaces } from "./workplaces.js";
 import { buildBoats } from "../movement/boats.js";
+import { buildDistricts } from "../districts/draw-districts.js";
 import { buildCityPeople } from "../movement/city-people.js";
 import { buildTownLamps } from "./town-lamps.js";
 import { buildTorches } from "../movement/torch-bearers.js";
@@ -75,6 +76,7 @@ export function buildWorld() {
   buildWakes();
   buildGrowingCities();
   buildCityPeople();
+  buildDistricts();
   buildHippoPool();
   buildWildAnimals();
   buildTorches();

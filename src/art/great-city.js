@@ -46,6 +46,7 @@ import {
   LARGEST,
   TEMPLE_SIZE,
 } from "../map/city-plan.js";
+import { BARE_KINDS } from "../map/district-ground.js";
 import { cityPlans, coveredBy } from "../map/growing-cities.js";
 import { CITY_SPOTS, riverZ } from "../map/geography.js";
 import { homeOfGod } from "../gods/faith.js";
@@ -127,7 +128,8 @@ function highest(shape) {
 }
 
 function buildHouses() {
-  kinds = Array.from({ length: KINDS_OF_HOUSE }, (_, kind) => {
+  kinds = Array.from({ length: KINDS_OF_HOUSE + BARE_KINDS }, (_, kind) => {
+    const isBare = kind >= KINDS_OF_HOUSE; // for the streets of a guild, which puts its own things on the roofs
     const dice = chance(kind * 31 + 5);
     const luck = Array.from({ length: 30 }, dice);
     const rich = kind % 3 === 0;
@@ -137,10 +139,11 @@ function buildHouses() {
       z: 0,
       width: wide,
       depth: 0.42,
-      storeys: 1 + Math.floor(dice() * (rich ? 3 : 2.5)),
+      storeys: 1 + Math.floor(dice() * (isBare ? 2 : rich ? 3 : 2.5)),
       wall: WALLS[Math.floor(dice() * WALLS.length)],
       fine: rich ? 0.7 + dice() * 0.3 : dice() * 0.55,
-      luck: (number) => luck[number] ?? 0.5,
+      luck: (number) => (isBare && number === 2 ? 0 : (luck[number] ?? 0.5)),
+      trade: isBare && (() => []),
     });
     const plain = mergeGeometries(parts.filter(isOutline));
     const count = cityPlans.reduce(

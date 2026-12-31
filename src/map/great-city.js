@@ -64,42 +64,45 @@ const open = (u, v) =>
   Math.abs(u + 18 - v * 0.05) < 0.36 ||
   Math.abs(u - 17 - v * 0.04) < 0.36;
 
-export const thebes = planCity({
-  index: GREAT_CITY,
-  seed: 8,
-  reach,
-  open,
-  along: 34,
-  deep: 42,
-  streets: [9.2, 26.2],
-  // The markets: along, away, half as wide, half as deep, and how many stalls.
-  squares: [
-    [10.5, 5, 3.4, 2.1, 48],
-    [-11, 8, 2.4, 1.5, 22],
-    [19, 13, 2.2, 1.5, 18],
-    [-22, 21, 2.1, 1.5, 16],
-    [4, 31, 2.4, 1.4, 18],
-    [-21, 4, 2.1, 1.4, 14],
-  ],
-  smallTemples: [
-    [-19, 13],
-    [16, 23],
-    [-14, 32],
-  ],
-  // The temple is pulled down and built bigger three times. `ground` is its share of the ground that it takes in the end.
-  temples: [
-    { from: 0, ground: 0.36, size: 0.62, small: true },
-    { from: 0.36, ground: 0.6, size: 1.05, small: true },
-    { from: 0.5, ground: 0.82, size: 0.8 },
-    { from: 0.68, ground: 1, size: 1 },
-  ],
-  templeShare: 1,
-  grove: true,
-  works: () => WORKS,
-  riverside: 260,
-  grid: { halfWide: 17, across: 24 },
-  fades: 9,
-});
+export const thebes = {
+  yards: [],
+  ...planCity({
+    index: GREAT_CITY,
+    seed: 8,
+    reach,
+    open,
+    along: 34,
+    deep: 42,
+    streets: [9.2, 26.2],
+    // The markets: along, away, half as wide, half as deep, and how many stalls.
+    squares: [
+      [10.5, 5, 3.4, 2.1, 48],
+      [-11, 8, 2.4, 1.5, 22],
+      [19, 13, 2.2, 1.5, 18],
+      [-22, 21, 2.1, 1.5, 16],
+      [4, 31, 2.4, 1.4, 18],
+      [-21, 4, 2.1, 1.4, 14],
+    ],
+    smallTemples: [
+      [-19, 13],
+      [16, 23],
+      [-14, 32],
+    ],
+    // The temple is pulled down and built bigger three times. `ground` is its share of the ground that it takes in the end.
+    temples: [
+      { from: 0, ground: 0.36, size: 0.62, small: true },
+      { from: 0.36, ground: 0.6, size: 1.05, small: true },
+      { from: 0.5, ground: 0.82, size: 0.8 },
+      { from: 0.68, ground: 1, size: 1 },
+    ],
+    templeShare: 1,
+    grove: true,
+    works: () => WORKS,
+    riverside: 260,
+    grid: { halfWide: 17, across: 24 },
+    fades: 9,
+  }),
+};
 
 export const {
   toMap,

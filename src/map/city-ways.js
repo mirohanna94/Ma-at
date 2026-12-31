@@ -1,6 +1,7 @@
 // Where people can walk in a growing city: along its streets and over its squares, and never through a house, a stall, a wall
 // or a tree. Every way is worked out once, against everything that will ever stand there, so it stays free as the city grows.
 import { HOUSE_SIZE, LARGEST, TEMPLE_SIZE } from "./city-plan.js";
+import { CORNER, TOKEN, YARD } from "./district-ground.js";
 import { chance } from "../lib/chance.js";
 import { TAU } from "../lib/maths.js";
 
@@ -72,6 +73,11 @@ function groundOf(plan) {
     inHouses(0, v, 3.75 * T, 0.3);
   }
   smallTemples.forEach(({ u, v }) => inHouses(u, v + 2.4, 2, 2.9));
+  plan.yards.forEach(({ u, v }) => inHouses(u, v, YARD.wide, YARD.deep));
+  if (plan.shrines) {
+    inHouses(plan.shrines.corner.u, plan.shrines.corner.v, CORNER.wide, CORNER.deep);
+    plan.shrines.tokens.forEach(({ u, v }) => inHouses(u, v, TOKEN, TOKEN));
+  }
   works.buildings.forEach(([u, v]) => inHouses(u, v, 0.72, 0.68));
   works.statues.forEach(([u, v]) => inHouses(u, v, 0.36, 0.36));
   squares.forEach(({ u, v }, number) => {

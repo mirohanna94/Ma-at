@@ -32,6 +32,7 @@ import { throughTheDoor } from "./court-flight.js";
 import { animateDockCrowds } from "./barge-watchers.js";
 import { animateDropRing, animateDust } from "./dust.js";
 import { animateGroundLights } from "./ground-light.js";
+import { animateDistricts } from "../districts/draw-districts.js";
 import { animateCityBuilders } from "./city-builders.js";
 import { animateCityPeople } from "./city-people.js";
 import { animateTorchBearers } from "./torch-bearers.js";
@@ -103,6 +104,7 @@ export function drawFrame(seconds) {
   animateWakes(realSeconds);
   animateFading(seconds);
   animateGrowingCities(seconds, time);
+  animateDistricts(buildersSeconds);
   animateOvenSmoke(time);
   blowSand(view.x, riverZ(view.x) * 0.6 + view.z);
   lightLamps(day.dark);
