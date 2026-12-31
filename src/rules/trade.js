@@ -1,5 +1,5 @@
 // Caravans and what they bring home.
-import { cedarFor, papyrusIsFine } from "../guilds/benefits.js";
+import { cedarFor, papyrusIsFine, seasonsToByblos } from "../guilds/benefits.js";
 import { addHorses } from "../horses/horses.js";
 import { horsesBought } from "../horses/scenes.js";
 import { comeBackLater } from "./later.js";
@@ -30,6 +30,9 @@ const WITH_BOATMEN =
   " I’ll take one of your boatmen with me this time. They’ve been going back and forth to that prince for so long that he sends them his daughter’s cakes, and he’s ashamed to ask them for what he asks me.";
 const usual = (item) => CARAVAN_GOODS[item][0] + 1;
 const willBring = (item) => (item === "cedar" ? cedarFor(usual(item)) : usual(item));
+// Cedar comes by sea, and the rest on donkeys.
+const seasonsFor = (item) => (item === "cedar" ? seasonsToByblos() : 2);
+export const homeIn = (item) => ["next season", "in two seasons"][seasonsFor(item) - 1];
 
 // What the prince of Byblos takes for a load of cedar. Wenamun gave him five hundred rolls. The scribes keep what they need.
 export const CEDAR_COSTS = { gold: CARAVAN_GOODS.gold[0], papyrus: 5 };
@@ -49,7 +52,7 @@ export function sendForCedar(goods) {
   } else {
     state[goods] -= CEDAR_COSTS[goods];
   }
-  state.caravan = { k: "cedar", n: cedarFromByblos(), t: 2, from: goods };
+  state.caravan = { k: "cedar", n: cedarFromByblos(), t: seasonsToByblos(), from: goods };
 }
 
 const PAPYRUS_FOR_CEDAR =
@@ -109,13 +112,13 @@ export function visitTrader() {
                   .filter((item2) => item2 !== item)
                   .map((item2) => ({
                     t: item2[0].toUpperCase() + item2.slice(1) + ".",
-                    sub: "About " + willBring(item2) + " " + item2 + ", in two seasons, if they come back",
+                    sub: `About ${willBring(item2)} ${item2}, ${homeIn(item2)}, if they come back`,
                     f: () => {
                       state[item] -= CARAVAN_GOODS[item][0];
                       state.caravan = {
                         k: item2,
                         n: willBring(item2),
-                        t: 2,
+                        t: seasonsFor(item2),
                         from: item,
                       };
                       return answer(
@@ -134,7 +137,7 @@ export function visitTrader() {
             ? [
                 {
                   t: "The guild’s best papyrus. Take it to Byblos, for cedar.",
-                  sub: `Costs ${CEDAR_COSTS.papyrus} papyrus, for about ${cedarFromByblos()} cedar in two seasons, if they come back`,
+                  sub: `Costs ${CEDAR_COSTS.papyrus} papyrus, for about ${cedarFromByblos()} cedar ${homeIn("cedar")}, if they come back`,
                   ok: () => canSendForCedar("papyrus"),
                   f: () => {
                     sendForCedar("papyrus");

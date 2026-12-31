@@ -39,6 +39,7 @@ import { isDry, minesNow } from "../mines/mines.js";
 import { memorials } from "../rules/memorials.js";
 import { state } from "../rules/state.js";
 import { howWorn } from "../rules/upkeep.js";
+import { sailPace } from "./sails.js";
 import { monthNow } from "../rules/time.js";
 
 const pools = {};
@@ -567,7 +568,7 @@ function animateBoats(seconds) {
     }
     const size = 0.15 + (index % 3) * 0.03;
     const [long, wide] = hullSize("felucca", size);
-    const ship = sail("village" + index, { x: boat.x, speed: boat.speed, long, wide, seconds });
+    const ship = sail("village" + index, { x: boat.x, speed: boat.speed * sailPace(), long, wide, seconds });
     boat.x = ship.x;
     const heading = headingOf(ship, Math.sign(boat.speed));
     noteBoat("felucca", boat.x, riverZ(boat.x) + ship.d, heading, size);

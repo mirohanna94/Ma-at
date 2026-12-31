@@ -3,6 +3,7 @@
 import { noteBoat } from "./boats-afloat.js";
 import { cityModels } from "../art/city-models.js";
 import { putThing } from "../art/river-life-models.js";
+import { sailPace } from "../art/sails.js";
 import { OARS } from "../art/sailing-boats.js";
 import { addMesh, models, paintedMaterial } from "../art/shapes.js";
 import { showMines } from "../art/workplaces.js";
@@ -127,7 +128,7 @@ function sailOn(boat, id, seconds, time) {
       }
       hull.x = boat.x;
     }
-    const speed = clamp(left * 1.5, -SPEED, SPEED);
+    const speed = clamp(left * 1.5, -SPEED, SPEED) * sailPace();
     const ship = sail(name, { x: hull.x, d: start, speed, long, wide, seconds, lane: way * LANE });
     hull.x = ship.x;
     if (hull.place === 0) {

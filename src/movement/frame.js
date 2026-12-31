@@ -15,6 +15,7 @@ import { animateGrowingCities } from "../art/great-city.js";
 import { animateLand } from "../art/living-land.js";
 import { startBoats } from "./boats-afloat.js";
 import { startThings } from "../art/river-life-models.js";
+import { animateSails } from "../art/sails.js";
 import { animateFlood, colourGrass, growCrops } from "../art/seasons.js";
 import { camera, renderer, stage } from "../art/stage.js";
 import { lightLamps } from "../art/town-lamps.js";
@@ -75,6 +76,7 @@ export function drawFrame(seconds) {
   animateCityPeople(time);
   animateTorchBearers(time);
   finishCrowd();
+  animateSails(seconds);
   animateRiverBoats(seconds, time);
   animateBarge(realSeconds);
   animateArmyBoats(seconds, time);

@@ -2,6 +2,7 @@
 // what is cut waits at the quarry until one of the pharaoh's cedar boats has room. Why these numbers: ideas/cargo-boats/README.md.
 import { CITY_SPOTS, SITE_SPOTS, WORK_SPOTS } from "../map/geography.js";
 import { chanceOfSinking, FIRST_BOATS, fleet, loadOf, monthsAway, sink, tripsWithHerSail } from "./boats.js";
+import { journeysWithSails } from "../guilds/benefits.js";
 import { random } from "./random.js";
 import { state } from "./state.js";
 import { MONTHS } from "./time.js";
@@ -23,14 +24,15 @@ const tripsOf = (boat) => {
   const stuck = loadOf(boat) && !monthsAway(boat); // she's shut in a harbour with last season's load
   return stuck || boat.waits
     ? 0
-    : (TRIPS * tripsWithHerSail(boat) * stoneByBoat() * (MONTHS - monthsAway(boat))) / MONTHS;
+    : (TRIPS * journeysWithSails() * tripsWithHerSail(boat) * stoneByBoat() * (MONTHS - monthsAway(boat))) /
+        MONTHS;
 };
 // Before anything has been carried, nobody has counted the boats yet, and only the father's are there.
 const roomOnBoats = () =>
   A_TRIP *
   (state.fleet
     ? state.fleet.boats.reduce((sum, boat) => sum + tripsOf(boat), 0)
-    : FIRST_BOATS.length * TRIPS * stoneByBoat());
+    : FIRST_BOATS.length * TRIPS * journeysWithSails() * stoneByBoat());
 
 // How much stone reaches the builders this season if this much is cut, and how much is left at the quarry.
 export function stoneComing(cut) {
@@ -67,7 +69,7 @@ export function fetchStone(cut) {
       if (!brings) {
         continue;
       }
-      const months = (MONTHS * brings) / (TRIPS * stoneByBoat() * A_TRIP);
+      const months = (MONTHS * brings) / (TRIPS * journeysWithSails() * stoneByBoat() * A_TRIP);
       if (state.turn >= (fleet().calm || 0) && random() < chanceOfSinking(boat) * SAFER * months) {
         const lost = hundredths(Math.min(A_TRIP, brings));
         brings = random() * (brings - lost);

@@ -1,6 +1,7 @@
 // The river boats, the army's boats and the king's barge.
 import { BLOCK_BUILDERS } from "../art/small-blocks.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { sailPace } from "../art/sails.js";
 import { CARGO_DECK } from "../art/sailing-boats.js";
 import { addMesh, models, paintedMaterial } from "../art/shapes.js";
 import { citySpot, oldCitySpot } from "../art/spots.js";
@@ -44,7 +45,7 @@ export function animateRiverBoats(seconds, time) {
     const way = Math.sign(userData.v);
     const forStone = !!boatCargo[index] && index < stoneBoats().length;
     const [long, wide] = hullSize(forStone ? "cedarBoat" : "felucca", boat.scale.x);
-    const speed = userData.v * mayGoOn(index, userData.x, userData.v);
+    const speed = userData.v * sailPace() * mayGoOn(index, userData.x, userData.v);
     const ship = sail("river" + index, { x: userData.x, speed, long, wide, seconds });
     userData.x = ship.x;
     boat.position.set(

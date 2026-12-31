@@ -171,7 +171,8 @@ export const GUILDS = {
   papyrusmakers: {
     n: "Papyrus makers",
     sign: "𓇅",
-    gives: "They make far more papyrus than anybody else, for your scribes and to sell",
+    gives:
+      "They make far more papyrus than anybody else, and only theirs is good enough to buy cedar with at Byblos",
     master: "Master of the papyrus makers",
     teach:
       "They’re wet from morning until night, Pharaoh, and they smell of frogs, and I haven’t had one of them ask to go home. The cutting is easy. It’s the pressing that takes two years. You have to feel when it’s done, and until you’ve ruined a few hundred sheets, you can’t.",
@@ -186,7 +187,7 @@ export const GUILDS = {
     n: "Weavers",
     sign: "𓋲",
     gives:
-      "They weave the most linen, and the best, for sails, for the dead, and for the other guilds that need it",
+      "They weave the most linen, and the best. Every boat on the river gets a big new sail and goes faster, and mending one takes half the linen",
     master: "Mistress of the weavers",
     teach:
       "I listen to them more than I look at them, Pharaoh. A loom that’s going well has a sound, and when it stops, I know that somebody has made a knot and is hoping that I haven’t noticed. They talk all day. By the end of the first week I knew everything about every family in the city.",
@@ -310,6 +311,9 @@ export const GUILD_STONE = {
 };
 
 export const GUILD_NOTES = {
+  newSails:
+    "The weavers have made new sails for every boat on the river. You can see them coming from two bends away.",
+  oldSails: "With no weavers’ guild, the boatmen are patching their sails with whatever they can find.",
   begun: "The children of {city} have begun to learn a new trade. A school has opened for {trade}.",
   grown: "The children of {city} have grown up as {trade}. A new banner stands beside the old one.",
   grownAlone: "The children of {city} have grown up as {trade}. Their banner is standing with the others.",

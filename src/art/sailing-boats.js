@@ -144,6 +144,26 @@ const TACK = [0, 0.72, 1.62]; // the low front corner of the sail
 const PEAK = [0, 4.7, -0.95];
 const SHEET = [0, 1, -1.3]; // the low back corner
 
+// Without a weavers' guild people sew their sails from whatever they have: small, brown and full of patches. A guild's are
+// big, whole and white, with a coloured edge. Both are made of the same number of pieces, so that one can turn into the
+// other (sails.js).
+const POOR_LINEN = ["#d9c79d", "#cdb98b"];
+const PATCHES = ["#8a6a3f", "#e6dcc0", "#6f5a3c", "#a5763f"];
+const FINE_LINEN = ["#fffaf0", "#f6eedb"];
+const EDGES = ["#b23a2a", "#2f6f9e"];
+const SAILS = {
+  poor: {
+    felucca: { peak: 0.74, sheet: 0.84, belly: 0.3 },
+    cedar: { width: 2.35, low: 1.62, high: 3.2, belly: 0.36 },
+    colour: (i, j) => ((i * 5 + j * 7) % 6 === 1 ? PATCHES[(i + j * 3) % 4] : POOR_LINEN[i % 2]),
+  },
+  fine: {
+    felucca: { peak: 1.14, sheet: 1.1, belly: 0.56 },
+    cedar: { width: 3.55, low: 1.42, high: 3.85, belly: 0.66 },
+    colour: (i, j, tall) => EDGES[[0, tall - 1].indexOf(j)] ?? FINE_LINEN[i % 2],
+  },
+};
+
 const feluccaHull = () =>
   hull({
     from: -1.7,
@@ -180,23 +200,27 @@ export const goodsBoat = () =>
   ]);
 
 // The sail and the long yard that carries it.
-export function felucca() {
+export function felucca(kind = "poor") {
+  const { felucca: size, colour } = SAILS[kind];
+  const peak = between(TACK, PEAK, size.peak);
+  const sheet = between(TACK, SHEET, size.sheet);
   const sail = cloth(
     (across, up) => {
-      const top = between(TACK, PEAK, across);
-      const foot = between(TACK, SHEET, across);
+      const top = between(TACK, peak, across);
+      const foot = between(TACK, sheet, across);
       const [x, y, z] = between(foot, top, up);
-      return [x + 0.42 * Math.sin(across * Math.PI * 0.85) * Math.sin(up * Math.PI * 0.9 + 0.15), y, z];
+      return [x + size.belly * Math.sin(across * Math.PI * 0.85) * Math.sin(up * Math.PI * 0.9 + 0.15), y, z];
     },
     8,
     6,
+    (i, j) => colour(i, j, 6),
   );
   return mergeGeometries([
     feluccaHull(),
     ...feluccaFittings(),
     sail,
-    pole(between(TACK, PEAK, -0.05), between(TACK, PEAK, 1.04), 0.045, SPAR, { thin: 0.022 }),
-    pole(SHEET, [0.1, 0.55, -1.5], 0.012, ROPE, { sides: 4 }),
+    pole(between(TACK, peak, -0.05), between(TACK, peak, 1.04), 0.045, SPAR, { thin: 0.022 }),
+    pole(sheet, [0.1, 0.55, -1.5], 0.012, ROPE, { sides: 4 }),
   ]);
 }
 
@@ -295,25 +319,27 @@ const RAGS = {
 };
 
 // Wider than it is high, between two yards, as in the tomb paintings.
-export function cedarBoat({ torn = false } = {}) {
-  const width = 3.1;
-  const low = 1.5;
-  const high = 3.65;
+export function cedarBoat({ torn = false, kind = "poor" } = {}) {
+  const { cedar, colour } = SAILS[kind];
+  const { width, low, high, belly } = cedar;
   const sail = cloth(
     (across, up) =>
       turned([
         (across - 0.5) * width,
         low + (high - low) * up,
-        0.5 * Math.sin(across * Math.PI) * Math.sin(up * Math.PI * 0.92 + 0.1),
+        belly * Math.sin(across * Math.PI) * Math.sin(up * Math.PI * 0.92 + 0.1),
       ]),
     10,
     6,
-    torn ? (i, j) => RAGS[`${i} ${j}`] : undefined,
+    (i, j) => {
+      const rag = torn ? RAGS[`${i} ${j}`] : undefined;
+      return rag === undefined ? colour(i, j, 6) : rag;
+    },
   );
   const yard = (height, thick) =>
     pole(turned([-width / 2 - 0.15, height, 0]), turned([width / 2 + 0.15, height, 0]), thick, SPAR);
-  const lifts = [-1.3, -0.65, 0.65, 1.3].map((x) =>
-    pole([0, 4.05, MAST_AT], turned([x, high, 0]), 0.01, ROPE, { sides: 4 }),
+  const lifts = [-0.42, -0.21, 0.21, 0.42].map((share) =>
+    pole([0, 4.05, MAST_AT], turned([share * width, high, 0]), 0.01, ROPE, { sides: 4 }),
   );
   return mergeGeometries([
     ...cedarHull(),

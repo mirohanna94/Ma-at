@@ -380,7 +380,8 @@ test("a torn sail makes her slower but no weaker, and weavers need half the line
   boats.newSail(boat);
   assert.ok(!boats.sailIsTorn(boat));
   assert.equal(now().linen, 0.1);
-  assert.equal(boats.carryAway("gold", 2, 0, EDFU).months, months);
+  assert.equal(boats.carryAway("gold", 2, 0, EDFU).months, 1, "and whole sails are faster");
+  assert.ok(months > 1);
 });
 
 test("in an older save every sail is new", () => {

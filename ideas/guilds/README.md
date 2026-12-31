@@ -263,7 +263,7 @@ could fix with Acacia IF you had woodcutters guild", and "multiple paths to succ
   there's a new one. It takes 4 bolts of linen, or 2 with a weavers' guild (the saving was agreed on 2026-12-30).
 - Claude's picks: every number, keeping her at home, what a torn sail does, and that a school of woodcutters isn't enough. Feluccas are
   mended by the fishermen as before, without a guild.
-- Left to "weavers and papyrus makers": big bright sails, and faster boats.
+- Big bright sails and faster boats came after it: see "Weavers and papyrus makers" below.
 
 `node tools/repairs-over-time.mjs 300`, with boatmen in every row and one boat that is replaced when she sinks:
 
@@ -290,6 +290,42 @@ papyrus makers' scribes never ran short. Gold loses the fewest boats only becaus
 | Woodcutters                    | Cut a few | 600      | 1,200    | 1,800    | 5         |
 
 Woodcutters who cut everything get a lot at first and little later, because they clear each new wood before it can seed itself.
+
+## Weavers and papyrus makers
+
+**Status:** built on a branch (2026-12-30), waiting for a yes. Agreed on 2026-12-30.
+
+Asked for, on the weavers: while the guild exists all boats carry big, bright, whole sails and go faster, and without it they're
+small and patched. No second kind of linen, "it'll just be a visual representation rather than being a secondary source to
+manage". On the papyrus makers: only their papyrus is fine enough to buy cedar with, papyrus stays a number, and before sending
+anybody you see what they'll make and what it buys. The scrolls look finer once you have a papyrus guild ("I actually like that
+idea a lot"). Without one people make papyrus on the bank. With one the reeds go into baskets there and are carried to the guild.
+
+- **Sails** (`src/art/sails.js`): every boat changes at once, over nine seconds. It depends only on there being a whole guild in
+  a city that stands. Sending the weavers to other work for a season changes nothing, and a school isn't enough.
+- **Faster boats:** the stone boats and feluccas do a quarter more in a season, loads arrive sooner, and the ship from Byblos is
+  home in one season instead of two. New sails and mended feluccas take half the linen.
+- **Scrolls** (`src/scribe/paper-looks.js`): patched, stained and frayed, or pale and clean with a painted border.
+- **What it buys:** the scroll says "Your scribes need 100 a season", "Too rough to trade for cedar" or "Spare rolls buy 12 cedar
+  beams", also while you hold a seal. The palace keeps 600 rolls more from a guild, enough for two loads of cedar.
+- **The guild's yard** (`src/movement/papyrus-guild.js`): reeds are cut and packed on the bank nearest to the houses, carried to
+  a yard with an awning by the city, and made up there. The empty baskets go back in the third month. Where there's no room, as
+  at Elephantine, they work on the bank as others do.
+- Claude's picks: every number, the colours and sizes, the border, and the awning.
+
+`node tools/weavers-and-papyrus-over-time.mjs 150`, 24 seasons each, averages in the game's own units (1 stone is 100 blocks, 1
+gold is 10 deben, 1 cedar is 5 beams):
+
+| Guilds                    | Gold | Grain | Cedar for papyrus in a reign | Stone the boats can bring in a season | Seasons uncounted |
+| ------------------------- | ---- | ----- | ---------------------------- | ------------------------------------- | ----------------- |
+| Neither, nobody works     | 25.0 | 26.4  | 0                            | 1.83                                  | 0.39              |
+| Practised crews, no guild | 22.2 | 22.1  | 0                            | 2.01                                  | 0                 |
+| Weavers                   | 26.1 | 24.2  | 0                            | 2.63                                  | 0.32              |
+| Papyrus makers            | 22.8 | 24.4  | 36                           | 2.00                                  | 0                 |
+| Both                      | 24.3 | 21.6  | 45                           | 2.66                                  | 0                 |
+
+So the weavers are felt in building and the papyrus makers in wood for boats. Both cost a little grain, because their people are
+away from the fields. With weavers as well, the ship is home sooner, so there's a quarter more cedar.
 
 ## What takes generations
 

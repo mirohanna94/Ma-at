@@ -1,7 +1,7 @@
 // What the stones say about specialists: crews who refine gold, make weapons or papyrus, weave, cut acacia or carve stone in their own
 // city. They stay there until the pharaoh takes them out, so they are kept apart from the season's orders.
 import { byId, make } from "../lib/dom.js";
-import { furnaceBurns } from "../guilds/benefits.js";
+import { furnaceBurns, papyrusIsFine } from "../guilds/benefits.js";
 import { cityName, crewsOf } from "../rules/city-crews.js";
 import {
   copperFound,
@@ -39,7 +39,8 @@ import {
   sendLinenTo,
   WHO_IT_IS_FOR,
 } from "../rules/linen.js";
-import { papyrusMade, papyrusOnTheWay, seasonsOfPapyrus } from "../rules/papyrus.js";
+import { cedarFromByblos, CEDAR_COSTS } from "../rules/trade.js";
+import { papyrusMade, papyrusOnTheWay, SCRIBES_USE, seasonsOfPapyrus } from "../rules/papyrus.js";
 import { state } from "../rules/state.js";
 import { countCellar, JARS, sendWineTo, WHO_DRINKS, wineGoesTo } from "../rules/wine.js";
 import { blockOf, carvedNext, carveNext, seasonsLeft, WHAT_TO_CARVE } from "../rules/statues.js";
@@ -164,8 +165,21 @@ function papyrusLines() {
     ...papyrusOnTheWay().map((load) =>
       line(fill(PAPYRUS_SHOP.coming, { things: inRolls(load.n), when: WHEN[load.months] })),
     ),
-    ...(made ? [line(fill(PAPYRUS_SHOP.gain, { things: inRolls(made) }), "gain")] : []),
+    ...(made ? [line(fill(PAPYRUS_SHOP.gain, { things: inRolls(made) }), "gain"), ...whatItBuys(made)] : []),
   ];
+}
+// Said before anybody is sent there, so that the pharaoh knows what the people would be giving up their harvest for.
+function whatItBuys(made) {
+  const spare = made - SCRIBES_USE;
+  if (spare < 0.1) {
+    return [make("small", "gain", PAPYRUS_SHOP[spare < 0 ? "fewer" : "scribes"])];
+  }
+  const buys = papyrusIsFine()
+    ? fill(PAPYRUS_SHOP.cedar, {
+        cedar: amountOf("cedar", (cedarFromByblos() * spare) / CEDAR_COSTS.papyrus),
+      })
+    : PAPYRUS_SHOP.gold;
+  return [make("small", "gain", buys), make("small", "gain", PAPYRUS_SHOP.scribes)];
 }
 function linenLines() {
   const line = (text, kind = "") => make("small", kind, text);
