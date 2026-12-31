@@ -15,6 +15,7 @@ import { riverZ } from "../map/geography.js";
 import { riverHalfWidth } from "../map/river-shape.js";
 import { drawGuildStores } from "./guild-stores.js";
 import { at, bankOf, bankWork, put, work } from "./bank-work.js";
+import { merchantsAtWork } from "./merchants-trade.js";
 import { workAt } from "./river-clock.js";
 import { buildHull, PIECES } from "./shipwrights.js";
 import { drawAtWork, drawCarrier, landShows, peopleShow, waterTop } from "./river-people.js";
@@ -165,49 +166,6 @@ const artists = [
     put("goldBar", place, 0.32, 0.6, 0.6);
     work(place, 0.05, 0.85, [0, -1], "hammerOnGround", number + 2, beat);
     work(place, -1.2, 0.9, [1, -1], "talk", number + 3, beat);
-  },
-];
-
-// ---- Merchants: packing, bargaining, sailing, and what they come home with ----
-
-const merchants = [
-  (place, number, time, done) => {
-    const beat = time * 3 + number;
-    pile("linenBale", place, 2 + done * 7, -0.9, -0.3, { step: 0.32 });
-    work(place, -0.6, 0.75, [0, -1], "mould", number, beat);
-    work(place, 0.5, 0.4, [-1, -0.3], "write", number + 1, beat);
-    put("pot", place, 0.95, -0.35);
-    put("pot", place, 1.12, -0.2);
-    drawCarrier(at(place, 1.2, 1), at(place, 0.1, -0.1), number + 2, time, "linenBale");
-  },
-  (place, number, time) => {
-    const beat = time * 3 + number;
-    put("scales", place, 0, -0.1);
-    [-0.85, 0.85].forEach((along, i) => {
-      put("marketMat", place, along, -0.2);
-      work(place, along, -0.65, [0, 1], "talk", number + i, beat + i * 2);
-      work(place, along + 0.2, 0.35, [-0.2, -1], i ? "refuse" : "talk", number + 2 + i, beat + i * 4);
-    });
-    work(place, 0, 0.35, [0, -1], "watch", number + 4, beat);
-  },
-  (place, number, time, done) => {
-    const beat = time * 3 + number;
-    pile("linenBale", place, (1 - done) * 8, -0.9, 0, { step: 0.32 });
-    put("scales", place, 0.8, 0.5);
-    work(place, 0.8, 0.85, [0, -1], "write", number, beat);
-    drawCarrier(at(place, -0.2, -0.1), bankOf(place, 0.5), number + 1, time, "linenBale");
-    drawCarrier(at(place, -0.6, -0.2), bankOf(place, 0.1), number + 2, time, "linenBale");
-    boatWaits(place, 0.4, time, "linenBale", Math.ceil(done * 3));
-  },
-  (place, number, time, done) => {
-    const beat = time * 3 + number;
-    pile("planks", place, 1 + done * 3, -0.9, -0.35, { across: 1, deep: 0.35 });
-    pile("goldBar", place, done * 6, 0.5, 0.05, { step: 0.14, deep: 0.1 });
-    pile("pot", place, 1 + done * 4, 0.5, 0.55, { step: 0.2 });
-    work(place, 0.55, -0.35, [0, 1], "write", number, beat);
-    work(place, 1.15, 0.1, [-1, 0], "talk", number + 1, beat);
-    drawCarrier(bankOf(place, 0.2), at(place, -0.2, 0.1), number + 2, time, "plank");
-    boatWaits(place, 0.1, time, "pot", 2 - Math.floor(done * 2));
   },
 ];
 
@@ -407,7 +365,7 @@ function atTheWalls(time) {
   );
 }
 
-const WORK = { scribes, artists, merchants, keepers, physicians, boatmen, builders };
+const WORK = { scribes, artists, merchants: merchantsAtWork, keepers, physicians, boatmen, builders };
 // Builders settle beside the city that they're working on, and not beside their own.
 const whereabouts = (trade, crew) =>
   trade !== "builders" ? crew : cityWork() && { id: crew.id, city: cityWork().city };
@@ -440,7 +398,12 @@ export function animateGuilds(time) {
         const { month, age } = workAt(place.x);
         const done = clamp(age / A_MONTH, 0.05, 1);
         drawScene(place, () => {
-          WORK[trade][month - 1](place, 3100 + kind * 40 + index * 10, time + index * 7, done);
+          WORK[trade][month - 1](
+            place,
+            3100 + kind * 40 + index * 10,
+            time + index * 7,
+            trade === "merchants" ? age : done,
+          );
           drawGuildStores(place, STORE_NUMBERS + kind * 40 + index * 8, {
             month,
             age,

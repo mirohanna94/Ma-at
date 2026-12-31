@@ -70,8 +70,12 @@ export function drawGuildStores(place, number, { month, age, time, length }) {
   }
   const row = rowOf(guild);
   const lies = (n) => at(place, -1.2 + n * 0.3, ROW);
+  // The merchants need the middle of their yard for what they sell.
+  const usedAt = guild.trade === "merchants" ? [-1.35, 0.25, 0.9] : [-0.3, 0.3, 0.6];
   const into = (n) =>
-    row[n] === "sack" ? at(place, COOK[0] - 0.25, COOK[1] + 0.2) : at(place, -0.3 + (n % 3) * 0.3, 0.6);
+    row[n] === "sack"
+      ? at(place, COOK[0] - 0.25, COOK[1] + 0.2)
+      : at(place, usedAt[0] + (n % 3) * usedAt[1], usedAt[2]);
   const share = { count: row.length, number, thing: (n) => row[n] };
   const sized = (n) => SIZES[row[n]] ?? 1.25;
   if (month === 1) {
@@ -79,7 +83,7 @@ export function drawGuildStores(place, number, { month, age, time, length }) {
       ...share,
       size: sized,
       people: 2,
-      from: () => bankOf(place, -0.6),
+      from: (n) => bankOf(place, -0.6 - (n % 2) * 0.35),
       to: lies,
       drawn: { from: false },
     });

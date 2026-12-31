@@ -2,6 +2,7 @@
 // left, things go missing from the stores.
 import { papyrusIsFine } from "../guilds/benefits.js";
 import { guildsNeed } from "../guilds/guilds.js";
+import { abroadPays } from "../guilds/sold-abroad.js";
 import { note, queueScene } from "./chronicle.js";
 import { cityName, crewsAtHome, crewsOf } from "./city-crews.js";
 import { bringGold, sendLoad, TO_THE_PALACE } from "./metals.js";
@@ -55,7 +56,7 @@ function sellTheRest(store) {
     return;
   }
   store.n = keeps;
-  const gold = round(spare * WORTH);
+  const gold = round(spare * WORTH * abroadPays());
   bringGold(gold);
   note(fill(PAPYRUS_NOTES[fine ? "soldAbroad" : "sold"], { spare, gold }), "good");
 }

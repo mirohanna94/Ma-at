@@ -374,3 +374,6 @@ once the master has been to court, `closed` 1 while the pharaoh supplies nothing
 it's supplied before the others, `school` 1 while it's only a school (missing for a guild, and in older saves), `grown` the turn that
 its children were grown, `rising` the turn a school becomes a guild, `wished` 1 once it has asked to be one, `free` 1 if its master came
 for no gold, `bare` 1 after a year with next to nothing, `god` the god of its city, last season, `robbed` a tomb.
+A merchants' guild also has, only when they apply: `hid` the gold of tax that it kept back, `leftAlone` the name of a master whom the
+pharaoh let go on doing that, and `counted` 1 while somebody counts what goes on board in secret. `guilds.sells` is 1 once the first tax
+has been brought, and `guilds.unsold` 1 once the pharaoh has heard that there is nobody to sell what is left over.

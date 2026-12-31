@@ -43,7 +43,7 @@ const CRAFTSMEN_FARM = 0.4; // how much a guild's people grow at home, where ord
 const CREWS_AT_FIRST = 10;
 const LONG_AWAY = 4; // seasons
 const LOVES = 75; // how fond a city is of the pharaoh before its tax becomes a tribute
-const TRIBUTE = 1.5; // times its tax
+export const TRIBUTE = 1.5; // times its tax
 const MOURNED = 20; // how many dead at once a city speaks of for years
 const FINDS_SOMETHING = 0.04; // for each crew at home, each season
 
