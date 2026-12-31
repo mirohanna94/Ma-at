@@ -18,6 +18,7 @@ import { isRoad, layOnGround, putRoad, takeRoad } from "./road-tops.js";
 import { townStandsOn } from "./settlement-marks.js";
 import { world } from "./stage.js";
 import { boatHeight, waterClock } from "./water.js";
+import { thingsToCome } from "../center-stage/on-the-way.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { FARM_SPOTS, unevenness } from "../map/land-spots.js";
 import { barge } from "../movement/boats.js";
@@ -475,6 +476,9 @@ function animateGrowth(seconds, bargeX) {
   for (const thing of moving) {
     if (waitingForBarge && !thing.passed && Math.abs(thing.x - bargeX) > SEEN_FROM_BARGE) {
       continue;
+    }
+    if (thingsToCome.has(thing.name)) {
+      continue; // until the pharaoh can watch it
     }
     thing.passed = waitingForBarge;
     thing.wait -= seconds;

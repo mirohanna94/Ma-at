@@ -1,7 +1,8 @@
 // Moving, turning and zooming the view.
 import { moveSigns } from "../art/room-signs.js";
+import { lightTheLand } from "../art/daylight.js";
 import { groundHeight } from "../art/ground.js";
-import { camera, renderer, stage, sunLight } from "../art/stage.js";
+import { camera, renderer, stage } from "../art/stage.js";
 import { clamp, lerp, TAU } from "../lib/maths.js";
 import {
   advanceFlight,
@@ -33,6 +34,7 @@ export const view = {
   d: 38,
   el: 0.72,
   az: 0,
+  lift: 0, // how high above the ground it looks
 };
 
 export const viewGoal = {
@@ -247,7 +249,7 @@ export function moveCamera(seconds) {
       above[key] = lerp(above[key], viewGoal[key], ease);
     }
     Object.assign(view, rideOn(seconds, above));
-    lift = ride.lift;
+    lift = above.lift * (1 - ride.amount) + ride.lift;
   }
   advancePalace(seconds);
   moveSigns(signsUp(), seconds);
@@ -282,19 +284,8 @@ export function moveCamera(seconds) {
   const zoomScale = Math.max(1 - SHARPER * inThePalace + onTheRiver() * (1 - inThePalace), view.d / 40);
   stage.fog.near = view.d * 1.3 + 14;
   stage.fog.far = view.d * 2.6 + 60;
-  sunLight.position.set(-view.x - 13 * zoomScale, 20 * zoomScale, lookZ + 9 * zoomScale);
-  sunLight.target.position.set(-view.x, 0, lookZ);
-  if (Math.abs(zoomScale - (sunLight.q || 1)) > 0.02) {
-    sunLight.q = zoomScale;
-    const camera2 = sunLight.shadow.camera;
-    camera2.left = -17 * zoomScale;
-    camera2.right = 17 * zoomScale;
-    camera2.top = 13 * zoomScale;
-    camera2.bottom = -13 * zoomScale;
-    camera2.far = 70 * zoomScale;
-    camera2.updateProjectionMatrix();
-    sunLight.shadow.normalBias = 0.05 * zoomScale;
-  }
+  const inside = Math.max(flight.at, rise.at);
+  lightTheLand(seconds, { x: -view.x, z: lookZ, distance: view.d, zoom: zoomScale, inside });
 }
 
 export function watchWindowSize() {

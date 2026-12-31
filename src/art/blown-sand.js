@@ -2,6 +2,7 @@
 // the ground round the middle of the view, painted with streaks that run with the gusts of wind.js. No sheet lies over
 // water, fields or grass, and it thins out to nothing before its edge.
 import {
+  Color,
   DataTexture,
   DoubleSide,
   DynamicDrawUsage,
@@ -15,6 +16,7 @@ import {
   ShaderMaterial,
   Vector2,
 } from "three";
+import { dimAtNight } from "./daylight.js";
 import { clamp } from "../lib/maths.js";
 import { riverZ } from "../map/geography.js";
 import { fieldEdge } from "../map/river-shape.js";
@@ -143,8 +145,8 @@ export function buildBlownSand() {
         middle,
         clouds: { value: cloudPicture() },
         haze: { value: new Vector2(30, 60) },
-        sunlit: { value: [0.95, 0.68, 0.38] },
-        shaded: { value: [0.42, 0.24, 0.1] },
+        sunlit: { value: new Color().setRGB(0.95, 0.68, 0.38) },
+        shaded: { value: new Color().setRGB(0.42, 0.24, 0.1) },
       },
       vertexShader: PLACE,
       fragmentShader: PAINT,
@@ -153,6 +155,7 @@ export function buildBlownSand() {
       side: DoubleSide,
     }),
   );
+  dimAtNight(sheet.material.uniforms.sunlit.value, sheet.material.uniforms.shaded.value);
   sheet.frustumCulled = false;
   sheet.visible = false;
   sheet.renderOrder = 2;

@@ -6,6 +6,9 @@
 // it doesn't fall apart without them.
 // Beginning is cheap, about what the guild then takes in a year. Keeping it alive is what costs.
 export const MASTERS_GOLD = 2;
+// People can also climb there: first a school, and then a guild. Each of the two steps costs a third of the goods and a little
+// gold, so both together are less than a guild from nothing.
+export const A_STEP = { goods: 1 / 3, gold: 0.5 };
 
 export const TRADES = {
   scribes: { best: [], start: { papyrus: 1.5 }, yearly: { papyrus: 3, grain: 1 } },

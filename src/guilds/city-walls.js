@@ -2,7 +2,7 @@
 // They do one of these at a time, with other crews to help them if the pharaoh sends any (guild-tasks.js). A city that nobody helps mends by itself, but slowly.
 // The scenes are in city-walls-scenes.js. This file is asked by the battle and the map, so it knows nothing of either.
 import { expertsGoTo, jobAt, taskPower } from "./guild-tasks.js";
-import { guildsOf, strengthOf } from "./guilds.js";
+import { guildsOf, isWholeGuild, strengthOf } from "./guilds.js";
 import { inStore, round, take } from "./supplies.js";
 import { housesStandAgain } from "../rules/city-harm.js";
 import { greatCityGoal } from "../rules/great-cities.js";
@@ -15,7 +15,7 @@ const BY_THEMSELVES = 0.1; // of a wrecked city, each season
 const LEFT_STANDING = 0.5; // of a high wall, once an enemy has been through it
 const HOLDS = 2; // battles that can be lost outside a high wall before the city is
 
-const grown = () => guildsOf("builders").filter((guild) => guild.how !== "learning");
+const grown = () => guildsOf("builders").filter(isWholeGuild);
 // The one that has most people at work.
 export const buildersGuild = () => grown().sort((one, other) => strengthOf(other) - strengthOf(one))[0];
 

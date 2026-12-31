@@ -14,9 +14,10 @@ export const FOLD_TAKES = 1;
 export const TIED_FROM = 7.2;
 export const TIED = 9.2;
 export const HANDED_ON = 10.8;
-export const bundleAt = (seconds) => ({
-  bundle: Math.min(BUNDLES, Math.floor(seconds / BUNDLE_TAKES)),
-  into: seconds < BUNDLES * BUNDLE_TAKES ? seconds % BUNDLE_TAKES : 0,
+// People who know less have fewer bundles, and take longer over each.
+export const bundleAt = (seconds, bundles = BUNDLES, every = BUNDLE_TAKES) => ({
+  bundle: Math.min(bundles, Math.floor(seconds / every)),
+  into: seconds < bundles * every ? seconds % every : 0,
 });
 // ---- Papyrus: one thick roll after another, each from three sheets ----
 

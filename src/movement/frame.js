@@ -1,5 +1,7 @@
 // One frame of the map. Each moving thing has its own function; this calls them in order.
 import { animateGreatWalls } from "../art/great-wall.js";
+import { animateAtABuilding } from "../center-stage/at-a-building.js";
+import { animateRaisingGods } from "../center-stage/raising-gods.js";
 import { animateArrivals } from "./arrival-people.js";
 import { animateWallBuilders } from "./wall-builders.js";
 import { animateSite } from "../art/show-state.js";
@@ -7,6 +9,7 @@ import { animateCanals } from "../art/canals.js";
 import { blowSand } from "../art/blown-sand.js";
 import { animateChannels } from "../art/channels.js";
 import { animateCities } from "../art/city-models.js";
+import { day } from "../art/daylight.js";
 import { animateFading } from "../art/fading.js";
 import { animateGrowingCities } from "../art/great-city.js";
 import { animateLand } from "../art/living-land.js";
@@ -14,6 +17,7 @@ import { startBoats } from "./boats-afloat.js";
 import { startThings } from "../art/river-life-models.js";
 import { animateFlood, colourGrass, growCrops } from "../art/seasons.js";
 import { camera, renderer, stage } from "../art/stage.js";
+import { lightLamps } from "../art/town-lamps.js";
 import { waterClock } from "../art/water.js";
 import { showWind } from "../art/wind.js";
 import { animateOvenSmoke } from "../art/workplaces.js";
@@ -33,10 +37,7 @@ import { animateSettlements } from "./settlement-people.js";
 import { landHoldsStill, landTime } from "./raid-clock.js";
 import { animateHeldPeople, animateWalkers, finishCrowd, startCrowd } from "./people.js";
 
-export let frameCount = 0;
-
 export function drawFrame(seconds) {
-  frameCount++;
   moveCamera(seconds);
   const realSeconds = seconds;
   seconds *= calmDown(seconds, flying() || downBehindTheBarge(), flying() || gliding());
@@ -68,6 +69,8 @@ export function drawFrame(seconds) {
   animateGreatWalls(seconds);
   animateWallBuilders(theirSeconds, theirTime);
   animateArrivals(theirSeconds, theirTime);
+  animateRaisingGods(seconds, time);
+  animateAtABuilding(seconds, time);
   animateRiverLife(theirSeconds, theirTime, seconds, time);
   animateCityPeople(time);
   animateTorchBearers(time);
@@ -81,5 +84,6 @@ export function drawFrame(seconds) {
   animateGrowingCities(seconds, time);
   animateOvenSmoke(time);
   blowSand(view.x, riverZ(view.x) * 0.6 + view.z);
+  lightLamps(day.dark);
   renderer.render(stage, camera);
 }

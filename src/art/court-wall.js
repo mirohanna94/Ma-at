@@ -15,6 +15,7 @@ import {
 } from "three";
 import { clamp } from "../lib/maths.js";
 import { COURT, COURT_WALL } from "../map/palace-spot.js";
+import { dimAtNight } from "./daylight.js";
 import { renderer, stage } from "./stage.js";
 
 const STONE_SIZE = 0.86; // how wide one piece of the picture of the stones is
@@ -66,7 +67,9 @@ export function paintedWall(width, height, roofed) {
     corner.setXY(i, (corner.getX(i) * width) / STONE_SIZE, (corner.getY(i) * height) / STONE_SIZE);
   }
   shadeCorners(shape, width, height, roofed);
-  return new Mesh(shape, plain({ map: stonePicture(), vertexColors: true }));
+  const look = plain({ map: stonePicture(), vertexColors: true });
+  dimAtNight(look.color);
+  return new Mesh(shape, look);
 }
 
 // Something flat to put a drawing on. The colours are already multiplied by how solid they are, so that the edges stay clean

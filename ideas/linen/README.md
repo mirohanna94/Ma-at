@@ -20,7 +20,7 @@
 
 ## Numbers (Claude's choice, not reviewed)
 
-- A full crew weaves 10, 20 or 30 bolts a season, for beginners, good people and the best, and eats 800 sacks.
+- A full crew weaves 6 bolts in its first season, 10 after four, 20 from a school and 30 from a guild, and eats 800 sacks.
 - 10 bolts sell for 6 deben of gold. The palace keeps 100 bolts, or 20 for one sail when the linen is for others.
 
 ## What the test games showed

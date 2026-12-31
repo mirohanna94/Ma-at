@@ -46,6 +46,7 @@ import { canBeReached, hasItsStone, isDestroyed, stoneAt, wordsOnStone } from ".
 import { GREATER_TEMPLE, LOSS_STONE, PANEL as LOST_PANEL } from "../text/lost-temple.js";
 import { careFor } from "./upkeep-panel.js";
 import { cityWorkFor } from "./city-work-panel.js";
+import { noteChanges, rememberEgypt, showChanges } from "./center-stage.js";
 import { showDialog } from "./dialog.js";
 import { refreshHud } from "./hud.js";
 import { personFor } from "./people.js";
@@ -334,9 +335,12 @@ function buildingButton(building, index) {
         return;
       }
       byId("info").hidden = true;
+      const before = rememberEgypt();
       pullDownOwn(index);
       sound.sfx("heavy");
       refreshHud();
+      noteChanges(before);
+      showChanges();
     }
   };
   return button;

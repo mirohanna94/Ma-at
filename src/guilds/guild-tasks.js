@@ -1,9 +1,9 @@
 // Work that only a guild knows how to lead. It's a place that crews are sent to, like the quarry, but it's only there while
-// Egypt has that guild. One of the guild's own crews has to be there. Other crews can join them, and do what they're told.
+// Egypt has that guild, and a school isn't enough. One of the guild's own crews has to be there. Other crews can join them, and do what they're told.
 //
 // The jobs themselves are kept where they belong: walls and ruined cities in city-walls.js, roads and canals in
 // src/roads/roads.js, big boats in src/rules/boats.js.
-import { crewOfGuild, guildOf, guildsOf, strengthOf } from "./guilds.js";
+import { crewOfGuild, guildOf, guildsOf, isWholeGuild, strengthOf } from "./guilds.js";
 import { state } from "../rules/state.js";
 
 const HELPS = 0.5; // what a crew does that is told what to do, next to one that knows
@@ -22,13 +22,13 @@ export const GUILD_TASKS = {
 export const isGuildTask = (place) => place in GUILD_TASKS;
 export const jobAt = (task) => GUILD_TASKS[task].job() || null;
 
-const grown = (trade) => guildsOf(trade).filter((guild) => guild.how !== "learning" && crewOfGuild(guild));
+const grown = (trade) => guildsOf(trade).filter((guild) => isWholeGuild(guild) && crewOfGuild(guild));
 export const guildTasksNow = () =>
   Object.keys(GUILD_TASKS).filter((task) => grown(GUILD_TASKS[task].trade).length);
 
 const isExpert = (crew, task) => {
   const guild = guildOf(crew);
-  return !!guild && guild.trade === GUILD_TASKS[task].trade && guild.how !== "learning";
+  return !!guild && guild.trade === GUILD_TASKS[task].trade && isWholeGuild(guild);
 };
 const crewsAt = (task) => (state.cityCrews || []).filter((crew) => crew.place === task);
 export const expertsAt = (task) => crewsAt(task).filter((crew) => isExpert(crew, task));

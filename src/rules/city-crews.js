@@ -32,7 +32,8 @@ export const MARCHING = "march"; // with the army, on the way to a war or back
 const THEBES = 4;
 const HOUSES_FOR_ANOTHER = [24, 36]; // how big a city is before it sends a second crew, and a third
 const BEFORE_IT_SHRINKS = 4;
-const SKILL = { best: 1.35, good: 1.1, other: 0.95 };
+const SKILL = { best: 1.35, taught: 1.2, good: 1.1, other: 0.95 };
+const SCHOOL_GETS = 2 / 3; // of what miners bring home beyond what anybody does
 const HUNGRY = 0.75;
 const QUARREL = [1, 0.85, 0.7, 0.6]; // by how far the quarrel has gone, see quarrels.js
 // Of a city's harvest, when all of its people are away while the fields are sown, and again while they are cut. The rest is
@@ -159,6 +160,8 @@ export const crewsWorking = () =>
 export const crewsInShops = () => all().filter((crew) => staysThere(crew.place));
 export const crewsAtHome = () => all().filter((crew) => !crew.place && standing(crew.city));
 
+// Whether they learned that work at a school or in a guild.
+export const isTaught = (skill) => skill === "best" || skill === "taught";
 export function skillAt(crew, place) {
   if (isShop(place)) {
     return shopSkill(crew, place);
@@ -234,7 +237,12 @@ function homeFindsSomething() {
 
 function skillWorth(crew, place) {
   const skill = skillAt(crew, place);
-  return (skill === "best" && MINERS_WORTH[place]) || SKILL[skill];
+  const more = (MINERS_WORTH[place] ?? 1) - 1;
+  return more && skill === "best"
+    ? 1 + more
+    : more && skill === "taught"
+      ? 1 + more * SCHOOL_GETS
+      : SKILL[skill];
 }
 
 // How much a crew does there, where 1 is an ordinary crew of two hundred.
@@ -382,7 +390,7 @@ export function cityCrewsPassSeason() {
     if (crew.place !== MARCHING) {
       // A guild's people do other work well, and mind it. Farmers don't expect anything else.
       const skill = skillAt(crew, crew.place);
-      crewsFeel(crew, skill === "best" ? 1 : guildOf(crew) ? -1.5 : 0);
+      crewsFeel(crew, isTaught(skill) ? 1 : guildOf(crew) ? -1.5 : 0);
       practise(crew, crew.place);
     }
     if (crew.out > LONG_AWAY) {

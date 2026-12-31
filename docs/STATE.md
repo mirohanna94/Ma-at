@@ -364,4 +364,6 @@ a turn, `most` people it can grow back to, `master` (`n`, `age`, `person` once t
 year, `soft` how much of the extras it had (0 to 1), and only when they apply: `ready` the turn the children are grown, `teaching` the
 turn more of them are, `leaves` the turn it begins to give way to a newer trade, `asked` 1 once its people have come about that, `met` 1
 once the master has been to court, `closed` 1 while the pharaoh supplies nothing, `promised` the reign of a promise, `first` a turn if
-it's supplied before the others, `bare` 1 after a year with next to nothing, `god` the god of its city, last season, `robbed` a tomb.
+it's supplied before the others, `school` 1 while it's only a school (missing for a guild, and in older saves), `grown` the turn that
+its children were grown, `rising` the turn a school becomes a guild, `wished` 1 once it has asked to be one, `free` 1 if its master came
+for no gold, `bare` 1 after a year with next to nothing, `god` the god of its city, last season, `robbed` a tomb.

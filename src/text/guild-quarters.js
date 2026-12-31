@@ -289,7 +289,10 @@ export const EMPTY_QUARTER = {
   which: "And which of those, Pharaoh? I’ll tell the mothers tonight, so I’d like to get the word right.",
   offer:
     "{gives}. To begin, they’d need {things}. After that it’s {yearly} every year, for as long as you want them to go on.",
-  begin: "Then let them begin.",
+  begin: "Then let them begin, as a whole guild.",
+  school: "Open a school first.",
+  schoolOffer:
+    " A school would do for the time being, with {things}, and it could become a guild later on. That way comes to less in the end.",
   missing: "You’re short of {things}",
   other: "Something else.",
   leave: "Let me think about it.",
@@ -303,6 +306,10 @@ export const TALK = {
   moreSub: "Takes two years, and {things}",
   moreAnswer:
     "Then I’ll need more mats, Pharaoh, and a good deal more patience. They’ll be of use to you in two years.",
+  rise: "Your school should be a guild.",
+  riseSub: "Takes a year, and {things}",
+  riseAnswer:
+    "A guild, Pharaoh? Then I’d better tell the neighbours, because they’ll hear it from the noise otherwise. Give us a year.",
   stop: "I’m going to stop sending supplies.",
   stopSub: "They’ll begin to leave",
   buy: "Buy what they need from strangers, today.",

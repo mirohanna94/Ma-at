@@ -17,6 +17,40 @@
 - Canal men were a guild once. Builders do their work now, and canal men in a saved game become builders when it's opened.
 - The yearly question about what Memphis's children should learn is gone. A craft that they learned in an older game stays.
 
+## From ordinary workers to a school to a guild
+
+**In the game.** Asked for (2026-12-30): people who are kept at one kind of work get to a third of what a guild does
+"after the fourth season", a school, "which costs less", gets them to two thirds, and the switch from school to guild costs less than
+a guild would. School and switch together must cost less than starting a guild, "because you've invested time".
+
+| Step                | What they make, next to a guild | How they get there                     | Cost                                       |
+| ------------------- | ------------------------------- | -------------------------------------- | ------------------------------------------ |
+| Beginners           | A fifth, and more each season   | Sent to the work                       | Nothing                                    |
+| Practised           | A third                         | Four seasons of that work              | Nothing                                    |
+| School              | Two thirds                      | Two years, while the parents work on   | A third of a guild's goods, 5 deben        |
+| Guild from a school | All of it                       | One more year                          | A third of a guild's goods, 5 deben        |
+| Guild from nothing  | All of it                       | Two years                              | All the goods, 20 deben (as before)        |
+
+- These are Claude's picks: the fifth for beginners, the prices, the year that the switch takes, and that a school takes half of a
+  guild's yearly supplies. The shares are in `src/rules/workshops.js`, the prices in `src/guilds/teaching.js`.
+- It holds for papyrus, linen, acacia, statues, weapons, copper goods and refined gold. Building, quarrying, digging canals, vines and
+  guard duty stay close together (0.95, 1.1, 1.2 and 1.35 of an ordinary crew), because Egypt couldn't be fed or built at a third.
+  In a mine a school gets two thirds of what miners bring home beyond everybody else.
+- Trades that are done at home (scribes, merchants, keepers of the dead, physicians) have nothing to practise. They can begin
+  with a school too.
+- A school can't lead work: walls, roads, canals, big boats, timbers for big boats and new companies of soldiers need a whole guild.
+- A guild that goes short does as well as a school, and one that falls apart as well as people who practised.
+- A practised crew asks for a school at court, and a school that has done well for two years asks to be a guild.
+- On the map (`src/movement/skill-shown.js`): beginners are slow, half of their papyrus tears, and there's one roll at the end of a
+  season. Then hands get surer, fewer sheets tear, and there are more rolls. Practised people have two children beside them who copy
+  what they do, on torn sheets. A school has more, with somebody who shows them. Cloth, metal, statues and wood have it too.
+
+In whole games (`tools/papyrus-over-time.mjs`, `linen`, `metals`, `acacia`, `statues`, `guilds`), scribes who depend on beginners run
+out in 19 seasons of 100 instead of 17, there is a fifth less linen in store, half as much acacia, and one or two statues in a
+reign instead of two or three. Grain and hungry seasons hardly change. A player who lives off crews that only practised has about a
+quarter less gold (16 or 17 in store instead of 21 to 24), because there is less linen to sell. Somebody who goes through schools ends up with as many guilds as somebody
+who starts whole ones (6.3), with 26 gold in store instead of 22.
+
 ## What whole games showed
 
 `node tools/guilds-over-time.mjs 60 60` plays 60 games of 20 years, with scenes answered at random. The ordinary player thinks of
@@ -82,7 +116,7 @@ keep it supplied. This is how many of the nine cities have a trade as each reign
 **Beginning is cheap since the second round.** A school takes no more goods than the guild needs in a year.
 Every guild also costs:
 
-- 20 deben of gold for the master, once (it was 50). Nothing, if the city has done that work for years. Three times as much once the
+- 20 deben of gold for the master, once (it was 50). Three times as much once the
   trade has died out.
 - A little grain each year, as the little more that specialists eat.
 - A smaller harvest in the two years that the children learn, as if one crew were away at sowing and at cutting.

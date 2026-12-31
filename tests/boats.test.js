@@ -89,7 +89,7 @@ test("with no room on any boat donkeys take a season, and nothing is lost", () =
   months(4);
   now().turn++;
   dig(0);
-  assert.ok(Math.abs(now().gold + now().dust - 9.6) < 0.01);
+  assert.ok(Math.abs(now().gold + now().dust - 8) < 0.01);
   assert.equal(now().log.filter(({ t }) => /donkeys are taking/.test(t)).length, 1);
 });
 

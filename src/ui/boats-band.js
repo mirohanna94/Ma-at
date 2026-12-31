@@ -2,7 +2,7 @@
 // cedar boat is, what the donkeys carry instead, and building another.
 import { workTime } from "./city-work-panel.js";
 import { byId, make } from "../lib/dom.js";
-import { acaciaCanBeBoats, boatmenAtWork } from "../guilds/benefits.js";
+import { acaciaCanBeBoats, boatmenBuild } from "../guilds/benefits.js";
 import {
   boatOf,
   boatsKnown,
@@ -189,7 +189,7 @@ export function showBoats() {
     band.append(
       choice(
         BAND.build,
-        fill(BAND[boatmenAtWork() ? "needs" : "needsPlain"], wood(boatTakes("cedar"))),
+        fill(BAND[boatmenBuild() ? "needs" : "needsPlain"], wood(boatTakes("cedar"))),
         canBuild(),
         () => buildBoat(),
       ),
@@ -204,7 +204,7 @@ export function showBoats() {
           ]
         : []),
       line(`${fill(BAND.have, wood(state))} ${canBuild() ? "" : BAND.where}`),
-      ...(boatmenAtWork() ? [] : [line(BAND.boatmen)]),
+      ...(boatmenBuild() ? [] : [line(BAND.boatmen)]),
     );
   }
   return true;

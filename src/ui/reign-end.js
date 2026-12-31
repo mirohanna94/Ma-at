@@ -1,7 +1,7 @@
 // The screens at the end of a reign.
 import { scrollAtTheEnd } from "../rules/books.js";
 import { inUnits } from "../text/amounts.js";
-import { skyLight, sunLight } from "../art/stage.js";
+import { mournLand } from "../art/daylight.js";
 import { byId, make } from "../lib/dom.js";
 import { finishReign, reignVerdict, succession } from "../rules/reign.js";
 import { state } from "../rules/state.js";
@@ -30,8 +30,7 @@ export async function endReign() {
   setBusy(true);
   const verdict = reignVerdict();
   sound.sfx("gong");
-  skyLight.intensity = 0.35;
-  sunLight.intensity = 0.7;
+  mournLand(true);
   byId("hud").hidden = true;
   byId("tags").hidden = true;
   sound.mode("hall");
@@ -103,8 +102,7 @@ export async function endReign() {
   succession();
   byId("hud").hidden = false;
   byId("tags").hidden = false;
-  skyLight.intensity = 1.75;
-  sunLight.intensity = 2.3;
+  mournLand(false);
   refreshHud();
   byId("hud").hidden = false;
   while (state.q.length && state.q[0].kind === "claim") {

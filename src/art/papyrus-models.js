@@ -82,6 +82,16 @@ export const PAPYRUS_BUILDERS = {
     ],
     flat: true,
   },
+  // It split while it dried: one corner is gone, and there is a hole where a strip came loose.
+  papyrusSheetTorn: {
+    parts: () => [
+      box(0.13, 0.01, 0.22, SHEET_EDGE, -0.085, 0, 0, 0.05),
+      box(0.11, 0.006, 0.18, "#d9c98f", -0.085, 0.009, 0, 0.05),
+      box(0.12, 0.01, 0.1, SHEET_EDGE, 0.07, 0, 0.055, -0.22),
+      box(0.05, 0.01, 0.05, SHEET_EDGE, 0.12, 0, -0.075, 0.7),
+    ],
+    flat: true,
+  },
   papyrusSheetWet: {
     parts: () => [
       box(0.3, 0.012, 0.22, "#aeb06c"),

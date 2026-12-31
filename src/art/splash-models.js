@@ -11,6 +11,7 @@ import {
 } from "three";
 import { TAU } from "../lib/maths.js";
 import { fitScene } from "./small-scenes.js";
+import { dimAtNight } from "./daylight.js";
 import { world } from "./stage.js";
 
 const WHITE = [0.95, 0.98, 0.95];
@@ -104,6 +105,7 @@ function look() {
     depthWrite: false,
     side: DoubleSide,
   });
+  dimAtNight(fades.color);
   fades.onBeforeCompile = (shader) => {
     shader.vertexShader =
       "attribute float seen;\nvarying float howMuch;\n" +

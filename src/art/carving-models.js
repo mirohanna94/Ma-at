@@ -36,6 +36,20 @@ export const CARVING_BUILDERS = {
       box(1.05, 0.03, 0.26, "#a87b4a", 0, 0.29, 0),
     ],
   },
+  // A small stone that a child has begun to make a face on, and hasn't got far with.
+  childsStone: {
+    parts: () => [
+      box(0.17, 0.14, 0.13, "#d8c49a"),
+      box(0.12, 0.08, 0.1, "#e6d5ae", 0.01, 0.14, 0, 0.12),
+      box(0.03, 0.02, 0.012, "#a98f62", 0, 0.17, 0.056, 0.12),
+    ],
+  },
+  childsAnvil: {
+    parts: () => [
+      box(0.18, 0.1, 0.15, "#8d8576", 0, 0, 0, 0.2),
+      box(0.12, 0.014, 0.03, "#c9743f", 0, 0.1, 0, 0.5),
+    ],
+  },
   stoneChips: {
     parts: () =>
       Array.from({ length: 11 }, (_, i) =>

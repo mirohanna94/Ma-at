@@ -215,18 +215,19 @@ function brokenWall(along, side) {
   }).flat();
 }
 
+// There is room for a sledge between here, the gate and the obelisk.
+export const GOD_STANDS = { x: 1.15, z: 0.64 };
 // The golden god on both sides of the gate, once the pharaoh has given the city its statue. Without heads, if they've been cut off.
 export function buildTempleGods(city) {
   const { body, head } = godShapes(city);
   const group = new Group();
-  const heads = [-1, 1].map((side) => {
+  const figures = [-1, 1].map((side) => {
     const one = new Group();
-    one.position.set(side * 1.15, 0.02, 0.72);
+    one.position.set(side * GOD_STANDS.x, 0.02, GOD_STANDS.z);
     one.scale.setScalar(1.15);
     group.add(one);
     addMesh(box(0.5, 0.2, 0.5, "#e6cb95"), builtMaterial, 0, 0, 0, 0, one);
-    addMesh(body, goldenLook, 0, 0, 0, 0, one);
-    return addMesh(head, goldenLook, 0, 0, 0, 0, one);
+    return [body, head].map((shape) => addMesh(shape, goldenLook, 0, 0, 0, 0, one));
   });
-  return { group, heads };
+  return { group, figures, heads: figures.map(([, own]) => own) };
 }

@@ -119,7 +119,7 @@ export function writeAgain() {
   let budget = ((spareGrain() - RESERVE) / UNTIL_THE_HARVEST[state.season]) * share;
   const badly = (crew, place) =>
     missedAtHome(crew) -
-    (skillAt(crew, place) === "best" ? WORTH.skill : 0) -
+    ({ best: 1, taught: 2 / 3 }[skillAt(crew, place)] || 0) * WORTH.skill -
     (before[crew.id] === place ? WORTH.there : 0) +
     (crew.out > 3 ? WORTH.homesick : 0) -
     crew.love * WORTH.love;
