@@ -13,6 +13,7 @@ import { placeOnWay, waysThrough } from "../map/city-ways.js";
 import { riverZ } from "../map/geography.js";
 import { cityPlans } from "../map/growing-cities.js";
 import { unevenness } from "../map/land-spots.js";
+import { roundRubble } from "../map/rubble.js";
 import { RUN } from "../map/torch-ways.js";
 import { state } from "../rules/state.js";
 import { view } from "./camera.js";
@@ -255,7 +256,8 @@ export function animateCityPeople(time) {
     if (one.gone) {
       return;
     }
-    const { x, z, turn, walked, job, load } = spot;
+    const { turn, walked, job, load } = spot;
+    const [x, z] = roundRubble(spot.x, spot.z, turn);
     const runs = !!night;
     if (one.torch) {
       const [ahead, high] = [0.17 * one.size, 0.6 * one.size];

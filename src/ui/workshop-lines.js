@@ -46,7 +46,14 @@ import { cedarFromByblos, CEDAR_COSTS } from "../rules/trade.js";
 import { papyrusMade, papyrusOnTheWay, SCRIBES_USE, seasonsOfPapyrus } from "../rules/papyrus.js";
 import { state } from "../rules/state.js";
 import { countCellar, JARS, sendWineTo, WHO_DRINKS, wineGoesTo } from "../rules/wine.js";
-import { blockOf, carvedNext, carveNext, seasonsLeft, WHAT_TO_CARVE } from "../rules/statues.js";
+import {
+  blockOf,
+  carvedNext,
+  carveNext,
+  giantsCanBeCarved,
+  seasonsLeft,
+  WHAT_TO_CARVE,
+} from "../rules/statues.js";
 import { copperMakes, makeFromCopper, toolsAddNow, WHAT_COPPER_MAKES } from "../rules/copper-goods.js";
 import { GOODS_SHOP } from "../text/copper-goods.js";
 import { STATUE_SHOP } from "../text/statues.js";
@@ -260,7 +267,7 @@ function statueLines() {
     ...crews.map((crew) => {
       const block = blockOf(crew);
       if (!block) {
-        return line(STATUE_SHOP.begins[carvedNext()], "gain");
+        return line(STATUE_SHOP.begins[carvedNext(crew)], "gain");
       }
       const seasons = seasonsLeft(crew, block);
       const words = seasons === 1 ? STATUE_SHOP.lastOne : STATUE_SHOP.left;
@@ -271,7 +278,13 @@ function statueLines() {
 }
 
 const whatToCarveNext = () =>
-  carvedChoice(STATUE_SHOP.what, WHAT_TO_CARVE, STATUE_SHOP.makes, carvedNext, carveNext);
+  carvedChoice(
+    STATUE_SHOP.what,
+    WHAT_TO_CARVE.filter((what) => what !== "giant" || giantsCanBeCarved()),
+    STATUE_SHOP.makes,
+    () => carvedNext(),
+    carveNext,
+  );
 
 // What the way of cutting does to a wood, said while there is still time to change it.
 function howLong(city) {

@@ -53,14 +53,21 @@ function finish(what) {
   return statues.carving().made[0];
 }
 
-test("the best carvers finish a statue in three seasons, and it uses 200 blocks of stone", () => {
+// The pharaoh says which city, and then the first good place in it.
+function settle(option = 0) {
+  now().q.shift().opts[option].f();
+  const request = now().q.find((scene) => scene.kind === "place");
+  request.pick(request.list[0].id);
+}
+
+test("the best carvers finish a small statue in a season, and it uses 80 blocks of stone", () => {
   start();
   assert.equal(shopSkill(crewFrom(ABYDOS), "statues"), "best");
   const piece = finish("pharaoh");
-  assert.equal(now().stone, 8);
+  assert.equal(now().stone, 9.2);
   assert.equal(piece.what, "pharaoh");
   assert.equal(now().q.length, 1);
-  now().q[0].opts[0].f();
+  settle();
   assert.equal(typeof piece.at, "number");
   const works = now().land.cities[piece.at].works;
   assert.ok(works.some((work) => work.kind === "pharaoh" && work.given && work.king === now().king.n));
@@ -79,21 +86,12 @@ test("without stone the work stands still", () => {
 test("a sphinx pleases the priests and a stone with names pleases the city", () => {
   finish("god");
   const priests = now().fac.priests.L;
-  now().q[0].opts[0].f();
+  settle();
   assert.ok(now().fac.priests.L > priests);
   const piece = finish("names");
   const before = now().cities.map((city) => city.you);
-  now().q[0].opts[0].f();
+  settle();
   assert.ok(now().cities[piece.at].you > before[piece.at]);
-});
-
-test("a full city makes room for what the pharaoh gives it", () => {
-  const piece = finish("pharaoh");
-  for (let i = 0; i < 12; i++) {
-    statues.standIn({ ...piece }, BUBASTIS);
-  }
-  const theirs = now().land.cities[BUBASTIS].works.filter((work) => work.list === "statues");
-  assert.equal(new Set(theirs.map((work) => work.place)).size, theirs.length);
 });
 
 // Follows every answer, and everything that comes back because of it.
@@ -112,6 +110,8 @@ function play(make) {
         scene = now().q[0];
       } else {
         scene = scene.opts[step].f();
+        const request = now().q.find((waiting) => waiting.kind === "place");
+        request?.pick(request.list[0].id);
       }
     }
     return scene;
@@ -149,7 +149,7 @@ test("every scene can be played to its end, and most are heard of again", () => 
     statues.carveNext(what);
     const crew = crewFrom(ABYDOS);
     sendCrew(crew, "statues");
-    return Object.assign(statues.beginBlock(crew), { done: 4 });
+    return Object.assign(statues.beginBlock(crew), { done: 2 });
   };
   assert.equal(
     play(() => scenes.whichFace(working("pharaoh").id)),

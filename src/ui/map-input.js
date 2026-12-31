@@ -6,12 +6,14 @@ import { fromRiver, PALACE_X, riverZ, WORK_SPOTS, workSpot } from "../map/geogra
 import { OSIRIS_SPOT } from "../map/land-spots.js";
 import { COURT, PALACE_SPOT, ROOMS_SIDE } from "../map/palace-spot.js";
 import { askAbout } from "../events/animal-warnings.js";
-import { backToPalace, flying, levelView, panView, turnView, zoomView } from "../movement/camera.js";
+import { backToPalace, flying, levelView, panView, turnView, view, zoomView } from "../movement/camera.js";
 import { metalBoats } from "../movement/metal-boats.js";
 import { gatheringAt } from "../movement/animal-attacks.js";
 import { groundAt } from "../movement/picking.js";
 import { raid } from "../movement/raid-clock.js";
+import { roomOf } from "../map/statue-ground.js";
 import { lostStones } from "../rules/lost-temples.js";
+import { placedStatues } from "../rules/placed-statues.js";
 import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
 import { CITIES } from "../text/cities.js";
@@ -26,6 +28,7 @@ import {
   showOsirisInfo,
   showPlaceInfo,
   showRuinInfo,
+  showStatueInfo,
 } from "./map-info.js";
 import { cityTags, placeTags } from "./map-tags.js";
 import { walkThePalace } from "./palace.js";
@@ -236,6 +239,8 @@ function pointerUp(event) {
         showOsirisInfo(event.clientX, event.clientY);
       } else if (ground && !drag.k && lossStoneUnder(ground)) {
         showLossStoneInfo(lossStoneUnder(ground), event.clientX, event.clientY);
+      } else if (ground && !drag.k && statueUnder(ground)) {
+        showStatueInfo(statueUnder(ground), event.clientX, event.clientY);
       } else if (placeIndex2 >= 0) {
         showRuinInfo(placeIndex2, event.clientX, event.clientY);
       } else if (buildingIndex >= 0) {
@@ -258,6 +263,16 @@ function pointerUp(event) {
 // He's tall, so a tap on his crown lands on the ground behind him.
 const onOsiris = ({ x, z }) =>
   Math.abs(x - OSIRIS_SPOT.x) < 0.8 && z < OSIRIS_SPOT.z + 0.9 && z > OSIRIS_SPOT.z - 2.6;
+
+const CLOSE_TO_A_STATUE = 16; // from further away a tap is for the whole city
+// The higher it is, the further behind it a tap on its head lands.
+const statueUnder = ({ x, z }) =>
+  view.d < CLOSE_TO_A_STATUE &&
+  placedStatues().find(({ work: { spot, much, fallen } }) => {
+    const wide = roomOf(much) + 0.08;
+    const [aside, behind] = [Math.abs(x - spot[0]), spot[1] - z];
+    return aside < wide && behind > -wide && behind < wide + (fallen ? 0 : 0.8 * much);
+  });
 
 const lossStoneUnder = ({ x, z }) =>
   lostStones().find(({ at }) => {

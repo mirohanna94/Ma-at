@@ -16,6 +16,7 @@ import { sound } from "../sound/music.js";
 import { amountOf, COIL, hundredsOfSacks } from "../text/amounts.js";
 import { noteChanges, rememberEgypt, showChanges } from "./center-stage.js";
 import { chooseSite } from "./choose-site.js";
+import { placeStatue } from "./place-statue.js";
 import { showDialog } from "./dialog.js";
 import { shareOutHunger } from "./hunger-wall.js";
 import { refreshHud, YIELD_GLYPHS } from "./hud.js";
@@ -79,7 +80,7 @@ export async function runQueue() {
       continue;
     }
     if (next.kind === "place") {
-      await chooseSite(next);
+      await (next.statue ? placeStatue(next) : chooseSite(next));
       continue;
     }
     if (next.kind === "hunger") {

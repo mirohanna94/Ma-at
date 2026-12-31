@@ -5,8 +5,9 @@ import { berth, clearBerths, hullSize } from "../movement/river-traffic.js";
 import { WOODS, woodSpot } from "../map/wood-spots.js";
 import { cityModels } from "./city-models.js";
 import { canalRuns, markCanals } from "./canals.js";
-import { cityCovers } from "./great-city.js";
+import { cityCovers, drawAgain } from "./great-city.js";
 import { groundHeight } from "./ground.js";
+import { floorUnder } from "./city-floor.js";
 import { boatHeightThisSeason } from "./seasons.js";
 import { isBoat, moorBoats } from "../movement/boats-afloat.js";
 import { markWoods } from "./acacia-marks.js";
@@ -18,6 +19,8 @@ import { lossStoneSpot, siteSpot } from "./spots.js";
 import { LOT_DEPTH, LOT_WIDTH } from "../map/city-lots.js";
 import { GREAT_CITY } from "../map/great-city.js";
 import { lotsOf, sizeNear } from "../map/growing-cities.js";
+import { keepsOff, makeWayFor, NARROW, spotOfWork } from "../map/statue-ground.js";
+import { clearRubble, layRubble } from "../map/rubble.js";
 import { ENEMY_STONE_SPOTS } from "../map/foreign-lands.js";
 import { fromRiver, riverZ, SITE_SPOTS, stretchX, workSpot } from "../map/geography.js";
 import { memorialSpot } from "../map/memorial-spots.js";
@@ -344,22 +347,65 @@ export const STATUE_SIZE = {
   enemyStone: 1.3,
 };
 
-// What a city has put up for itself outside its walls. Gives back what houses have to make way for.
+/** How a statue that the pharaoh placed is drawn: { model, size, plinth, lift }, and the floor that it stands on. */
+export function lookOfPlaced({ kind, much, spot: [x, z] }) {
+  return {
+    model: kind === "pharaoh" ? "seatedPharaoh" : kind,
+    size: STATUE_SIZE[kind] * much,
+    plinth: much * NARROW,
+    lift: 0.12 * much * NARROW,
+    floor: floorUnder(x, z),
+  };
+}
+
+// Everybody who comes past walks round what the pharaoh has placed.
+const walkedRound = new Set();
+function goRoundPlaced(name, work, index) {
+  const [x, z] = work.spot;
+  const { x: cityX, z: cityZ } = cityModels[index];
+  const far = Math.hypot(x - cityX, z - cityZ) || 1;
+  const half = keepsOff(work.much);
+  const out = { x: (x - cityX) / far, z: (z - cityZ) / far };
+  layRubble(name, { x, z, side: { x: 1, z: 0 }, out, long: half, wide: half, share: 1 });
+  walkedRound.add(name);
+}
+
+// What a city has put up for itself outside its walls, and what the pharaoh placed in it. Gives back what houses have to make
+// way for.
 function markCityWorks(name, lots, memory, index) {
   const city = state.cities[index];
   const taken = [];
-  for (const work of memory.works ?? []) {
+  const works = city.dead ? [] : (memory.works ?? []);
+  const placed = works.filter((work) => work.spot);
+  if (makeWayFor(index, city.at ? [] : placed.map((work) => spotOfWork(index, city.at, work)))) {
+    drawAgain(index);
+  }
+  for (const work of works) {
     const { kind, list, place } = work;
     const fallen = work.fallen && !beforeGodFalls(index);
-    const lot = lots[list][place];
-    if (!lot || city.dead) {
+    const lot = work.spot ? spotOfWork(index, city.at, work) : lots[list][place];
+    if (!lot) {
       continue;
     }
     const { x, z } = lot;
+    if (work.spot && !fallen) {
+      const { size, plinth, lift, floor, model } = lookOfPlaced(work);
+      const up = floor - groundHeight(x, z);
+      const { turn } = lot;
+      const looks = howWorn(work) ? model + howWorn(work) : model;
+      marks.push(
+        { name: name + "plinth" + place, kind: "statuePlinth", x, z, size: plinth, turn, lift: up },
+        { name: name + list + place, kind: looks, x, z, size, turn, lift: up + lift },
+      );
+      goRoundPlaced(name + "round" + place, work, index);
+      taken.push((spot) => Math.hypot(spot.x - x, spot.z - z) < 0.5 + keepsOff(work.much));
+      continue;
+    }
     const whole = kind === "pharaoh" ? "seatedPharaoh" : kind;
     const drawn = list === "statues" && howWorn(work) ? whole + howWorn(work) : whole;
     if (STATUE_SIZE[kind]) {
-      mark(name + "plinth" + place, "statuePlinth", x, z, lot.size);
+      const much = work.spot ? lot.size * NARROW : lot.size;
+      mark(name + "plinth" + place, "statuePlinth", x, z, much, lot.turn ?? 0);
     }
     const much = lot.size ?? 1;
     if (fallen) {
@@ -375,6 +421,7 @@ function markCityWorks(name, lots, memory, index) {
         seed,
         index,
         place,
+        ...(work.spot ? { turn: lot.turn, narrow: NARROW, floor: floorUnder(x, z) } : {}),
       });
     } else {
       mark(
@@ -404,6 +451,8 @@ function markCityWorks(name, lots, memory, index) {
 }
 
 function markCities(land) {
+  walkedRound.forEach(clearRubble);
+  walkedRound.clear();
   state.cities.forEach((city, index) => {
     const memory = land.cities[index];
     const model = cityModels[index];
