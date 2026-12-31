@@ -231,6 +231,9 @@ scale down to a phone version later". An ordinary laptop or MacBook is the measu
   `src/art/temple-carvings.js`, made by `tools/carve-walls/ptah_temple.py`. The old pharaoh's temple next door has them too.
 - Soft shade in corners and under roofs: `src/art/soft-shade.js`, only down in the town, and never on a phone or a tablet.
 - Walls up close: plaster with bare brick, or cut stone (`closeWalls` in `src/art/worn.js`).
+- Trees and gardens after tomb paintings (Yousef on the round trees and bushes: "straight outta Kenney", and "I like the palms"):
+  `src/art/leafy.js`. Tall garden trees, sycamore figs with fruit on the wood, forked dom palms, lotus pools, beds of little
+  squares, cornflowers and mandrakes. Sources: `walled-garden.jpg` and `garden-pool.jpg` in `ideas/tomb-paintings/`.
 - The look stays stylized and never aims for photoreal (Yousef, after going through Memphis).
 
 ## The ground under a city (2026-12-31)
