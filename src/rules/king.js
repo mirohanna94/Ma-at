@@ -7,7 +7,6 @@ import { cheerEveryone } from "./moods.js";
 import { deedPullsKing } from "./nature.js";
 import { randInt, random } from "./random.js";
 import { state } from "./state.js";
-import { swearOath } from "./swearing.js";
 import { fitWorkers } from "./work.js";
 import { CITIES } from "../text/cities.js";
 import { OATHS } from "../text/oaths.js";
@@ -293,60 +292,6 @@ export function wineAndVineyards() {
               text: "That’s what you heard?",
             };
           },
-        },
-      ],
-    });
-  }
-}
-
-export function changeOfHeart() {
-  const king = state.king;
-  if (
-    !king.oath ||
-    king.met ||
-    king.changed ||
-    state.turn - king.oathAt < 5 ||
-    state.over ||
-    state.q.some((scene) => scene.kind === "end")
-  ) {
-    return;
-  }
-  let child = null;
-  let line = "";
-  if (king.tr[2] <= 1 && state.temple >= 2 && king.oath !== "pious") {
-    child = "pious";
-    line =
-      "You fell asleep on the temple floor, Pharaoh, and we didn’t like to wake you. You spoke in your sleep. You said the same words three times. Do you want me to tell you what they were?";
-  } else if (king.hurt && king.tr[3] <= 1 && king.oath !== "giver") {
-    child = "giver";
-    line =
-      "While you were ill, people left bread at the palace gate. Bread, Pharaoh, from people who had none. I thought you should know that before you got up.";
-  }
-  if (child) {
-    king.changed = 1;
-    queueScene({
-      who: child === "pious" ? "priest" : "queen",
-      mood: "calm",
-      text: line,
-      opts: [
-        {
-          t: "I will swear again: " + OATHS[child].n,
-          sub: "Your old oath is set aside",
-          f: () => {
-            swearOath(child);
-            if (child === "giver") {
-              king.fed = 1;
-              king.brk = 0;
-            }
-            return {
-              mood: "pleased",
-              text: "Then it’s sworn. I heard it, and so did they.",
-            };
-          },
-        },
-        {
-          t: "I have already sworn.",
-          f: () => null,
         },
       ],
     });
