@@ -1,8 +1,9 @@
 // Choosing what and where to build, and pulling things down.
-import { buildingCost, MONUMENTS, SITE_BY_ID } from "../map/sites.js";
+import { buildingCost, costOf, MONUMENTS, SITE_BY_ID } from "../map/sites.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "./chronicle.js";
 import { freeSites } from "./river.js";
 import { state } from "./state.js";
+import { SHARED } from "../guilds/great-works-text.js";
 import { BUILDINGS } from "../text/places.js";
 
 export function askWhatToBuild() {
@@ -27,7 +28,8 @@ export function askWhatToBuild() {
               kind.t +
               " " +
               (lowest === highest ? lowest : lowest + " to " + highest) +
-              " stone, depending on where.",
+              " stone, depending on where." +
+              (MONUMENTS.includes(type) ? " " + SHARED.takes : ""),
             f: () => {
               askWhereToBuild(type);
               return null;
@@ -78,7 +80,7 @@ function askWhereToBuild(type) {
 // Under half of the stone comes back.
 // A building's gold: some on the walls, and one more that only comes out when it's all in pieces.
 export function goldOnWall(building) {
-  return building.hacked ? 0 : MONUMENTS.includes(building.type) ? 2 : 1;
+  return building.hacked || building.bare ? 0 : MONUMENTS.includes(building.type) ? 2 : 1;
 }
 
 export function goldFrom(building) {
@@ -86,7 +88,7 @@ export function goldFrom(building) {
 }
 
 export function stoneFrom(building) {
-  return Math.round(buildingCost(building.type, SITE_BY_ID[building.at]) * 0.45);
+  return Math.round(costOf(building) * 0.45);
 }
 
 export function pullDown(index) {

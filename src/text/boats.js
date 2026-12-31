@@ -17,30 +17,111 @@ export const BOAT_NOTES = {
     "No boat had room for it, so donkeys are taking the {thing} to {city}. They need about a season to get there.",
   built: "A new cargo boat has gone down into the river at Memphis. They’ve named her the {boat}.",
   sank: "The {boat} has sunk near {city}, with everything that was on board.",
-  raised: "Divers have brought up {found} of the {lost} {thing} that sank with the {boat}.",
+  sankInTime: "The {boat} has sunk near {city}. Her boatmen swam to the bank with some of what was on board.",
+  raised: "Divers have brought up {found} {thing} from the {boat}.",
 };
 
 // In the workers' menu.
 export const BAND = {
   title: "Cargo boats",
   about:
-    "One of them carries as much as ten feluccas, and she takes your metal first. When no boat has room, donkeys do it. They need about a season.",
+    "One of them carries as much as ten feluccas, and she takes your metal first. When no boat has room, donkeys do it. They need about a season. For the rest of her time she fetches stone from Aswan, thirty-six blocks at a time, because nothing else can carry so much weight.",
   none: "You have no cargo boat.",
+  waitingPlain: "The {boat} is tied up at Memphis. She’s a small one, and carries as much as six feluccas",
   waiting: "The {boat} is tied up at Memphis",
   sailing: "The {boat} is carrying {things} to {city}",
   donkeys: "Donkeys are carrying {things} to {city}, {when}",
+  fetching: "The {boat} is going to and fro with stone from Aswan",
+  stone: "{things} waiting at Aswan for a boat.",
   building: "A new one is being built at Memphis, and she’ll be ready when this season ends.",
+  inTheYard: "The boatmen are building a new one. They’ll need {time}.",
+  yardWaits: "There’s a boat half built, and nobody is working on her. Send a crew of boatmen to finish her.",
   build: "Build another boat",
-  needs: "Takes {cedar} and {linen}, and a season",
+  needs: "Takes {cedar} and {linen}. The boatmen need two seasons, or one with two crews to help them",
+  needsPlain: "Takes {cedar} and {linen}. It’ll take the carpenters three seasons",
+  buildFromAcacia: "Build one from acacia",
+  needsAcacia: "Takes {acacia} and {linen}. Your woodcutters know how to get timbers for her out of acacia",
+  beingBuilt: "The carpenters at Memphis are building a new one. They’ll need {time}.",
+  worn: "The boatmen say that the {boat} needs mending before she sails again.",
+  waits: "The {boat} is staying at home until she’s mended.",
+  mendWith: "Mend her with {wood}",
+  mendTakes: "Takes {things}",
+  unshaped: "Takes {things}, and a woodcutters’ guild to cut it into pieces that fit",
+  letHerSail: "Let her sail as she is",
+  letHerSailTakes: "She may not come home",
+  torn: "The sail of the {boat} is torn. Each of her journeys takes a month longer.",
+  newSail: "Give her a new sail",
   have: "You have {cedar} and {linen}.",
+  boatmen:
+    "You have no guild of boatmen at home. The carpenters can build you a boat, but they waste a third of the wood, and she’ll be smaller and easier to lose. Nobody will tell you when she needs mending, either.",
   where:
     "Traders fetch cedar from Byblos, if you send for it at court. The weavers of Sais send you linen while they’re at home.",
+};
+
+// The master of the boatmen, when a boat comes home that won't come home many times more.
+export const WORN = {
+  open: "The {boat} is home, Pharaoh, and everything on board is dry. I went under her floor with a lamp this morning, and I could see daylight through her side. She got here today. I wouldn’t like to promise you the next time. If you give me the wood, I’ll have her sound again before she’s needed.",
+  again:
+    "It’s the {boat} again, Pharaoh. She’s come home once more, and my men kissed the quay. The gap in her side is as wide as my thumb now. I know what you said the last time, and I said that I’d ask again, so I’m asking.",
+  asks: [
+    {
+      t: "Which wood is better for it?",
+      mood: "calm",
+      text: "Neither of them, once it’s in and wet, Pharaoh. Cedar comes in long planks, so I’d only need a couple of beams. Acacia grows as crooked as an old man’s finger, so somebody has to cut it into hundreds of small pieces that fit each other, and my people can’t do that. Woodcutters can, if they’ve learned it in a guild. She’ll last just as long either way.",
+    },
+    {
+      t: "How bad is she?",
+      mood: "hurt",
+      text: "I’ve seen worse boats sail for another two years, Pharaoh, and I’ve seen better ones go down the same week. I can tell you that she’s weak, and that every season makes her weaker. Which day it happens is between her and the river.",
+    },
+  ],
+  cedar: "Mend her with cedar.",
+  acacia: "Mend her with acacia.",
+  mended: {
+    cedar:
+      "Two beams, and you won’t find the place afterwards, Pharaoh. I’ll have the old planks for my cooking fire, if nobody wants them. They burn beautifully.",
+    acacia:
+      "It’ll look like a mended pot, Pharaoh, but she’ll hold. My grandfather used to say that a boat of acacia is really four hundred small boats that have agreed to go the same way.",
+  },
+  // When nothing in the store would mend her.
+  noWood: "I don’t have the wood. What can we do?",
+  getWood: {
+    none: "Then it has to come from Byblos, Pharaoh, and that’s eight months, if nobody robs them on the way. The prince there takes gold, and he takes papyrus if it’s the kind that a guild makes. He won’t look at the other sort.",
+    coming:
+      "There’s cedar on its way from Byblos already, Pharaoh, so I’d only ask you to let her wait for it. She’d be tied up until then, and somebody else would have to carry what she carries.",
+    logs: " It’s a pity, because there’s acacia lying in your store. But it’s only logs, and we’ve no guild of woodcutters to make anything else out of it.",
+  },
+  sendPapyrus: "Send the guild’s papyrus to Byblos.",
+  sendGold: "Send gold to Byblos.",
+  sent: "I’ll tell the trader tonight, Pharaoh. And until the cedar’s here? I can keep her tied up, and then nobody drowns, but nothing gets carried either.",
+  keep: "Keep her at home until there’s wood.",
+  kept: "Thank you, Pharaoh. I’ll tie her up in the shade, so that she doesn’t dry out and open any further. Whatever she’d have carried will have to go some other way.",
+  ready:
+    "There’s wood for the {boat} now, Pharaoh. She’s been tied up all this time, and there are ducks living under her steering oar. I can begin on her in the morning, if you’ll let me have it.",
+  herSail: "Is there anything else wrong with her?",
+  sail: "Her sail’s in rags as well, Pharaoh. It won’t sink her, but it makes her slow. While I’ve got her out of the water, shall I ask for linen?",
+  newSail: "Yes. Give her a new sail.",
+  sailed:
+    "Then she’ll come round the bend looking like a bride, Pharaoh, and I’ll have to tell my men to stop touching it.",
+  oldSail: "The old one will do.",
+  oldSailed: "It’ll do, Pharaoh. She’ll only be late.",
+  risk: "She got home today. Let her sail as she is.",
+  risked: [
+    "Then I’ll put my best swimmers on her, Pharaoh, and I’ll look at her again when she’s back.",
+    "Yes, Pharaoh. I’ll choose men without children for her, if I can find any.",
+  ],
 };
 
 export const SUNK = {
   open: "I’ve bad news from the river, Pharaoh. The {boat} has gone down near {near}, on her way to {to}. There were {crew} men with her, and {dead} of them have drowned. The rest walked into {near} yesterday. She was carrying {lost} {thing}, and all of it’s on the bottom.",
   ruined:
     "I’ve bad news from the river, Pharaoh. The {boat} has gone down near {near}, on her way to {to}. There were {crew} men with her, and {dead} of them have drowned. The rest walked into {near} yesterday. She was carrying {lost} {thing}, and the river has spoiled all of it.",
+  alsoSank: "There was {also} on board as well, and that went down with her.",
+  alsoSpoiled: "There was {also} on board as well. Some of it floated ashore, but nobody can use it now.",
+  openInTime:
+    "I’ve bad news from the river, Pharaoh. The {boat} has gone down near {near}, on her way to {to}. There were {crew} men with her, and {dead} of them have drowned. She was carrying {aboard} {thing}. Her boatmen could feel that she was going, and they tied up what they could and swam to the bank with it, so {saved} {thing} is on its way again by donkey. The other {lost} {thing} is on the bottom.",
+  ruinedInTime:
+    "I’ve bad news from the river, Pharaoh. The {boat} has gone down near {near}, on her way to {to}. There were {crew} men with her, and {dead} of them have drowned. She was carrying {aboard} {thing}. Her boatmen could feel that she was going, and they got {saved} {thing} to the bank before she filled. Donkeys are taking that on. The river has spoiled the rest.",
   asks: [
     {
       t: "Who were the men who drowned?",
@@ -53,6 +134,9 @@ export const SUNK = {
       text: "They’ll be sitting beside cold fires for a while, Pharaoh, because the next load hasn’t left yet. If there’s another boat, it can go on her. If there isn’t, it’ll go by donkey, and then they’ll be waiting for about a season.",
     },
   ],
+  whoWaits: "What does it mean for the builders?",
+  builders:
+    "They’ll have to wait for their stone, Pharaoh. A donkey can carry one of those blocks, perhaps, and they need hundreds. A felucca would go straight to the bottom with a load like that. If there’s another boat, she’ll bring what she can. If there isn’t, it stays at Aswan until you’ve built one.",
   dive: "Send divers down for the {thing}.",
   dived:
     "There are fishermen at {near} who can stay under for longer than I’d like to watch, Pharaoh, and I’ll have them there by tomorrow. It’s deep in that place and they won’t see their own hands, so don’t count on all of it. You’ll hear in a month. That leaves the families of the {dead} who drowned.",
@@ -82,6 +166,8 @@ export const CAPTAIN = {
   river:
     "There’s a stretch near {near} that I’ve gone down since I was nine years old, Pharaoh, and I know where every bank of sand lies in it. This year there was one more. We hit it with the current behind us, and she turned sideways and filled before I could get the sail down. I’ve thought about it every hour since, and I still don’t know what I’d have done differently.",
   old: "Her planks opened, Pharaoh. She’s been taking in water since the flood, and I’d had two boys doing nothing but bailing. I told the harbour at Memphis that she needed new wood, and I had a letter written about it, and they said that there wasn’t any cedar. So we went on bailing. Near {near} she just came apart under us, quite slowly, like a basket.",
+  warned:
+    "Her planks opened, Pharaoh. You’d been told that she needed mending, and I know you had, because I was the one who asked for you to be told. I took her out all the same. I had two boys who did nothing but bail, and near {near} they couldn’t keep up any more, and she came apart under us, quite slowly, like a basket.",
   night:
     "It was dark, Pharaoh. I could tell you that it was the river, and I practised saying it all the way here, but the men who drowned had mothers who’ll hear the truth from the others. We were two days late. I thought that I knew the river well enough to go on after sunset, and I was wrong, and I heard them shouting, and I couldn’t see where they were.",
   asks: {
@@ -137,7 +223,7 @@ export const CAPTAIN = {
 };
 
 export const DIVERS = {
-  open: "The fishermen have finished at the wreck, Pharaoh. They brought up {found} of the {lost} {thing}, and it’s gone on to {to}. The rest has sunk into the mud, and they say that it can stay there. They tied a rope to the boat herself and looked her over while they were at it.",
+  open: "The fishermen have finished at the wreck, Pharaoh. They brought up {found} {thing} and sent it on to {to}. The rest has sunk into the mud, and they say that it can stay there. They tied a rope to the boat herself and looked her over while they were at it.",
   drowned:
     "One of them didn’t come up, I’m sorry to say. He’d gone down eleven times that day, and he told the others that he’d seen where the rest of it was.",
   what: "What did they find out about the boat?",
@@ -228,5 +314,8 @@ export const LATER = {
     refuse: "Offer the men more, and they’ll come.",
     refused:
       "Some of them did, Pharaoh, at that price. They weren’t the ones that I’d have chosen. The good ones went on mending their roofs, and looked at me as if I were the weather.",
+    nothing: "There’s nothing that I can give them. Sail with whoever will come.",
+    sailed:
+      "Then we’ll sail with fewer, Pharaoh, and slowly. I’ll tell them that you said there was nothing. They may even believe it, because they’ve seen the stores, and that’s better than what they believed yesterday.",
   },
 };

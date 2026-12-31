@@ -1,5 +1,8 @@
 // Workers: what each place produces, moving hands about, bread eaten and the harvest forecast.
-import { floodWithCanalMen } from "../guilds/benefits.js";
+import { soldiersEat } from "../army/companies.js";
+import { floodWithCanalsKept } from "../guilds/benefits.js";
+import { greatWorkPace } from "../guilds/great-works.js";
+import { stoneComing } from "./stone-boats.js";
 import { clamp } from "../lib/maths.js";
 import {
   crewsAt,
@@ -16,7 +19,7 @@ import { mineGold, mineGrain } from "./mine.js";
 import { toolsHelp } from "./copper-goods.js";
 import { mineCopper } from "./metals.js";
 import { state } from "./state.js";
-import { stoneByBoat, stoneNeeded } from "./towns.js";
+import { stoneNeeded } from "./towns.js";
 import { WORKPLACES } from "../text/places.js";
 
 // A crew is 200 people, fed and paid from the royal store. Harder and more skilled work costs more grain a season. The
@@ -40,6 +43,8 @@ export const CREW_GRAIN = {
   looms: 2,
   wood: 2,
   statues: 2,
+  works: 3,
+  shipyard: 2,
 };
 
 // What one more crew would eat there. Everything is carried out to the gold mine, so each crew there costs more.
@@ -125,7 +130,8 @@ export function workRate(place) {
     (state.sick && (state.sick.g === "all" || state.sick.g === kindOfWork(place)) ? state.sick.eff : 1) *
     (state.stand === place ? 1.2 : 1) *
     crewBonus(place) *
-    toolsHelp(place)
+    toolsHelp(place) *
+    (place === "site" ? greatWorkPace() : 1)
   );
 }
 
@@ -180,12 +186,13 @@ export function grainEaten() {
       crewsEat() +
       Math.max(0, hardWork) * share +
       (state.away ? state.away.n * 2 : 0) +
-      (state.at.ovens || 0) * 2,
+      (state.at.ovens || 0) * 2 +
+      soldiersEat(),
   );
 }
 
 export function floodYield() {
-  return floodWithCanalMen(
+  return floodWithCanalsKept(
     {
       low: 0.5 + 0.3 * state.dyke,
       fair: 1,
@@ -204,7 +211,7 @@ export function harvestByField() {
       floodYield() *
         landYield(field) *
         workRate(field) *
-        handsInTheFields() *
+        handsInTheFields(field) *
         (planted * 3.15 + Math.min(handsAt(field), planted) * 2.45),
     );
   }
@@ -226,7 +233,7 @@ export function workResult(place, hands = handsAt(place)) {
     if (flooding) {
       return result(0, "", "Underwater, no work");
     }
-    const yield2 = floodYield() * landYield(place) * workRate(place) * handsInTheFields();
+    const yield2 = floodYield() * landYield(place) * workRate(place) * handsInTheFields(place);
     const planted = state.planted[place] || 0;
     return state.season === 1
       ? result(Math.round(yield2 * hands * 5.6), "grain", "at harvest")
@@ -251,7 +258,8 @@ export function workResult(place, hands = handsAt(place)) {
     return result(mineCopper(hands), "copper", "");
   }
   if (place === "quarry") {
-    return result(stoneFrom(hands), "stone", "");
+    const { comes, waits } = stoneComing(stoneFrom(hands));
+    return result(comes, "stone", waits && !comes ? "No boat" : "");
   }
   if (place === "old") {
     return result(Math.round(Math.min(state.old, hands * 2) * 10) / 10, "stone", "");
@@ -260,7 +268,8 @@ export function workResult(place, hands = handsAt(place)) {
     if (!state.site) {
       return result(0, "", "");
     }
-    const stoneReady = state.stone + stoneFrom(handsAt("quarry")) + Math.min(state.old, handsAt("old") * 2);
+    const stoneReady =
+      state.stone + stoneComing(stoneFrom(handsAt("quarry"))).comes + Math.min(state.old, handsAt("old") * 2);
     const workDone = Math.min(
       hands * (flooding ? 1.5 : 0.9) * workRate("site"),
       stoneReady / stoneNeeded(),
@@ -281,8 +290,10 @@ export function workResult(place, hands = handsAt(place)) {
       );
 }
 
+const CUT = 4 / 3;
 export function stoneFrom(hands) {
-  return Math.round(hands * (state.season === 0 ? 2 : 1) * workRate("quarry") * stoneByBoat());
+  // The rock is the same in every season. It's the boats that wait for the water (stone-boats.js).
+  return Math.round(hands * CUT * workRate("quarry") * 10) / 10;
 }
 
 export function wineFrom(hands) {

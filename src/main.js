@@ -1,5 +1,5 @@
 // Starts the game: builds the map, connects the buttons, then draws a frame over and over.
-import { cityIsOpen } from "./ui/city-view.js";
+import { setUpTheDoor } from "./ui/at-the-door.js";
 import { buildLandButtons } from "./ui/land-info.js";
 import { buildWorld } from "./art/build-world.js";
 import { watchWindowSize } from "./movement/camera.js";
@@ -10,6 +10,7 @@ import { positionLabels } from "./ui/labels.js";
 import { setUpMapInput } from "./ui/map-input.js";
 import { buildMapTags } from "./ui/map-tags.js";
 import { setUpMenu, setUpNightButton } from "./ui/menu.js";
+import { setUpWhatNext } from "./ui/what-next.js";
 import { setUpPalace } from "./ui/palace.js";
 import { setUpRefresh } from "./ui/refresh-button.js";
 import { setUpReviewFlags } from "./ui/review-flags.js";
@@ -17,17 +18,20 @@ import { setUpBook } from "./ui/scribe-book.js";
 import { setUpSebayt } from "./ui/sebayt.js";
 import { setUpSheets } from "./ui/sheets.js";
 import { scrollIsOpen } from "./ui/scroll.js";
+import { lookThroughTheDoor, scribeIsOpen } from "./ui/scribe-visit.js";
 import { setUpStart } from "./ui/start-game.js";
 import { setUpTitle, titleOpen } from "./ui/title-wall.js";
 import { loadWallsEarly } from "./ui/wall-picture.js";
 import { senetTable, setUpTurnButtons } from "./ui/turn.js";
+import { setUpQuay } from "./ui/quay-view.js";
 import { setUpWorkersSheet } from "./ui/workers-sheet.js";
+import "./ui/try-mines.js";
 
 let framesDrawn = 0;
 let lastFrame = 0;
 
 function loop(now) {
-  if ((senetTable && senetTable.open) || scrollIsOpen() || cityIsOpen()) {
+  if ((senetTable && senetTable.open) || scrollIsOpen() || scribeIsOpen()) {
     lastFrame = now;
     requestAnimationFrame(loop);
     return;
@@ -36,6 +40,7 @@ function loop(now) {
   lastFrame = now;
   if (!titleOpen || (framesDrawn = framesDrawn + 1) < 5) {
     drawFrame(seconds);
+    lookThroughTheDoor();
     positionLabels();
   }
   requestAnimationFrame(loop);
@@ -45,11 +50,14 @@ buildWorld();
 newGame();
 setUpTurnButtons();
 setUpMenu();
+setUpWhatNext();
+setUpTheDoor();
 buildMapTags();
 buildLandButtons();
 setUpMapInput();
 setUpSheets();
 setUpWorkersSheet();
+setUpQuay();
 setUpBook();
 setUpSebayt();
 setUpNightButton();

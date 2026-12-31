@@ -1,4 +1,5 @@
 // The gods of the cities, their priests and temple visits.
+import { fill } from "../army/words.js";
 import { askWhoComes } from "../gods/temple-talk.js";
 import { godFrom, homeOfGod, templeWasGiven } from "../gods/faith.js";
 import { clamp } from "../lib/maths.js";
@@ -7,11 +8,13 @@ import { note, shiftLoyalty } from "./chronicle.js";
 import { answer, writeInBook } from "./family.js";
 import { oathProgress } from "./king.js";
 import { cheerEveryone, clearHeir, pleaseCity } from "./moods.js";
+import { clearTheGodsWay } from "./placed-statues.js";
 import { randInt, random } from "./random.js";
 import { state } from "./state.js";
 import { canBeGivenStatue, hasWholeStatue } from "./statue-damage.js";
 import { CITIES } from "../text/cities.js";
 import { PRIESTS } from "../text/gods.js";
+import { PLACED_NOTES } from "../text/placed-statues.js";
 import { templeWall } from "../text/walls.js";
 
 export function godOf(cityIndex) {
@@ -181,6 +184,9 @@ export function visitTemple(cityIndex) {
         remembers(cityIndex, "templeGold", 1);
         city.you = clamp(city.you + 14, 0, 100);
         city.folk = clamp(city.folk + 9, 0, 100);
+        if (clearTheGodsWay(cityIndex)) {
+          note(fill(PLACED_NOTES.madeWay, { god: god.g }));
+        }
         note("A golden " + god.g + " stands at " + place.n + " now.", "good");
         return give(
           3,

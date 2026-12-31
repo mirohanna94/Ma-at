@@ -4,6 +4,7 @@ import { crewsOf } from "./city-crews.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "./chronicle.js";
 import { FACTIONS } from "./factions.js";
 import { cheerEveryone } from "./moods.js";
+import { deedPullsKing } from "./nature.js";
 import { randInt, random } from "./random.js";
 import { state } from "./state.js";
 import { fitWorkers } from "./work.js";
@@ -33,66 +34,6 @@ export function makeKing(name, female, traits, age, from) {
   };
 }
 
-function offerOaths() {
-  const traits = state.king.tr;
-  const weights = {
-    builder: 1 + traits[3] * 0.35,
-    warrior: 1 + (3 - traits[0]) * 0.5,
-    pious: 1 + (3 - traits[2]) * 0.5,
-    giver: 1 + (3 - traits[3]) * 0.5,
-  };
-  const parts = [];
-  while (parts.length < 3) {
-    const oaths = Object.keys(weights).filter((item) => !parts.includes(item));
-    const total = oaths.reduce((soFar, item) => soFar + weights[item], 0);
-    let left = random() * total;
-    for (const oath of oaths) {
-      left -= weights[oath];
-      if (left <= 0) {
-        parts.push(oath);
-        break;
-      }
-    }
-  }
-  return parts;
-}
-
-function swearOath(oath) {
-  const king = state.king;
-  king.oath = oath;
-  king.done = 0;
-  king.met = 0;
-  king.oathAt = state.turn;
-  if (oath === "build") {
-    king.done = 0;
-  }
-  note("You swore: " + OATHS[oath].n, "oath");
-}
-
-export function askForOath() {
-  const king = state.king;
-  queueScene({
-    kind: "crown",
-    who: "priest",
-    mood: "calm",
-    text:
-      (state.reign === 1
-        ? "Your father is in his tomb, and nobody after him will be called Ramesses. The Two Lands are yours, or half of them are. "
-        : "The old pharaoh is in the west. ") +
-      "The crowns are on your head, " +
-      king.n +
-      ". The court is listening. What do you swear?",
-    opts: offerOaths().map((item) => ({
-      t: OATHS[item].n,
-      sub: OATHS[item].s,
-      f: () => {
-        swearOath(item);
-        return null;
-      },
-    })),
-  });
-}
-
 export function closeVineyards(closed) {
   state.dry = closed;
   if (closed) {
@@ -109,6 +50,9 @@ export function closeVineyards(closed) {
 }
 
 export function oathProgress(kind, amount = 1) {
+  if (kind === "offer") {
+    deedPullsKing("offered");
+  }
   const king = state.king;
   const oath = OATHS[king.oath];
   if (!(!oath || oath.k !== kind || king.met)) {
@@ -259,6 +203,7 @@ export function wineAndVineyards() {
         },
         {
           t: "Pay the healers to look after the ones it’s hurt.",
+          unlike: "very grasping",
           sub: "Costs 2 gold",
           ok: () => state.gold >= 2,
           f: () => {
@@ -338,6 +283,7 @@ export function wineAndVineyards() {
         },
         {
           t: "Which of the three has got the field?",
+          unlike: "very open",
           f: () => {
             city.folk = clamp(city.folk - 9, 0, 100);
             recordDeed("deaf");
@@ -346,59 +292,6 @@ export function wineAndVineyards() {
               text: "That’s what you heard?",
             };
           },
-        },
-      ],
-    });
-  }
-}
-
-export function changeOfHeart() {
-  const king = state.king;
-  if (
-    king.met ||
-    king.changed ||
-    state.turn - king.oathAt < 5 ||
-    state.over ||
-    state.q.some((scene) => scene.kind === "end")
-  ) {
-    return;
-  }
-  let child = null;
-  let line = "";
-  if (king.tr[2] <= 1 && state.temple >= 2 && king.oath !== "pious") {
-    child = "pious";
-    line =
-      "You fell asleep on the temple floor, Pharaoh, and we didn’t like to wake you. You spoke in your sleep. You said the same words three times. Do you want me to tell you what they were?";
-  } else if (king.hurt && king.tr[3] <= 1 && king.oath !== "giver") {
-    child = "giver";
-    line =
-      "While you were ill, people left bread at the palace gate. Bread, Pharaoh, from people who had none. I thought you should know that before you got up.";
-  }
-  if (child) {
-    king.changed = 1;
-    queueScene({
-      who: child === "pious" ? "priest" : "queen",
-      mood: "calm",
-      text: line,
-      opts: [
-        {
-          t: "I will swear again: " + OATHS[child].n,
-          sub: "Your old oath is set aside",
-          f: () => {
-            swearOath(child);
-            if (child === "giver") {
-              king.fed = 1;
-              king.brk = 0;
-            }
-            return {
-              mood: "pleased",
-              text: "Then it’s sworn. I heard it, and so did they.",
-            };
-          },
-        },
-        {
-          t: "I have already sworn.",
-          f: () => null,
         },
       ],
     });

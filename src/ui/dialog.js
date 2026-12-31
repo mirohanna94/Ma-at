@@ -1,11 +1,16 @@
 // The dialog where people speak and you choose an answer.
+import { nameTheHome } from "../palace/name.js";
 import { inUnits } from "../text/amounts.js";
 import { drawFace } from "../art/faces.js";
+import { carvedFace } from "../art/forty-faces.js";
 import { addCarving } from "../art/carved-face.js";
-import { groundFor, pieceOfStone } from "../art/grounds.js";
+import { bandsFor, groundFor, pieceOfStone } from "../art/grounds.js";
 import { byId, make } from "../lib/dom.js";
+import { openFamilies } from "./family-scroll.js";
 import { state } from "../rules/state.js";
+import { offered } from "../rules/what-you-would-say.js";
 import { sound } from "../sound/music.js";
+import { noteChanges, rememberEgypt, showChanges, somethingToSee } from "./center-stage.js";
 import { cityIsOpen, cityMakesRoom, goToPlace, leaveCity, openCityView, showInCity } from "./city-view.js";
 import { refreshHud } from "./hud.js";
 import { personFor, say } from "./people.js";
@@ -13,7 +18,7 @@ import { meetIn, pageLink } from "./sebayt.js";
 import { setBusy } from "./session.js";
 import { leaveRoom, readyRoom } from "./palace-room.js";
 import { openScroll } from "./scroll.js";
-import { readyWall } from "./wall-picture.js";
+import { fetchPictures, readyPicture, readyWall } from "./wall-picture.js";
 
 let speaker;
 let closeDialog;
@@ -56,15 +61,33 @@ function drawStanding(found) {
 }
 
 // The face, carved into its own piece of stone. The piece is a new one each season, and stays put while they talk.
-function drawPortrait({ who, mood }, person) {
+function drawPortrait({ who, mood }, person, picture) {
   const portrait = byId("pic");
-  addCarving();
-  portrait.innerHTML = drawFace(person.look, mood, { carved: true });
+  if (picture) {
+    const face = picture.cloneNode();
+    face.className = "face real";
+    face.decoding = "sync"; // drawn together with the words, not a moment later
+    portrait.replaceChildren(face);
+  } else {
+    addCarving();
+    portrait.innerHTML = drawFace(person.look, mood, { carved: true });
+  }
   portrait.dataset.ground = groundFor(who, person.n);
   portrait.style.setProperty("--piece", pieceOfStone(person.n, state.turn));
+  for (const [place, band] of Object.entries(bandsFor(who, person.n))) {
+    portrait.toggleAttribute("data-" + place, !!band);
+    portrait.style.setProperty("--band" + place, band ? `var(--band-${band})` : "none");
+  }
 }
 
 async function fillDialog(scene) {
+  if (scene.families) {
+    byId("dlg").hidden = true;
+    await openFamilies();
+    leaveCity();
+    closeDialog();
+    return;
+  }
   if (scene.read) {
     byId("dlg").hidden = true;
     const after = scene.read.done(await openScroll(scene.read));
@@ -92,12 +115,18 @@ async function fillDialog(scene) {
     }
     wallShown = picture ? scene.wall : undefined;
   }
+  const person = personFor(scene.who) || personFor("vizier");
+  const faceIn = (mood) => carvedFace(scene.who, person, mood);
+  const face = faceIn(scene.mood);
+  const picture = face && (await readyPicture(face));
+  if (face) {
+    fetchPictures(["calm", "pleased", "angry", "afraid", "hurt"].map(faceIn)); // for whatever they feel next
+  }
   speaker = scene.who;
   showRoom();
   byId("card").classList.toggle("unseen", !!scene.unseen);
   byId("dlg").hidden = false;
-  const person = personFor(scene.who) || personFor("vizier");
-  drawPortrait(scene, person);
+  drawPortrait(scene, person, picture);
   byId("nm").textContent = person.n;
   byId("nm").append(make("small", "", person.r + (person.nick ? ", “" + person.nick + "”" : "")));
   byId("txt").textContent = inUnits(scene.kind === "crown" ? scene.text : say(scene.text));
@@ -112,19 +141,27 @@ async function fillDialog(scene) {
             f: () => null,
           },
         ];
-  const choices = options.filter((option) => !option.ok || option.ok());
+  const choices = offered(options);
   if (!choices.length) {
     // Every answer costs something that the pharaoh hasn't got, and without a button the game would stop here.
     choices.push({ t: "I have nothing to give.", f: () => null });
   }
-  const choose = (option) => {
+  const choose = async (option) => {
+    const close = closeDialog;
     byId("opts")
       .querySelectorAll("button")
       .forEach((other) => (other.disabled = true));
     sound.sfx("page");
     goToPlace(option.at);
+    const before = rememberEgypt();
     const answer = option.f();
     refreshHud();
+    // Whatever the pharaoh has just done to Egypt is watched first. Whoever is speaking can wait.
+    noteChanges(before);
+    if (somethingToSee() && !scene.room) {
+      byId("dlg").hidden = true;
+      await showChanges();
+    }
     if (answer && answer.text) {
       fillDialog({
         who: scene.who,
@@ -136,7 +173,8 @@ async function fillDialog(scene) {
       byId("dlg").hidden = true;
       leaveRoom();
       leaveCity();
-      closeDialog();
+      await showChanges();
+      close();
     }
   };
   // In a city that you can see, the places are chosen by the signs on them.
@@ -149,7 +187,7 @@ async function fillDialog(scene) {
         button.type = "button";
         button.append(scene.kind === "crown" ? option.t : say(option.t));
         if (option.sub) {
-          button.append(make("small", "", inUnits(option.sub)));
+          button.append(make("small", "", inUnits(nameTheHome(option.sub))));
         }
         button.onclick = () => choose(option);
         return button;

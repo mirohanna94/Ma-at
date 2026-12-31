@@ -1,7 +1,9 @@
 // Enemies who march on Egypt: rarely, and never without a warning. This file says when things happen. enemies.js says who
 // marches and why, warning.js, talks.js, gate.js, battle.js and lost-city.js hold the scenes, and the words are beside them.
+import { armyKeepsPeace } from "../army/army-season.js";
 import { random } from "../rules/random.js";
 import { state } from "../rules/state.js";
+import { stillServes } from "../rules/upkeep.js";
 import "./afterwards.js";
 import { crewsAt } from "../rules/city-crews.js";
 import { enemyArrives } from "./battle.js";
@@ -10,6 +12,9 @@ import { senuHasLooked, somebodySawASupper } from "./gate.js";
 import { lostCityPassesSeason } from "./lost-city.js";
 import { marchWaits } from "./scene.js";
 import { brotherTakesOver, chiefArrives, somethingIsWrong } from "./talks.js";
+import { meetOnTheRoad } from "../roads/enemies-on-the-road.js";
+import { comeByMineRoad, roadTemptsThem } from "../mines/enemies-by-mine-road.js";
+import { ridersKeepPeace } from "../horses/horses.js";
 import { childAsks, leaderFindsOut, warnPharaoh } from "./warning.js";
 
 const QUIET_START = 8; // seasons at the start of a game
@@ -27,14 +32,17 @@ export function chanceOfMarch() {
     return 0;
   }
   const since = (turn) => state.turn - (turn ?? -Infinity);
-  const forts = state.built.filter((building) => building.type === "fort").length;
+  const forts = state.built.filter((building) => building.type === "fort" && stillServes(building)).length;
   return Math.max(
     0.01,
     CHANCE -
-    (crewsAt("border") ? 0.03 : 0) +
-    (state.grudge && since(state.grudge.turn) >= 3 ? 0.05 : 0) +
-    (since(state.easyMark) < 24 ? 0.03 : 0) -
-    Math.min(0.02, forts * 0.01),
+      (crewsAt("border") ? 0.03 : 0) +
+      (state.grudge && since(state.grudge.turn) >= 3 ? 0.05 : 0) +
+      (since(state.easyMark) < 24 ? 0.03 : 0) -
+      Math.min(0.02, forts * 0.01) +
+      roadTemptsThem() -
+      armyKeepsPeace() -
+      ridersKeepPeace(),
   );
 }
 
@@ -47,6 +55,10 @@ export function invasionPassesSeason() {
       enemyArrives();
     }
   } else if (random() < chanceOfMarch() && setOut()) {
+    if (meetOnTheRoad()) {
+      return;
+    }
+    comeByMineRoad();
     march().rumour = random() < (march().inside ? 0.85 : 0.35) ? 1 : 0;
     march().child = random() < 0.6 ? 1 : 0;
     warnPharaoh();
@@ -55,7 +67,7 @@ export function invasionPassesSeason() {
 
 // Once a month, while they are on the way. Returns whether somebody has spoken.
 export function invasionPassesMonth() {
-  if (!marching() || state.turn >= march().at || marchWaits()) {
+  if (!marching() || march().siege || state.turn >= march().at || marchWaits()) {
     return false;
   }
   const { envoy, look, brother, hidden, quiet, warnedAgain, rumour, child } = march();

@@ -6,23 +6,29 @@ import { canWalkThePalace } from "../events/palace.js";
 import { enemyName } from "../invasion/enemies.js";
 import { byId, make } from "../lib/dom.js";
 import { heldPeople } from "../movement/people.js";
+import { aCityIsFalling, isFallingNow } from "../movement/raid-clock.js";
 import { hatesKing } from "../rules/cities.js";
 import { FACTION_LEADER } from "../rules/factions.js";
 import { DIG_NEEDED } from "../rules/river.js";
 import { copperFound } from "../rules/metals.js";
+import { isDry } from "../mines/mines.js";
+import { WINDOW } from "../mines/text.js";
 import { guessAt, storesAreCounted } from "../rules/papyrus.js";
 import { state } from "../rules/state.js";
 import { boatReady, monthNow, monthsLeft } from "../rules/time.js";
 import { forecastHarvest, grainEaten, headcount, workResult } from "../rules/work.js";
 import { sound } from "../sound/music.js";
+import { homeName, nameTheHome } from "../palace/name.js";
 import { amountOf, COIL, hundredsOfSacks, inUnits, unitOf } from "../text/amounts.js";
 import { CITIES } from "../text/cities.js";
 import { inWords } from "../text/childhood.js";
 import { OATHS } from "../text/oaths.js";
 import { BUILDINGS, SEASONS, WORKPLACES } from "../text/places.js";
+import { showWhoWaits, whoIsStillThere } from "./at-the-door.js";
 import { keepWallFresh } from "./court-visit.js";
-import { carvedPerson, carveNames, carveSigns, inRegisters } from "./court-wall.js";
+import { carvedPerson, carvedWays, carveNames, carveSigns, inRegisters } from "./court-wall.js";
 import { showDialog } from "./dialog.js";
+import { openingWords } from "./first-morning.js";
 import { drag } from "./map-input.js";
 import { cityTags, placeTags } from "./map-tags.js";
 import { newsSeen, setNewsSeen } from "./news.js";
@@ -77,7 +83,7 @@ function storeItem(thing, amount, words, low) {
 
 // They talk to you right there, in front of the wall, and you are still at court when they have gone. A pharaoh who is in a
 // city sails home first.
-async function seeAtCourt(who) {
+export async function seeAtCourt(who) {
   if (state.port != null) {
     openSheet(null);
     await new Promise(fromThePalace);
@@ -123,7 +129,7 @@ export function refreshHud() {
       grainLeft < 8,
     ),
     ...["stone", "gold", "wine"].map((thing) => {
-      const amount = Math.floor(state[thing]);
+      const amount = thing === "stone" ? state.stone : Math.floor(state[thing]);
       return storeItem(
         thing,
         amount,
@@ -140,6 +146,7 @@ export function refreshHud() {
   );
   const away = state.away && state.away.king;
   refreshNextStep();
+  showWhoWaits();
   byId("cs").textContent = monthsLeft()
     ? "Each person takes a month at court. You have " +
       countMonths(monthsLeft()) +
@@ -147,7 +154,7 @@ export function refreshHud() {
       (courtOrder().some((who) => state.seen[who])
         ? " Whoever you’ve already seen has lost their paint."
         : "") +
-      " An evening in the palace takes no time."
+      ` An evening in ${homeName()} takes no time.`
     : "There’s no time left this season.";
   const scrollLeft = byId("people").scrollLeft;
   const onTheWall = [];
@@ -197,6 +204,14 @@ export function refreshHud() {
   byId("night").hidden = !!away || !!state.childhood;
   byId("night").disabled = !!state.out;
   byId("walk").hidden = !canWalkThePalace();
+  const canSail = boatReady() && !away;
+  byId("sail").hidden = !!state.childhood;
+  byId("sail").disabled = !canSail;
+  byId("sail").title = canSail ? "Choose a city to sail to" : "The boat stays docked for now";
+  byId("toscribe").hidden = !!state.childhood;
+  byId("walk").title = `${homeName()}, your palace`;
+  byId("night").title = state.out ? "You’ve been out already" : "";
+  carvedWays();
   carveSigns();
   keepWallFresh();
   for (const place in WORKPLACES) {
@@ -220,7 +235,9 @@ export function refreshHud() {
             ", " +
             Math.min(100, Math.round((state.river.work / DIG_NEEDED) * 100)) +
             "%"
-          : workplace.n;
+          : (place === "mine" && isDry("gold")) || (place === "copper" && isDry("copper"))
+            ? WINDOW.name
+            : workplace.n;
     placeKey.classList.toggle("zero", !place2);
     refreshPlaceTag(place);
   }
@@ -228,22 +245,22 @@ export function refreshHud() {
     const city = state.cities[index];
     cityTags[index].textContent = city.dead
       ? "Ruins of " + place.n
-      : city.held
+      : city.held && !isFallingNow(index)
         ? place.n + ", held by " + enemyName()
         : place.n;
     cityTags[index].classList.toggle("dead", !!city.dead);
     cityTags[index].classList.toggle("dry", !!(state.river && state.river.i === index));
     cityTags[index].classList.toggle("hot", city.stage === 2);
-    cityTags[index].classList.toggle("hate", !!city.held || hatesKing(city));
+    cityTags[index].classList.toggle("hate", (!!city.held && !isFallingNow(index)) || hatesKing(city));
   });
   const news = state.log.length - newsSeen;
-  if (news > 0) {
+  if (news > 0 && !aCityIsFalling()) {
     setNewsSeen(state.log.length);
     state.log
       .slice(0, Math.min(4, news))
       .reverse()
       .forEach((entry) => {
-        const paragraph = make("p", entry.k, inUnits(entry.t));
+        const paragraph = make("p", entry.k, inUnits(nameTheHome(entry.t)));
         byId("news").append(paragraph);
         setTimeout(() => paragraph.remove(), 9e3 + entry.t.length * 45);
       });
@@ -260,7 +277,7 @@ export function yieldText(result) {
     ? "+" +
         (result.u === "%" ? result.v + "% " : inUnits(`${result.v} ${result.u}`) + (result.t ? " " : "")) +
         result.t
-    : result.t === "No stone" || /^(Under|Bare)/.test(result.t)
+    : /^(No stone|No boat|Under|Bare)/.test(result.t)
       ? result.t.replace(/, no work/, "")
       : "";
 }
@@ -324,11 +341,15 @@ function showLesson() {
   const shown = childhood?.shown;
   byId("res").hidden = !!shown && !shown.includes("grain");
   byId("res").classList.toggle("only-grain", !!shown && !shown.includes("stores"));
-  STEPS.forEach((step) => (byId(step).hidden = !!shown && !shown.includes(step)));
+  STEPS.forEach(
+    (step) => (byId(step).hidden = (!!shown && !shown.includes(step)) || (!!state.opening && step !== "s2")),
+  );
+  byId("steps").classList.toggle("only-court", !!state.opening);
   byId("res").classList.toggle("look-at-grain", childhood?.pointAt === "grain");
   byId("foot").hidden = !!childhood && !childhood.talking;
   byId("beside").hidden = !childhood;
-  byId("cl").hidden = !!childhood;
+  byId("foot").classList.toggle("lesson", !!childhood); // whoever teaches him stays on the screen
+  byId("cl").hidden = !!childhood || (!!state.opening && !openingWords());
   byId("steps").hidden = !!childhood && !childhood.next;
   byId("bookb").hidden = !!childhood;
   byId("steps").classList.toggle("learning", !!childhood);
@@ -349,6 +370,15 @@ function refreshNextStep() {
         byId(step).lastChild.textContent = "";
       }
     }
+    return;
+  }
+  if (state.opening) {
+    const words = openingWords();
+    byId("cl").textContent = words;
+    byId("s2").classList.toggle("next", !!words);
+    byId("s2").disabled = false;
+    byId("s2").lastChild.textContent = "";
+    byId("whatnext").classList.toggle("waits", !!words);
     return;
   }
   byId("go").disabled = byId("s3").disabled = false;
@@ -378,7 +408,8 @@ function refreshNextStep() {
                 : "You have " +
                   countMonths(months) +
                   (barge ? " for the court or a city." : " for the court.")
-          : "Nothing else is waiting for you. Let the season pass.";
+          : whoIsStillThere() || "Nothing else is waiting for you. Let the season pass.";
+  byId("whatnext").classList.toggle("waits", next !== "go");
   for (const buttonId of ["s1", "s2", "s3", "go"]) {
     byId(buttonId).classList.toggle(
       "next",
@@ -386,7 +417,7 @@ function refreshNextStep() {
     );
   }
   const advice = state.advice && personFor(state.advice);
-  byId("s1").lastChild.textContent = state.put === state.turn ? "Given" : "The same as before";
+  byId("s1").lastChild.textContent = state.put === state.turn ? "Sealed" : "The same as before";
   byId("s2").lastChild.textContent = months
     ? months + (months > 1 ? " months left" : " month left")
     : "No time left";

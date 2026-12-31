@@ -1,15 +1,31 @@
 // The river boats, the army's boats and the king's barge.
+import { BLOCK_BUILDERS } from "../art/small-blocks.js";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { underSail } from "../art/sails.js";
 import { CARGO_DECK } from "../art/sailing-boats.js";
-import { addMesh, box, models, paintedMaterial } from "../art/shapes.js";
+import { addMesh, models, paintedMaterial } from "../art/shapes.js";
 import { citySpot, oldCitySpot } from "../art/spots.js";
+import { boatHeight, waterSurface } from "../art/water.js";
 import { clamp } from "../lib/maths.js";
 import { PALACE_QUAY_X, RIVER_END, riverZ, VIEW_MAX_X, VIEW_MIN_X } from "../map/geography.js";
+import { manBoat, noteBoat, noteHull } from "./boats-afloat.js";
+import { bargeZ } from "./noticing.js";
 import { createBarge } from "./barge.js";
-import { viewGoal } from "./camera.js";
+import { reachOfView, view, viewGoal } from "./camera.js";
 import { drawOars } from "./metal-boats.js";
+import { mayGoOn } from "./river-shows.js";
+import { bargeSails, headingOf, hullSize, passes } from "./river-traffic.js";
+import { sailsOn } from "./sail-stops.js";
+import { midStream } from "../map/island.js";
 import { followingBarge } from "./voyage.js";
 import { state } from "../rules/state.js";
+import { stoneBoats } from "../rules/stone-boats.js";
 
+const STONE_BOAT = 0.26;
+export const STONE_SIZE = 0.61; // so that the crew can still get past it
+// Behind the mast and in front of it, with the rowers on both sides.
+const STONE_ON_DECK = [-0.34, 1.02];
+const BARGE_HULL = [1.7, 0.5]; // half as long and half as wide as it is
 export let barge;
 let riverBoats;
 let boatCargo;
@@ -17,33 +33,48 @@ let armyBoats;
 
 export function animateRiverBoats(seconds, time) {
   const game = state;
-  const season = game.season;
   riverBoats.forEach((boat, index) => {
     const userData = boat.userData;
-    userData.x += userData.v * seconds;
     if (userData.x > RIVER_END - 2) {
       userData.x = RIVER_END - 2;
-      userData.v = -userData.v;
+      userData.v = -Math.abs(userData.v);
     }
     if (userData.x < -26) {
       userData.x = -26;
-      userData.v = -userData.v;
+      userData.v = Math.abs(userData.v);
     }
-    const nearBarge = Math.max(0, 1 - Math.abs(userData.x - barge.st.x) / 3.2);
-    const acrossRiver =
-      riverZ(userData.x) + userData.d + nearBarge * ((barge.st.d > 0 ? -0.75 : 0.75) - userData.d);
-    const slope = riverZ(userData.x + 0.1) - riverZ(userData.x);
+    const way = Math.sign(userData.v);
+    const forStone = !!boatCargo[index] && index < stoneBoats().length;
+    const [long, wide] = hullSize(forStone ? "cedarBoat" : "felucca", boat.scale.x);
+    const speed = userData.v * mayGoOn(index, userData.x, userData.v);
+    const mayStop = !forStone || way > 0; // she's rowed down to the sea, with her sail stowed
+    const ship = sailsOn("river" + index, { x: userData.x, speed, long, wide, seconds, mayStop });
+    userData.x = ship.x;
     boat.position.set(
       userData.x,
-      (season === 0 ? 0.02 : -0.1) + Math.sin(time * 1.5 + index) * 0.02 + 0.02,
-      acrossRiver,
+      boatHeight() + Math.sin(time * 1.5 + index) * 0.02 + 0.02,
+      riverZ(userData.x) + ship.d,
     );
-    boat.rotation.y = Math.atan2(userData.v > 0 ? 1 : -1, (userData.v > 0 ? 1 : -1) * slope * 10);
+    boat.rotation.y = headingOf(ship, way);
+    noteBoat(
+      forStone ? "cedarBoat" : "felucca",
+      boat.position.x,
+      boat.position.z,
+      boat.rotation.y,
+      boat.scale.x,
+    );
+    if (!forStone || way > 0) {
+      const { x, y, z } = boat.position;
+      const kind = forStone ? "cedarBoat" : "felucca";
+      manBoat(kind, "river" + index, index, x, y, z, boat.rotation.y, boat.scale.x);
+    }
+    boat.geometry = models[underSail("felucca", "river" + index)];
     if (boatCargo[index]) {
       // The quarry's stone goes north on cedar boats, which come back for more under sail.
-      const forStone = game.at.quarry > index;
       const north = userData.v < 0;
-      boat.geometry = forStone ? (north ? models.cedarBoatRowing : models.cedarBoat) : models.felucca;
+      if (forStone) {
+        boat.geometry = north ? models.cedarBoatRowing : models[underSail("cedarBoat", "river" + index)];
+      }
       boatCargo[index].visible = forStone && north;
     }
   });
@@ -58,8 +89,9 @@ export function rowStoneBoats(time) {
 
 export function animateBarge(seconds) {
   const game = state;
-  const season = game.season;
-  barge.frame(seconds, season === 0 ? 0.02 : -0.1);
+  barge.frame(seconds, boatHeight());
+  bargeSails(barge.ahead);
+  noteHull(barge.st.x, bargeZ(barge), Math.PI / 2, BARGE_HULL[0], BARGE_HULL[1]);
   const atHome = game.port == null;
   const spot = atHome ? null : game.portOld ? oldCitySpot(game.port) : citySpot(game.port);
   if (barge.placed) {
@@ -76,10 +108,18 @@ export function animateBarge(seconds) {
     barge.snap(spot.x, spot.z > riverZ(spot.x) ? 1 : -1);
   }
   if (followingBarge) {
-    viewGoal.x = clamp(barge.st.x + (barge.st.v || 0) / 6 + barge.st.dir * 0.6, VIEW_MIN_X, VIEW_MAX_X);
+    viewGoal.x = clamp(barge.st.steady + barge.st.steadyV / 6 + barge.st.dir * 0.6, VIEW_MIN_X, VIEW_MAX_X);
     viewGoal.z = 0;
   }
 }
+
+/** Everybody on board. Has to be called while the crowd is being drawn, and after the barge has moved. */
+export function drawBargeCrew() {
+  if (Math.abs(barge.st.x - view.x) < reachOfView() + 3) {
+    barge.crew.draw(Boolean(state.king?.f));
+  }
+}
+export const drawOarWater = () => barge.crew.drawWater(waterSurface());
 
 export function animateArmyBoats(seconds, time) {
   const game = state;
@@ -94,11 +134,22 @@ export function animateArmyBoats(seconds, time) {
       const lag = boat.userData.x;
       boat.position.set(
         lag,
-        -0.05 + Math.sin(time * 1.7 + index) * 0.02,
-        riverZ(lag) + (index % 2 ? 0.3 : -0.3),
+        boatHeight() + 0.05 + Math.sin(time * 1.7 + index) * 0.02,
+        riverZ(lag) + midStream(lag) + (index % 2 ? 0.3 : -0.3),
       );
       boat.rotation.y = Math.PI / 2;
+      boat.geometry = models[underSail("felucca", "army" + index)];
       boat.visible = lag < RIVER_END;
+      if (boat.visible) {
+        noteBoat("felucca", lag, boat.position.z, Math.PI / 2, boat.scale.x);
+      }
+      passes(
+        "army" + index,
+        lag,
+        midStream(lag) + (index % 2 ? 0.3 : -0.3),
+        ...hullSize("felucca", boat.scale.x),
+        seconds,
+      );
     } else {
       boat.userData.x = null;
     }
@@ -114,18 +165,27 @@ export function buildBoats() {
   });
   riverBoats = [...Array(6)].map((item, index) => {
     const mesh = addMesh(models.felucca, paintedMaterial);
-    mesh.scale.setScalar(index % 3 === 2 ? 0.28 : 0.34);
+    mesh.scale.setScalar(index % 3 === 2 ? 0.2 : STONE_BOAT);
     mesh.userData = {
       x: -20 + index * 20,
       v: (index % 2 ? 1 : -1) * (0.5 + index * 0.07),
-      d: index % 2 ? 0.38 : -0.38,
     };
     return mesh;
   });
+  // Two stacks of eighteen blocks: what is said about a load is what you can count on her deck.
+  const size = STONE_SIZE / STONE_BOAT;
+  const stacks = mergeGeometries(
+    STONE_ON_DECK.flatMap((along) =>
+      BLOCK_BUILDERS.blockStack.parts().map((part) =>
+        part
+          .rotateY(Math.PI / 2)
+          .scale(size, size, size)
+          .translate(0, CARGO_DECK, along),
+      ),
+    ),
+  );
   boatCargo = riverBoats.map((boat, index) =>
-    index % 3 === 2
-      ? null
-      : addMesh(box(0.75, 0.55, 1.1, "#c9735a", 0, CARGO_DECK, 0.05), paintedMaterial, 0, 0, 0, 0, boat),
+    index % 3 === 2 ? null : addMesh(stacks, paintedMaterial, 0, 0, 0, 0, boat),
   );
   armyBoats = [...Array(5)].map(() => {
     const mesh = addMesh(models.felucca, paintedMaterial);

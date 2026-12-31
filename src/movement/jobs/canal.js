@@ -18,7 +18,9 @@ import {
   speaksFrom,
   turnOf,
   worker,
+  A_MONTH,
 } from "./job-tools.js";
+import { fallen } from "../strokes.js";
 
 const PIECE = 0.42;
 const LONG = 14;
@@ -40,10 +42,11 @@ function piecesOf({ x: middle, z }) {
 
 // Mud left after a city's side channel has been dug, on the side away from its water.
 function drawSpoil(spot, now, hands) {
-  for (let i = 0; i < Math.round((now.month - 1 + inMonth(now, now.month)) * hands); i++) {
+  const heaps = (now.month - 1 + inMonth(now, now.month)) * hands;
+  for (let i = 0; i < heaps; i++) {
     put("mudHeap", spot.x - 2.2 + (i % 6) * 0.85, spot.z + 0.72 + Math.floor(i / 6) * 0.35, {
       turn: i,
-      size: 1.1,
+      size: 1.1 * Math.cbrt(Math.min(1, heaps - i)), // it grows by the basket
     });
   }
 }
@@ -95,12 +98,14 @@ export function animateCanal(time) {
       const ripple = Math.sin(time * 1.6 - i * 0.7) * 0.006;
       put("canalWater", x, z, { turn, lift: 0.02 + water * 0.05 + ripple });
     }
-    const growth = choking * (1 - turnOf(cut, i, pieces.length));
+    const down = cut < 1 ? fallen(((cut * pieces.length - i - 1) * A_MONTH) / pieces.length) : null;
+    const growth = choking * (down?.size ?? 0);
     if (chance > 0.25) {
       put(hands || worked ? "reeds" : "deadReeds", x + (chance - 0.5) * 0.2, z + (chance - 0.6) * 0.5, {
         turn: chance * 6,
         size: growth * (0.8 + chance * 0.5),
         lift: 0.06,
+        tilt: down?.tilt,
       });
     }
     if (feeder) {
@@ -111,10 +116,24 @@ export function animateCanal(time) {
       const heap = turnOf(dug, i, pieces.length) * (1 - 0.75 * turnOf(lined, i, pieces.length));
       put("mudHeap", x, z + 0.68, { turn: chance * 6, size: heap * 1.15 });
     }
-    const patch = green > 0.3 ? "greenPatch" : dug > 0.5 ? "tilledPatch" : "dryPatch";
+    // The ground is hoed and watered from one end to the other, one strip after another.
+    const tilled = hands ? turnOf(dug, i, pieces.length) : 0;
+    const wet = hands && !worked ? turnOf(filled, i, pieces.length) : green > 0.3 ? 1 : 0;
+    const patches = [
+      ["dryPatch", 1],
+      ["tilledPatch", tilled],
+      ["greenPatch", wet],
+    ];
     for (const row of [0, 1]) {
       const patchZ = z + 1.3 + row * 0.96;
-      put(patch, x, patchZ, { turn, lift: 0.015 });
+      patches.forEach(([patch, share], over) => {
+        const hidden = patches.slice(over + 1).some(([, later]) => later >= 1);
+        if (share > 0 && !hidden) {
+          const back = (1 - share) * PIECE * 0.5;
+          const spot = [x + Math.cos(turn) * back, patchZ - Math.sin(turn) * back];
+          put(patch, ...spot, { turn, lift: 0.015 + over * 0.004, size: [share, 1, 1] });
+        }
+      });
       for (const j of [0, 1]) {
         put(
           now.season === 2 && green > 0.9 ? "wheatRipe" : "wheatGreen",
@@ -162,6 +181,7 @@ export function animateCanal(time) {
         now.month === 1 ? "sickle" : now.month === 2 ? "hoe" : i % 2 ? "maul" : "mould",
         i,
         time,
+        { of: now.month === 1 ? "reed" : "earth" },
       );
       drawCarrier(
         [x, z + 0.1],

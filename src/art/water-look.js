@@ -4,6 +4,7 @@
 // A shape that has shores carries the attribute `shore`: how far each corner is from the water's edge, times two because
 // the edge can be on either side (see shoreOf), and how wide the flat shallows are. Water without it, as in the side
 // channels, only gets the ripples.
+import { calm } from "../movement/calm.js";
 import {
   Color,
   DataTexture,
@@ -21,7 +22,7 @@ const SHALLOW = "#4f9a92";
 const DEEP = "#0e3a4c";
 const SAND = "#c9b083";
 const WEED = "#5f7048";
-const FOAM = "#eef0e2";
+export const FOAM = "#eef0e2";
 
 const SIZE = 256;
 let ripples;
@@ -79,7 +80,7 @@ function netAt(x, y, cells) {
 }
 
 // A net in red, and two kinds of clouds in green and blue. It repeats without a seam.
-function ripplesPicture() {
+export function ripplesPicture() {
   if (!ripples) {
     const numbers = new Uint8Array(SIZE * SIZE * 4);
     for (let y = 0; y < SIZE; y++) {
@@ -151,7 +152,7 @@ const WITH_SHORES = `#include <color_fragment>
   // Follow the eye down through the water until it meets the bed. This is what makes it look deep: the far side of the
   // bed is seen face on, the near side falls away out of sight, and both move as the view does.
   vec3 eye = normalize(waterRay);
-  vec2 lean = eye.xz / max(-eye.y, 0.35) * 0.85 + ripple * 0.05 * close;
+  vec2 lean = (eye.xz / max(-eye.y, 0.35) * 0.85 + ripple * 0.05 * close) * DEEP_ENOUGH;
   float down = 0.0;
   float before = 0.0;
   float gap = 0.0;
@@ -174,7 +175,7 @@ const WITH_SHORES = `#include <color_fragment>
   float here = bedAt(bedShore, bedPlace);
   vec2 toSun = vec2(0.06, 0.09);
   float sunward = shoreLine.y + dot(slopeY, lean * down + toSun) - abs(shoreLine.x + dot(slopeX, lean * down + toSun));
-  float slope = clamp((bedAt(sunward, bedPlace + toSun) - here) * 6.0, -1.0, 1.0);
+  float slope = clamp((bedAt(sunward, bedPlace + toSun) - here) * 6.0, -1.0, 1.0) * DEEP_ENOUGH;
   float patches = texture2D(ripples, bedPlace * vec2(0.16, 0.24) + 0.7).g;
   vec3 bed = mix(sand, weed, smoothstep(0.5, 0.64, patches) * 0.75);
   bed *= 1.0 + slope * 0.55 + (texture2D(ripples, bedPlace * 0.6).b - 0.5) * 0.35 * close;
@@ -194,13 +195,13 @@ const WITH_SHORES = `#include <color_fragment>
 
   // The surface: the sky on the backs of the waves, and a few long lines.
   float sky = smoothstep(0.08, 0.42, ripple + cloud * 0.5) * (1.0 - smoothstep(0.04, 0.12, grain));
-  painted = mix(painted, vec3(0.42, 0.62, 0.66), sky * 0.12);
+  painted = mix(painted, vec3(0.42, 0.62, 0.66), sky * (0.12 - 0.08 * calm));
   painted *= 1.0 - smoothstep(0.02, 0.3, -ripple) * 0.1 * close;
   float level = texture2D(ripples, (at + flow) * vec2(0.022, 0.13) + 0.37).g;
   float off = abs(level - 0.5) / max(fwidth(level), 0.0006) * grain;
   float some = smoothstep(0.02, 0.14, texture2D(ripples, (at + flow * 0.7) * 0.075 + 0.6).b - 0.5);
   float glint = (1.0 - smoothstep(0.0, 0.012 + 0.04 * some, off)) * some * smoothstep(0.35, 0.7, depth);
-  painted = mix(painted, foamColour, glint * 0.26 * (1.0 - smoothstep(0.08, 0.25, grain)));
+  painted = mix(painted, foamColour, glint * (1.0 - calm) * 0.26 * (1.0 - smoothstep(0.08, 0.25, grain)));
 
   // Foam at the edge comes and goes with small waves, and has holes in it.
   float wave = sin(time * 0.9 + at.x * 1.1 + cloud * 9.0) * 0.5 + 0.5;
@@ -219,6 +220,8 @@ const WITH_SHORES = `#include <color_fragment>
   diffuseColor.a = mix(diffuseColor.a * mix(CLEAR, 1.0, depth), diffuseColor.a, foam);
 }`;
 
+// A Color that is given is used as it is, so that whoever gave it can change it later.
+const colourOf = (colour) => (colour.isColor ? colour : new Color(colour));
 const decimal = (number) => number.toFixed(3);
 
 // `shallows` is how far it takes from the edge to the deep water, `foam` how wide the foam is, `flow` how fast the
@@ -230,6 +233,7 @@ export function waterMaterial({
   flow = 0.12,
   clear = 1,
   light = 0.2,
+  narrow = false, // too narrow to look down into, as the side channels are
   shallow = SHALLOW,
   deep = DEEP,
   sand = SAND,
@@ -260,28 +264,30 @@ waterRay.x *= sign(modelMatrix[0][0]);${shores ? "\nshoreLine = shore;" : ""}`,
     if (shores) {
       Object.assign(shader.uniforms, {
         ripples: { value: ripplesPicture() },
-        shallow: { value: new Color(shallow) },
-        deep: { value: new Color(deep) },
-        sand: { value: new Color(sand) },
-        weed: { value: new Color(weed) },
+        shallow: { value: colourOf(shallow) },
+        deep: { value: colourOf(deep) },
+        sand: { value: colourOf(sand) },
+        weed: { value: colourOf(weed) },
         foamColour: { value: new Color(FOAM) },
         drowned,
+        calm,
       });
       work = WITH_SHORES.replaceAll("FOAM_WIDTH", decimal(foam))
         .replaceAll("WIDTH", decimal(shallows))
         .replaceAll("FLOW", decimal(flow))
         .replaceAll("CLEAR", decimal(clear))
-        .replaceAll("LIGHT", decimal(light));
+        .replaceAll("LIGHT", decimal(light))
+        .replaceAll("DEEP_ENOUGH", decimal(narrow ? 0 : 1));
     }
     shader.fragmentShader =
       "uniform float time;\nvarying vec3 waterPlace;\nvarying vec3 waterRay;\n" +
       (shores
         ? "uniform sampler2D ripples;\nuniform vec3 shallow;\nuniform vec3 deep;\nuniform vec3 sand;\nuniform vec3 weed;\nuniform vec3 foamColour;\n" +
-          "uniform float drowned;\nvarying vec3 shoreLine;\n" +
+          "uniform float drowned;\nuniform float calm;\nvarying vec3 shoreLine;\n" +
           BED.replace("WIDTH", decimal(shallows))
         : "") +
       shader.fragmentShader.replace("#include <color_fragment>", () => work);
   };
-  look.customProgramCacheKey = () => ["water", shores, shallows, foam, flow, clear, light].join();
+  look.customProgramCacheKey = () => ["water", shores, shallows, foam, flow, clear, light, narrow].join();
   return look;
 }

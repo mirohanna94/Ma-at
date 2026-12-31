@@ -2,20 +2,25 @@
 // an order stays at home, farms, and works at its own trade. This file knows who the crews are; orders.js gives them work.
 import { note, shiftBond } from "./chronicle.js";
 import { remembers } from "./city-moods.js";
+import { areaOf, citiesIn, landOf, landPassSeason, shareOfArea } from "./city-land.js";
 import { landMemory } from "./land.js";
 import { random, rollTraits } from "./random.js";
 import { state } from "./state.js";
 import { stranger } from "../matters/tools.js";
 import { forgetALittle, hasPractised, isShop, practise, shopSkill, skillDies } from "./workshops.js";
 import {
+  boatmenInTheWoods,
   grownIn,
   growsBackTo,
   guildOf,
+  guildsAreOld,
   guildsAreOpen,
   guildSkill,
   learningNow,
   setUpGuilds,
 } from "../guilds/guilds.js";
+import { isGuildTask } from "../guilds/guild-tasks.js";
+import { workFrom } from "../guilds/city-walls.js";
 import { MINERS_WORTH, TRADES } from "../guilds/trades.js";
 import { GUILD_PEOPLE } from "../guilds/people-text.js";
 import { CITIES } from "../text/cities.js";
@@ -27,14 +32,18 @@ export const MARCHING = "march"; // with the army, on the way to a war or back
 const THEBES = 4;
 const HOUSES_FOR_ANOTHER = [24, 36]; // how big a city is before it sends a second crew, and a third
 const BEFORE_IT_SHRINKS = 4;
-const SKILL = { best: 1.35, good: 1.1, other: 0.95 };
+const SKILL = { best: 1.35, taught: 1.2, good: 1.1, other: 0.95 };
+const SCHOOL_GETS = 2 / 3; // of what miners bring home beyond what anybody does
 const HUNGRY = 0.75;
 const QUARREL = [1, 0.85, 0.7, 0.6]; // by how far the quarrel has gone, see quarrels.js
-const HARVEST_LOST = 0.02; // for each crew away while the fields are sown, and again while they are cut
-const MOST_LOST = 0.6;
+// Of a city's harvest, when all of its people are away while the fields are sown, and again while they are cut. The rest is
+// brought in by the villages.
+const HARVEST_LOST = 0.2;
+const CRAFTSMEN_FARM = 0.4; // how much a guild's people grow at home, where ordinary people grow 1
+const CREWS_AT_FIRST = 10;
 const LONG_AWAY = 4; // seasons
 const LOVES = 75; // how fond a city is of the pharaoh before its tax becomes a tribute
-const TRIBUTE = 1.5; // times its tax
+export const TRIBUTE = 1.5; // times its tax
 const MOURNED = 20; // how many dead at once a city speaks of for years
 const FINDS_SOMETHING = 0.04; // for each crew at home, each season
 
@@ -94,6 +103,8 @@ export function cityCrews() {
   }
   if (!guildsAreOpen()) {
     setUpGuilds();
+  } else if (guildsAreOld()) {
+    boatmenInTheWoods();
   }
   return state.cityCrews;
 }
@@ -141,12 +152,16 @@ export const hasCrews = () => !!state.cityCrews;
 export const crewById = (id) => all().find((crew) => crew.id === id);
 export const crewsOf = (place) => all().filter((crew) => crew.place === place);
 export const crewsAt = (place) => crewsOf(place).length;
+// A guild's own work goes on until it's done, and a workshop for as long as the pharaoh likes.
+const staysThere = (place) => isShop(place) || isGuildTask(place);
 // Crews on an order. Specialists in their own city aren’t among them: nobody places those again each season.
 export const crewsWorking = () =>
-  all().filter((crew) => crew.place && crew.place !== MARCHING && !isShop(crew.place));
-export const crewsInShops = () => all().filter((crew) => isShop(crew.place));
+  all().filter((crew) => crew.place && crew.place !== MARCHING && !staysThere(crew.place));
+export const crewsInShops = () => all().filter((crew) => staysThere(crew.place));
 export const crewsAtHome = () => all().filter((crew) => !crew.place && standing(crew.city));
 
+// Whether they learned that work at a school or in a guild.
+export const isTaught = (skill) => skill === "best" || skill === "taught";
 export function skillAt(crew, place) {
   if (isShop(place)) {
     return shopSkill(crew, place);
@@ -222,7 +237,12 @@ function homeFindsSomething() {
 
 function skillWorth(crew, place) {
   const skill = skillAt(crew, place);
-  return (skill === "best" && MINERS_WORTH[place]) || SKILL[skill];
+  const more = (MINERS_WORTH[place] ?? 1) - 1;
+  return more && skill === "best"
+    ? 1 + more
+    : more && skill === "taught"
+      ? 1 + more * SCHOOL_GETS
+      : SKILL[skill];
 }
 
 // How much a crew does there, where 1 is an ordinary crew of two hundred.
@@ -231,6 +251,7 @@ export function crewWorth(crew, place = crew.place) {
   const fighting = quarrel && quarrel.place === place && [quarrel.one, quarrel.other].includes(crew.id);
   return (
     skillWorth(crew, place) *
+    workFrom(crew.city) *
     (0.85 + crew.love * 0.003) *
     (crew.men / FULL_CREW) *
     (crew.hungry === state.turn ? HUNGRY : 1) *
@@ -245,20 +266,59 @@ export const crewsDifference = (place) =>
 export const hungryCrewAt = (place) => crewsOf(place).some((crew) => crew.hungry === state.turn);
 export const crewsCount = (place) => crewsOf(place).some((crew) => tradeOf(crew).counts);
 
-// The part of a full harvest that the crews at home bring in this season.
-export function harvestFromHome() {
-  const home = crewsAtHome().length * HARVEST_LOST;
-  return state.season === 0 ? 0 : state.season === 1 ? home * 2 : home;
+// How much of a city's farming isn't being done, from none (0) to all of it (1). Whoever is on an order is missed, and so are
+// children at a new school. A guild's people farm too when they're at home, but they aren't good at it.
+const farms = (crew) => (crew.place ? 0 : guildOf(crew) ? CRAFTSMEN_FARM : 1);
+export function awayFrom(city) {
+  const own = all().filter((crew) => crew.city === city);
+  const farming =
+    own.reduce((sum, crew) => sum + farms(crew), 0) -
+    learningNow().filter((guild) => guild.city === city).length;
+  return own.length ? 1 - Math.max(0, farming) / own.length : 0;
+}
+const everyCity = () => CITIES.map((_, city) => awayFrom(city));
+// Who was away when the fields were sown. Games saved before each city had its own land only have the number of crews.
+function awayAtSowing() {
+  const { away } = state.planted;
+  return state.season === 1 || away === undefined
+    ? everyCity()
+    : Array.isArray(away)
+      ? away
+      : CITIES.map(() => Math.min(1, away / CREWS_AT_FIRST));
+}
+const citiesOf = (field) => (field ? citiesIn(field) : CITIES.map((_, city) => city));
+// Green land counts for more than dry land does.
+function byLand(field, partOf) {
+  const cities = citiesOf(field);
+  const whole = cities.reduce((sum, city) => sum + landOf(city), 0);
+  return cities.reduce((sum, city) => sum + landOf(city) * partOf(city), 0) / whole;
 }
 
-// The part of the harvest that is left when these crews aren't there to sow it and cut it.
-export function handsInTheFields() {
+// The part of a farming area's harvest that is left when these crews aren't there to sow it and cut it. Without an area,
+// of all Egypt's.
+export function handsInTheFields(field) {
   if (!hasCrews()) {
     return 1;
   }
-  const away = all().filter((crew) => crew.place).length + learningNow().length;
-  const sowing = state.season === 1 ? away : (state.planted.away ?? away);
-  return Math.max(1 - MOST_LOST, 1 - HARVEST_LOST * (sowing + away));
+  const [sowing, now] = [awayAtSowing(), everyCity()];
+  return 1 - HARVEST_LOST * byLand(field, (city) => sowing[city] + now[city]);
+}
+
+// The part of a full harvest that the crews at home bring in this season.
+export function harvestFromHome(field) {
+  const home = HARVEST_LOST * byLand(field, (city) => (standing(city) ? 1 - awayFrom(city) : 0));
+  return state.season === 0 ? 0 : state.season === 1 ? home * 2 : home;
+}
+
+// What a city's fields will bring in, with these people at home. Part of its area's harvest.
+export function harvestOfCity(city, areaHarvest) {
+  const field = areaOf(city);
+  const sowing = awayAtSowing()[city];
+  return (
+    (areaHarvest / handsInTheFields(field)) *
+    shareOfArea(city) *
+    (1 - HARVEST_LOST * (sowing + awayFrom(city)))
+  );
 }
 
 export function crewsFeel(crew, change) {
@@ -305,8 +365,9 @@ export function cityCrewsPassSeason() {
     return;
   }
   if (state.season === 1) {
-    state.planted.away = all().filter((crew) => crew.place).length + learningNow().length;
+    state.planted.away = everyCity();
   }
+  landPassSeason(awayFrom);
   homeSendsIn();
   homeFindsSomething();
   for (const crew of all()) {
@@ -329,7 +390,7 @@ export function cityCrewsPassSeason() {
     if (crew.place !== MARCHING) {
       // A guild's people do other work well, and mind it. Farmers don't expect anything else.
       const skill = skillAt(crew, crew.place);
-      crewsFeel(crew, skill === "best" ? 1 : guildOf(crew) ? -1.5 : 0);
+      crewsFeel(crew, isTaught(skill) ? 1 : guildOf(crew) ? -1.5 : 0);
       practise(crew, crew.place);
     }
     if (crew.out > LONG_AWAY) {

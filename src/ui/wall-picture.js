@@ -1,10 +1,15 @@
 // The carved walls from public/walls/, shown above a scene or in a small window. A page with a wall opens only once its
 // picture is ready to draw, so nobody sees it arrive late.
+import { furnishRoom } from "../art/palace-rooms.js";
+import { paintedIn, whatIsIn } from "../events/palace.js";
 import { make } from "../lib/dom.js";
 import { everyWall } from "../text/walls.js";
 import { figuresNow } from "../rules/court-figures.js";
-import { COURT_PICTURES, LATER_COURT_PICTURES } from "../text/court-wall.js";
-import { roomPictures } from "../text/rooms.js";
+import { state } from "../rules/state.js";
+import { boatOfReign, COURT_PICTURES, LATER_COURT_PICTURES } from "../text/court-wall.js";
+import { ROOMS } from "../map/palace-spot.js";
+import { palace } from "../palace/store.js";
+import { PAINTED_ROOMS, roomPictures } from "../text/rooms.js";
 import { SCROLL_PICTURES } from "../text/coming-forth.js";
 import { HALL_PICTURES } from "./weighing-scene.js";
 
@@ -39,12 +44,15 @@ export async function readyWall(name) {
 // Any other picture in public/, ready to draw, or null.
 export const readyPicture = (file) => ready(file);
 
+// Starts fetching pictures that may be wanted soon.
+export const fetchPictures = (files) => files.forEach(load);
+
 // Waits until every picture in the hall of the weighing can be drawn.
 export const readyHall = () => Promise.all(HALL_PICTURES.map((name) => ready("hall/" + name)));
 
 // Waits until everybody on the wall of the court can be drawn.
 export function readyCourt() {
-  const now = figuresNow().flatMap((figure) => [figure, figure + "-bare"]);
+  const now = [...figuresNow(), boatOfReign(state.reign)].flatMap((figure) => [figure, figure + "-bare"]);
   return Promise.all([...new Set([...COURT_PICTURES, ...now])].map((name) => ready("court/" + name)));
 }
 
@@ -71,15 +79,29 @@ async function ready(file) {
   return (await Promise.race([drawn, tooLong])) ? picture : null;
 }
 
-// The palace is laid out for a wide screen or for a tall one.
-export const palaceShape = () => (innerWidth > innerHeight ? "wide" : "tall");
+// Furnishes the rooms of the 3D palace for whoever lives there now, and hangs their paintings. Finishes when it's all there.
+export const readyRooms = (slowly) =>
+  Promise.all(
+    Object.keys(ROOMS).map(async (room) =>
+      furnishRoom(
+        room,
+        {
+          what: whatIsIn(room),
+          name: paintedIn(room),
+          corner: room === "middle" ? palace().corner : null,
+          picture: await ready("rooms/" + PAINTED_ROOMS[paintedIn(room)]),
+        },
+        slowly,
+      ),
+    ),
+  );
 
 // Fetches the court first, because it opens in the first season, and the rooms of the palace. Then every wall quietly, one at a time, starting with the
 // temples, and then the hall of the weighing.
 export async function loadWallsEarly() {
   await readyCourt();
+  await readyRooms();
   await Promise.all(LATER_COURT_PICTURES.map((name) => load("court/" + name).loaded));
-  await load("rooms/palace-" + palaceShape()).loaded;
   await Promise.all(roomPictures().map((file) => load(file).loaded));
   for (const name of everyWall()) {
     await load("walls/" + name).loaded;

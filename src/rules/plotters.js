@@ -1,15 +1,20 @@
 // What plotters do between the first bad thought and the night they come for the pharaoh. How fast they go, how they try
 // to do it, and how much they give away all depend on the sliders of the one who leads them.
 // Everything they do leaves a sign, and everything can be undone by a pharaoh who notices in time.
+import { familyAtCourt } from "../families/kinship.js";
 import { note, queueScene, shiftLoyalty } from "./chronicle.js";
 import { catchIllness } from "./doctor.js";
 import { FACTION_LEADER, FACTIONS } from "./factions.js";
 import { nameOfPost } from "./people-names.js";
+import { deedPullsKing } from "./nature.js";
 import { pick, random } from "./random.js";
 import { is, lineFor } from "./sliders.js";
 import { state } from "./state.js";
 import { tasterDiesInstead } from "./taster.js";
 import { TURNED, willPlot } from "./turned.js";
+import { knifeInTheNight } from "../palace/knife.js";
+import { livesHere } from "../palace/store.js";
+import { HOW_HE_GOT_IN } from "../palace/text.js";
 import { FACTION_NAMES } from "../text/people.js";
 import * as say from "../text/plotters.js";
 
@@ -31,7 +36,8 @@ export function plotPace(faction) {
     1.15 +
     (is(leader, "brave") ? 0.2 : 0) +
     (is(leader, "harsh") ? 0.2 : 0) +
-    (is(leader, "grasping") ? 0.15 : 0) -
+    (is(leader, "grasping") ? 0.15 : 0) +
+    (livesHere(FACTION_LEADER[faction]) ? 0.3 : 0) - // already past the guard
     (is(leader, "gentle", true) ? 0.25 : 0)
   );
 }
@@ -42,10 +48,13 @@ export function readyToStrike(faction) {
   return plotIn(faction).plot >= (is(leader, "brave", true) ? 80 : is(leader, "brave") ? 90 : 100);
 }
 
+// They ask their own relatives before anybody else.
 function lookForFriends(faction) {
+  const family = familyAtCourt(FACTION_LEADER[faction]);
+  const isFamily = (other) => (family.includes(FACTION_LEADER[other]) ? 1 : 0);
   const friends = FACTIONS.filter(
     (other) => other !== faction && plotIn(other).L < STILL_WITH_THEM && willPlot(other),
-  ).sort((one, other) => plotIn(one).L - plotIn(other).L)[0];
+  ).sort((one, other) => isFamily(other) - isFamily(one) || plotIn(one).L - plotIn(other).L)[0];
   if (!friends) {
     return false;
   }
@@ -72,10 +81,14 @@ function bringTheMedjay() {
   FACTIONS.forEach((faction) => (plotIn(faction).door = 0));
 }
 
-// The timid send something and stay at home, and the brave or harsh send a man with a bow.
-function chooseAttempt(leader) {
+// The timid send something and stay at home. Whoever sleeps in the palace needs no bow and no boat, and the brave come in at
+// night. The harsh send a man with a bow.
+function chooseAttempt(leader, post) {
   if (is(leader, "timid")) {
     return "figs";
+  }
+  if (livesHere(post) || (is(leader, "brave", true) && !is(leader, "harsh"))) {
+    return "knife";
   }
   return is(leader, "harsh") || is(leader, "brave", true) ? "arrow" : "barge";
 }
@@ -83,12 +96,13 @@ function chooseAttempt(leader) {
 function tryEarly(faction) {
   const plot = plotIn(faction);
   const leader = leaderOf(faction);
-  const how = chooseAttempt(leader);
+  const how = chooseAttempt(leader, FACTION_LEADER[faction]);
   plot.tried = 1;
   if (how === "figs" && tasterDiesInstead(faction)) {
     return;
   }
-  const hurt = random() < (medjayAtTheDoor() ? 0.15 : 0.45);
+  const night = how === "knife" ? knifeInTheNight(FACTION_LEADER[faction], medjayAtTheDoor()) : null;
+  const hurt = night ? night.hurt : random() < (medjayAtTheDoor() ? 0.15 : 0.45);
   if (hurt) {
     state.king.left--;
     catchIllness(how === "figs" ? "poison" : "wound");
@@ -98,11 +112,11 @@ function tryEarly(faction) {
     "bad",
   );
   const careful = is(leader, "guarded");
-  const clue = how === "figs" ? say.HOW_IT_CAME : say.WHO_KNEW;
+  const clue = night ? HOW_HE_GOT_IN : how === "figs" ? say.HOW_IT_CAME : say.WHO_KNEW;
   queueScene({
     who: "vizier",
     mood: "afraid",
-    text: say.ATTEMPTS[how][hurt ? "hurt" : "missed"],
+    text: night?.text ?? say.ATTEMPTS[how][hurt ? "hurt" : "missed"],
     asks: [
       { t: clue.t, mood: "afraid", text: clue[careful ? "nobody" : faction] },
       { t: say.NEWS_OF_IT.t, mood: "calm", text: say.NEWS_OF_IT.any },
@@ -124,8 +138,10 @@ function tryEarly(faction) {
       },
       {
         t: "Send every guard home, and put the Medjay at my door.",
+        unlike: "very brave",
         f: () => {
           bringTheMedjay();
+          deedPullsKing("doublesTheGuard");
           return { mood: "calm", text: say.NEW_GUARDS };
         },
       },

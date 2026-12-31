@@ -18,7 +18,7 @@ export function isForebears(building) {
 
 // The more has gone, the more there is to paint. Nothing to pay means nothing needs doing.
 export function restoringCost(building) {
-  if (building.hacked) {
+  if (building.hacked || building.bare) {
     return CARVE_AGAIN;
   }
   const fading = wallFading(building, state.reign);
@@ -32,25 +32,39 @@ export function askAboutForebear(building) {
   const cost = restoringCost(building);
   const before = building.king;
   const temple = building.type === "temple";
-  const wall = () => buildingWall(building, state.reign);
+  const wall = () => (building.bare ? undefined : buildingWall(building, state.reign));
   return {
     who: "scribe",
     wall: wall(),
     mood: "calm",
     text: building.hacked
       ? "There was somebody here, Pharaoh. You can still see the shape of them. What should we do with it?"
-      : building.king + " had this carved to last for ever. It’s yours to look after now, Pharaoh. Or not.",
+      : building.bare
+        ? building.king +
+          " built this, Pharaoh, and there was nobody to carve it. People ask me whose it is. What should we do with it?"
+        : building.king + " had this carved to last for ever. It’s yours to look after now, Pharaoh. Or not.",
     opts: [
       {
-        t: building.hacked ? "Carve it again, name and all." : "Restore the paintings.",
+        t: building.hacked
+          ? "Carve it again, name and all."
+          : building.bare
+            ? "Carve it for them, name and all."
+            : "Restore the paintings.",
         sub: "Costs " + cost + " gold, for the scribes and the paint",
         ok: () => cost > 0 && state.gold >= cost,
         f: () => {
           const wasHacked = building.hacked;
+          const wasBare = building.bare;
+          delete building.bare;
           state.gold -= cost;
           building.hacked = 0;
           building.restored = { k: state.king.n, r: state.reign };
-          note("The scribes restored the paintings: " + kindInside + ".", "good");
+          note(
+            (wasBare ? "The bare walls were carved at last: " : "The scribes restored the paintings: ") +
+              kindInside +
+              ".",
+            "good",
+          );
           forebearRestored(before);
           // Once in a reign is enough to be remembered for, however many walls there are.
           if (!state.deeds.some((deed) => deed.k === "restored" && deed.r === state.reign)) {
@@ -63,9 +77,11 @@ export function askAboutForebear(building) {
               ? "The name was still in the old rolls, Pharaoh. " +
                 building.king +
                 ". The faces are a guess, but they’re a kind guess."
-              : "We only painted where there was paint before. It looks the way it did when " +
-                building.king +
-                " first saw it. Mind your sleeve, it’s still wet.",
+              : wasBare
+                ? "It has a name now, Pharaoh, and it isn’t yours. The carvers asked me twice whether I’d read the order properly."
+                : "We only painted where there was paint before. It looks the way it did when " +
+                  building.king +
+                  " first saw it. Mind your sleeve, it’s still wet.",
           };
         },
       },
@@ -76,6 +92,7 @@ export function askAboutForebear(building) {
         f: () => {
           state.gold -= CARVE_OVER;
           building.cut = 1;
+          delete building.bare;
           building.king = state.king.n;
           building.hacked = 0;
           building.over = { k: state.king.n, r: state.reign };
@@ -98,15 +115,15 @@ export function askAboutForebear(building) {
       {
         t: "Scrape the gold off the walls, faces and all.",
         sub: "Brings " + goldOnWall(building) + " gold",
-        ok: () => !building.hacked,
+        ok: () => !building.hacked && !building.bare,
         f: () => {
           state.gold += goldOnWall(building);
           building.hacked = { k: state.king.n, r: state.reign };
           recordDeed("name");
-          note("The faces and the gold were hacked off the walls: " + kindInside + ".", "bad");
+          note("The faces and the gold were broken off the walls: " + kindInside + ".", "bad");
           forebearDefaced(before, "loot", {
             temple,
-            did: "You hacked " + before + " off the walls for the gold",
+            did: "You had " + before + " broken off the walls for the gold",
           });
           return {
             mood: "afraid",

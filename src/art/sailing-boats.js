@@ -3,17 +3,12 @@
 // wind. Going north the river carries them, so the sail is down and the crew row.
 // Reed boats are what fishermen use.
 // Every boat points along z, and its water line is a little above 0.
-import {
-  BoxGeometry,
-  BufferAttribute,
-  BufferGeometry,
-  Color,
-  CylinderGeometry,
-  Quaternion,
-  Vector3,
-} from "three";
+import { BoxGeometry, BufferAttribute, BufferGeometry, Color } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { cedarRig, FELUCCA_MAST, feluccaRig, MAST_AT, PEAK, TACK, wholeSail } from "./boat-sails.js";
 import { paint } from "./paint.js";
+import { pole } from "./poles.js";
+import { mergeWithSails } from "./sail-cloth.js";
 
 const CEDAR = ["#96502c", "#a35a33", "#8a4827", "#ad653b"];
 const CEDAR_DECK = ["#c08a58", "#b57f4e"];
@@ -21,30 +16,20 @@ const DARK_CEDAR = "#5f3019";
 const OLD_WOOD = ["#7c5f42", "#866849", "#735739"];
 const OLD_DECK = ["#a5875f", "#997b55"];
 const SPAR = "#6b4527";
+const MAST = "#4b2f1c"; // darker and thicker than the yards, because it stays up when they come down
 const LINEN = "#f5ecd6";
-const SEAM = "#e3d6b4";
 const ROPE = "#8a7145";
 const MAT = "#b8975e";
 const MAT_EDGE = "#8c6b3d";
 const SKIN = "#8f5836";
 const HAIR = "#1d1a22";
 
-const UP = new Vector3(0, 1, 0);
+export { MAST_AT, pole };
 
-// A round pole or a rope from one place to another.
-function pole([fromX, fromY, fromZ], [toX, toY, toZ], thick, colour, { thin = thick, sides = 6 } = {}) {
-  const from = new Vector3(fromX, fromY, fromZ);
-  const way = new Vector3(toX, toY, toZ).sub(from);
-  const shape = new CylinderGeometry(thin, thick, way.length(), sides);
-  shape.applyQuaternion(new Quaternion().setFromUnitVectors(UP, way.clone().normalize()));
-  const middle = from.addScaledVector(way, 0.5);
-  return paint(shape.translate(middle.x, middle.y, middle.z), colour);
-}
-
-const block = (width, height, depth, colour, x, y, z) =>
+export const block = (width, height, depth, colour, x, y, z) =>
   paint(new BoxGeometry(width, height, depth).translate(x, y + height / 2, z), colour);
 
-function shapeOf(faces) {
+export function shapeOf(faces) {
   const places = [];
   const colours = [];
   for (const { corners, colour } of faces) {
@@ -64,8 +49,8 @@ function shapeOf(faces) {
 const mirrored = ([x, y, z]) => [-x, y, z];
 
 // A hull from cross-sections. Along the boat `part` goes from 0 at the back to 1 at the front, and `beam`, `foot` and
-// `rim` say how wide, how low and how high it is there.
-function hull({ from, to, steps, beam, foot, rim, planks, edge, deck, sink }) {
+// `rim` say how wide, how low and how high it is there. `bands` are painted rows: the colours that take turns along each.
+export function hull({ from, to, steps, beam, foot, rim, planks, bands = {}, edge, deck, sink }) {
   const rows = 6;
   const faces = [];
   const section = (step) => {
@@ -88,7 +73,8 @@ function hull({ from, to, steps, beam, foot, rim, planks, edge, deck, sink }) {
     for (let row = 0; row < rows; row++) {
       // Short planks laid like bricks, as Herodotus saw it done.
       const plank = Math.floor((step + (row % 2)) / 2);
-      const colour = row === rows - 1 ? edge : planks[(row * 3 + plank * 5) % planks.length];
+      const wood = planks[(row * 3 + plank * 5) % planks.length];
+      const colour = row === rows - 1 ? edge : (bands[row]?.[step % bands[row].length] ?? wood);
       const side = [here[row], here[row + 1], next[row + 1], here[row], next[row + 1], next[row]];
       add(side, colour);
       add(side.map(mirrored).toReversed(), colour);
@@ -109,29 +95,10 @@ function hull({ from, to, steps, beam, foot, rim, planks, edge, deck, sink }) {
   return shapeOf(faces);
 }
 
-// Cloth that shows from both sides. `at` gives the place for `across` and `up`, both from 0 to 1.
-function cloth(at, acrossSteps, upSteps) {
-  const faces = [];
-  for (let i = 0; i < acrossSteps; i++) {
-    for (let j = 0; j < upSteps; j++) {
-      const corner = (moreAcross, moreUp) => at((i + moreAcross) / acrossSteps, (j + moreUp) / upSteps);
-      const corners = [corner(0, 0), corner(1, 0), corner(1, 1), corner(0, 0), corner(1, 1), corner(0, 1)];
-      const colour = i % 2 ? SEAM : LINEN;
-      faces.push({ corners, colour }, { corners: corners.toReversed(), colour });
-    }
-  }
-  return shapeOf(faces);
-}
-
 const along = (part) => 2 * part - 1; // from -1 at the back to 1 at the front
 const between = (from, to, part) => from.map((value, i) => value + (to[i] - value) * part);
 
 // ---- The felucca ----
-
-const FELUCCA_MAST = [0, 0, 0.55];
-const TACK = [0, 0.72, 1.62]; // the low front corner of the sail
-const PEAK = [0, 4.7, -0.95];
-const SHEET = [0, 1, -1.3]; // the low back corner
 
 const feluccaHull = () =>
   hull({
@@ -148,34 +115,29 @@ const feluccaHull = () =>
   });
 
 const feluccaFittings = () => [
-  pole(FELUCCA_MAST, [0, 3.1, 0.4], 0.055, SPAR, { thin: 0.04 }),
-  ...[-0.75, -0.1, 0.95].map((z) => block(z > 0.5 ? 0.6 : 0.86, 0.05, 0.16, OLD_WOOD[2], 0, 0.44, z)),
+  pole(FELUCCA_MAST, [0, 3.2, 0.4], 0.085, MAST, { thin: 0.065 }),
+  ...[-0.75, -0.1, 1.2].map((z) => block(z > 0.5 ? 0.46 : 0.86, 0.05, 0.16, OLD_WOOD[2], 0, 0.44, z)),
   // The rudder and the man who holds it.
   block(0.05, 0.62, 0.3, OLD_WOOD[2], 0, 0.02, -1.84),
   pole([0, 0.66, -1.8], [0.08, 0.76, -1.2], 0.025, SPAR),
   ...sailor(0.2, 0.46, -1.15),
 ];
 
-// The sail and the long yard that carries it.
-export function felucca() {
-  const sail = cloth(
-    (across, up) => {
-      const top = between(TACK, PEAK, across);
-      const foot = between(TACK, SHEET, across);
-      const [x, y, z] = between(foot, top, up);
-      return [x + 0.42 * Math.sin(across * Math.PI * 0.85) * Math.sin(up * Math.PI * 0.9 + 0.15), y, z];
-    },
-    8,
-    6,
-  );
-  return mergeGeometries([
+// Tied up to be loaded or emptied: nobody at the rudder, and room for goods in the middle.
+export const goodsBoat = () =>
+  mergeGeometries([
     feluccaHull(),
-    ...feluccaFittings(),
-    sail,
+    ...feluccaFittings()
+      .slice(0, -sailor(0, 0, 0).length)
+      .filter((_, i) => i !== 2),
     pole(between(TACK, PEAK, -0.05), between(TACK, PEAK, 1.04), 0.045, SPAR, { thin: 0.022 }),
-    pole(SHEET, [0.1, 0.55, -1.5], 0.012, ROPE, { sides: 4 }),
+    pole(between(TACK, PEAK, 0.06), between(TACK, PEAK, 0.5), 0.07, LINEN, { thin: 0.12, sides: 12 }),
+    pole(between(TACK, PEAK, 0.5), between(TACK, PEAK, 0.96), 0.12, LINEN, { thin: 0.04, sides: 12 }),
   ]);
-}
+
+// Without the sail, its yard and its ropes, which are in boat-sails.js.
+export const feluccaWithoutSail = () => mergeGeometries([feluccaHull(), ...feluccaFittings()]);
+export const felucca = (kind = "poor") => mergeWithSails([feluccaWithoutSail(), feluccaRig(wholeSail(kind))]);
 
 // Tied up, with the sail rolled round its yard.
 export const feluccaTiedUp = () =>
@@ -183,26 +145,27 @@ export const feluccaTiedUp = () =>
     feluccaHull(),
     ...feluccaFittings(),
     pole(between(TACK, PEAK, -0.05), between(TACK, PEAK, 1.04), 0.045, SPAR, { thin: 0.022 }),
-    pole(between(TACK, PEAK, 0.06), between(TACK, PEAK, 0.5), 0.07, LINEN, { thin: 0.12 }),
-    pole(between(TACK, PEAK, 0.5), between(TACK, PEAK, 0.96), 0.12, LINEN, { thin: 0.04 }),
+    pole(between(TACK, PEAK, 0.06), between(TACK, PEAK, 0.5), 0.07, LINEN, { thin: 0.12, sides: 12 }),
+    pole(between(TACK, PEAK, 0.5), between(TACK, PEAK, 0.96), 0.12, LINEN, { thin: 0.04, sides: 12 }),
   ]);
 
 // ---- The cargo boat ----
 
 export const CARGO_DECK = 0.74; // how high the deck is where the cargo stands
-const MAST_AT = 0.35;
-const rimOfCedar = (part) => 0.82 + 0.95 * Math.abs(along(part)) ** 3.4;
+export const CEDAR_END = 2.95;
+export const rimOfCedar = (part) => 0.82 + 0.95 * Math.abs(along(part)) ** 3.4;
+export const beamOfCedar = (part) => 0.84 * Math.max(0.04, 1 - Math.abs(along(part)) ** 2.7);
+export const footOfCedar = (part) => 1.5 * Math.abs(along(part)) ** 3.1;
 
 function cedarHull() {
-  const ends = [-2.95, 2.95];
-  const beam = (part) => 0.84 * Math.max(0.04, 1 - Math.abs(along(part)) ** 2.7);
+  const ends = [-CEDAR_END, CEDAR_END];
   return [
     hull({
       from: ends[0],
       to: ends[1],
       steps: 20,
-      beam,
-      foot: (part) => 1.5 * Math.abs(along(part)) ** 3.1,
+      beam: beamOfCedar,
+      foot: footOfCedar,
       rim: rimOfCedar,
       planks: CEDAR,
       edge: DARK_CEDAR,
@@ -212,7 +175,7 @@ function cedarHull() {
     // The beams that hold her sides together stick out through the planks.
     ...[-1.5, -1, -0.5, 0, 0.5, 1, 1.5].map((z) => {
       const part = (z - ends[0]) / (ends[1] - ends[0]);
-      return block(beam(part) * 2 + 0.1, 0.09, 0.11, CEDAR[3], 0, rimOfCedar(part) - 0.24, z);
+      return block(beamOfCedar(part) * 2 + 0.1, 0.09, 0.11, CEDAR[3], 0, rimOfCedar(part) - 0.24, z);
     }),
     // The posts at both ends.
     pole([0, 1.45, 2.8], [0, 2.15, 3.08], 0.1, DARK_CEDAR, { thin: 0.07 }),
@@ -221,7 +184,7 @@ function cedarHull() {
 }
 
 // A cabin of matting on a wooden frame.
-const cabin = (z, long, high) => [
+export const cabin = (z, long, high) => [
   block(0.92, high, long, MAT, 0, 0.72, z),
   block(1.02, 0.06, long + 0.1, MAT_EDGE, 0, 0.72 + high, z),
   ...[-0.5, 0, 0.5].flatMap((at) =>
@@ -238,52 +201,22 @@ const cedarFittings = () => [
     pole([side * 0.6, 0.45, -2.8], [side * 0.7, -0.1, -3.08], 0.11, CEDAR[1], { sides: 4 }),
   ]),
   ...sailor(0, 1.0, -2.3, 1.15),
-  pole([0, 0.6, MAST_AT], [0, 4.1, MAST_AT], 0.075, SPAR, { thin: 0.05, sides: 8 }),
+  pole([0, 0.6, MAST_AT], [0, 4.2, MAST_AT], 0.1, MAST, { thin: 0.075, sides: 8 }),
   pole([0, 4, MAST_AT], [0, 1.75, 2.9], 0.014, ROPE, { sides: 4 }),
   pole([0, 4, MAST_AT], [0, 1.8, -2.85], 0.014, ROPE, { sides: 4 }),
 ];
 
-const BRACED = 0.62; // the yards are turned a little, to catch the wind
-const turned = ([x, y, z]) => [
-  x * Math.cos(BRACED) + z * Math.sin(BRACED),
-  y,
-  MAST_AT + 0.1 - x * Math.sin(BRACED) + z * Math.cos(BRACED),
-];
+/** How high somebody stands on board, this far forward. */
+export const deckOfCedar = (z) => rimOfCedar((z + CEDAR_END) / (2 * CEDAR_END)) - 0.1;
 
-// Wider than it is high, between two yards, as in the tomb paintings.
-export function cedarBoat() {
-  const width = 3.1;
-  const low = 1.5;
-  const high = 3.65;
-  const sail = cloth(
-    (across, up) =>
-      turned([
-        (across - 0.5) * width,
-        low + (high - low) * up,
-        0.5 * Math.sin(across * Math.PI) * Math.sin(up * Math.PI * 0.92 + 0.1),
-      ]),
-    10,
-    6,
-  );
-  const yard = (height, thick) =>
-    pole(turned([-width / 2 - 0.15, height, 0]), turned([width / 2 + 0.15, height, 0]), thick, SPAR);
-  const lifts = [-1.3, -0.65, 0.65, 1.3].map((x) =>
-    pole([0, 4.05, MAST_AT], turned([x, high, 0]), 0.01, ROPE, { sides: 4 }),
-  );
-  return mergeGeometries([
-    ...cedarHull(),
-    ...cedarFittings(),
-    sail,
-    yard(high, 0.05),
-    yard(low, 0.045),
-    ...lifts,
-  ]);
-}
+export const cedarWithoutSail = () => mergeGeometries([...cedarHull(), ...cedarFittings()]);
+export const cedarBoat = ({ torn = false, kind = "poor" } = {}) =>
+  mergeWithSails([cedarWithoutSail(), cedarRig(wholeSail(kind), torn)]);
 
 // The sail is rolled up on the yards, which lie along the boat over the cabin.
 const sailDown = () => [
   pole([0.12, 1.72, -1.9], [0.12, 1.72, 1.5], 0.05, SPAR),
-  pole([-0.05, 1.7, -1.75], [-0.05, 1.7, 1.35], 0.13, LINEN, { sides: 7 }),
+  pole([-0.05, 1.7, -1.75], [-0.05, 1.7, 1.35], 0.13, LINEN, { sides: 12 }),
   ...[-1.4, -0.7, 0, 0.7].map((z) => pole([-0.05, 1.7, z], [-0.05, 1.7, z + 0.07], 0.14, ROPE, { sides: 7 })),
   pole([0, 0.7, 1.3], [0, 1.65, 1.3], 0.04, DARK_CEDAR),
 ];

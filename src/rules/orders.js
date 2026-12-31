@@ -1,5 +1,7 @@
 // The pharaoh's orders. Farming runs by itself. Everything big is done by crews, and grain is what limits them: the towns
 // eat first, and whatever is left over can feed a crew. Crews stay at their work until they are sent home.
+import { greatWorkPace } from "../guilds/great-works.js";
+import { canSendTo, isGuildTask, nobodyStaysForNothing } from "../guilds/guild-tasks.js";
 import { roomFor } from "./advisers.js";
 import { note } from "./chronicle.js";
 import {
@@ -17,6 +19,7 @@ import { crewText } from "./crews.js";
 import { MORE_FIELDS, sownFirst } from "../guilds/farm-goods.js";
 import { landYield } from "./farmland.js";
 import { copperFound } from "./metals.js";
+import { isDry } from "../mines/mines.js";
 import { mineCost } from "./mine.js";
 import { state } from "./state.js";
 import {
@@ -29,7 +32,11 @@ import {
   grainEaten,
   workRate,
   workResult,
+  handsAt,
+  stoneFrom,
 } from "./work.js";
+import { stoneComing } from "./stone-boats.js";
+import { stoneNeeded } from "./towns.js";
 import { ADVISER_LINES, CREWS_WENT_HOME, ESTIMATES, NO_BUILDERS } from "../text/orders.js";
 import { WORKPLACES } from "../text/places.js";
 
@@ -67,7 +74,8 @@ const canWorkAt = {
   site: () => !!state.site,
   old: () => state.old > 0,
   vines: () => state.season > 0 && !state.dry,
-  copper: copperFound,
+  copper: () => copperFound() && !isDry("copper"),
+  mine: () => !isDry("gold"),
 };
 export const crewPlacesNow = () => CREW_PLACES.filter((place) => !canWorkAt[place] || canWorkAt[place]());
 
@@ -111,7 +119,11 @@ export function placeEveryone() {
 // Sends one crew to a place, or home to the fields if there is none. Only the pharaoh does this, so no adviser's plan is
 // being followed any more.
 export function sendCrew(crew, place) {
+  if (isGuildTask(place) && !canSendTo(crew, place)) {
+    return;
+  }
   crew.place = place;
+  nobodyStaysForNothing();
   placeEveryone();
   state.advice = null;
   state.plan0 = null;
@@ -163,6 +175,7 @@ export function crewsCarryOn() {
       sentHome++;
     }
   }
+  nobodyStaysForNothing();
   if (sentHome) {
     note(CREWS_WENT_HOME[sentHome > 1 ? 1 : 0], "bad");
   }
@@ -220,12 +233,22 @@ export function estimateText() {
 // How long the building will still take, in seasons, if nothing changes.
 export function seasonsToFinish() {
   const { site } = state;
-  const aSeason = state.at.site * 1.1 * workRate("site");
-  return site && aSeason ? (site.c - site.p) / aSeason : null;
+  const aSeason = state.at.site * 1.1 * workRate("site") * greatWorkPace();
+  if (!site || !aSeason) {
+    return null;
+  }
+  const stone = (site.c - site.p) * stoneNeeded() - state.stone;
+  const comes = stoneComing(stoneFrom(handsAt("quarry"))).comes;
+  // Without any stone on its way, only the work is counted, and the stones say that there's none.
+  return Math.max((site.c - site.p) / aSeason, stone > 0 && comes ? stone / comes : 0);
 }
 
 // Grain that the harvest will bring because of the crews who are at home to sow it or cut it.
 export function harvestBecauseOfHome() {
-  const coming = FIELDS.reduce((sum, field) => sum + workResult(field).v, 0);
-  return Math.round((coming / handsInTheFields()) * harvestFromHome());
+  return Math.round(
+    FIELDS.reduce(
+      (sum, field) => sum + (workResult(field).v / handsInTheFields(field)) * harvestFromHome(field),
+      0,
+    ),
+  );
 }

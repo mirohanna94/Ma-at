@@ -11,6 +11,7 @@ import {
   WebGLRenderer,
 } from "three";
 import { byId } from "../lib/dom.js";
+import { keepStillShadows } from "./still-shadows.js";
 
 export let renderer;
 export const stage = new Scene();
@@ -49,4 +50,5 @@ export function buildStage() {
   sunLight.shadow.normalBias = 0.05;
   sunLight.shadow.bias = -5e-4;
   stage.add(sunLight, sunLight.target);
+  keepStillShadows(renderer, stage, sunLight);
 }

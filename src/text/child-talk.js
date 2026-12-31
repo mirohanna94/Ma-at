@@ -483,6 +483,7 @@ export const CHILD_TALK = [
       },
       {
         t: "It was the river that did that, and it wasn’t me.",
+        unlike: "very open",
         e: (child) =>
           goesOn(
             low(child, 4) && "hungerGrain",
@@ -501,6 +502,7 @@ export const CHILD_TALK = [
       },
       {
         t: "Eat your goose.",
+        unlike: "very gentle",
         e: (child) =>
           reply("I’m not hungry any more. May I go?", "hurt", [0, 1, 0, low(child, 3) ? -1 : 1, 1], -9, {
             scorn: 1,

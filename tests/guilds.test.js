@@ -10,7 +10,7 @@ const { beginTowns } = await import("../src/rules/towns.js");
 const { followOrdersFrom, sendCrew } = await import("../src/rules/orders.js");
 const { cityCrews, isBigCity } = await import("../src/rules/city-crews.js");
 const { passSeason } = await import("../src/rules/season.js");
-const { shopSkill } = await import("../src/rules/workshops.js");
+const { shopShare, shopSkill } = await import("../src/rules/workshops.js");
 const { chance, laterPassesMonth } = await import("../src/rules/later.js");
 const { matterStore } = await import("../src/matters/tools.js");
 const { findPerson } = await import("../src/rules/people-lookup.js");
@@ -21,12 +21,15 @@ const guilds = await import("../src/guilds/guilds.js");
 const teaching = await import("../src/guilds/teaching.js");
 const { closeGuild, openGuildAgain, yearOf } = await import("../src/guilds/keeping.js");
 const { guildsPassSeason, yearlyNeeds } = await import("../src/guilds/guilds-season.js");
-const { give, inStore, missingInTurn } = await import("../src/guilds/supplies.js");
+const { give, goldToStart, inStore, missingInTurn } = await import("../src/guilds/supplies.js");
 const findings = await import("../src/guilds/findings.js");
 const farms = await import("../src/guilds/farm-goods.js");
 const spreading = await import("../src/guilds/spreading.js");
 const harbours = await import("../src/guilds/harbours.js");
 const border = await import("../src/guilds/border.js");
+const { acaciaPassesSeason } = await import("../src/rules/acacia-season.js");
+const { boatmenAtWork, cedarFor } = await import("../src/guilds/benefits.js");
+const woods = await import("../src/rules/acacia.js");
 const { FIRST_GUILDS, TRADE_IDS, TRADES } = await import("../src/guilds/trades.js");
 const { CITIES } = await import("../src/text/cities.js");
 const { papyrus } = await import("../src/rules/papyrus.js");
@@ -104,6 +107,69 @@ test("children learn faster if the pharaoh spends a week with them", () => {
   assert.equal(school.ready, ready - 1);
 });
 
+test("people climb from a third of a guild's work to two thirds with a school, and then to all of it", () => {
+  start();
+  const crew = crewFrom(SAIS);
+  Object.assign(crew, { place: "looms", men: 200 });
+  assert.ok(shopShare(crew, "looms") < 1 / 3);
+  crew.metal = { looms: 4 };
+  assert.equal(shopShare(crew, "looms"), 1 / 3);
+  const school = teaching.startGuild(SAIS, "weavers", false, true);
+  assert.equal(shopShare(crew, "looms"), 1 / 3, "they go on working while the children learn");
+  seasons(6);
+  assert.equal(guilds.crewOfGuild(school), crew, "the children join their parents");
+  assert.equal(shopShare(crew, "looms"), 2 / 3);
+  assert.ok(!guilds.isWholeGuild(school));
+  assert.ok(teaching.stepUp(school));
+  assert.ok(!teaching.canStepUp(school), "once is enough");
+  rich();
+  seasons(3);
+  assert.equal(shopShare(crew, "looms"), 1);
+  assert.ok(guilds.isWholeGuild(school));
+  school.how = "struggling";
+  assert.equal(shopShare(crew, "looms"), 2 / 3);
+});
+
+test("a school and the step up to a guild cost less than a guild from nothing, for every trade", () => {
+  start();
+  for (const gone of [{}, Object.fromEntries(TRADE_IDS.map((trade) => [trade, 1]))]) {
+    now().guilds.gone = gone;
+    for (const trade of TRADE_IDS) {
+      const whole = teaching.startNeeds(SAIS, trade);
+      const school = teaching.startNeeds(SAIS, trade, true);
+      const rest = teaching.stepUpNeeds({ trade });
+      for (const thing in whole) {
+        const both = (school[thing] || 0) + (rest[thing] || 0);
+        assert.ok(both <= whole[thing] + 1e-9, `${trade} ${thing}`);
+        assert.ok(school[thing] < whole[thing]);
+      }
+      assert.ok(school.gold + rest.gold < whole.gold, trade);
+      // Also if everything has to be bought from strangers.
+      Object.assign(now(), { gold: 90, grain: 0, stone: 0, wine: 0, acacia: 0, linen: 0 });
+      now().metals = { ...now().metals, arms: { men: 0, q: 0 }, store: {} };
+      papyrus().n = 0;
+      const bought = (needs) => needs.gold + goldToStart(trade, needs);
+      assert.ok(bought(school) + bought(rest) < bought(whole), `${trade} bought`);
+    }
+  }
+});
+
+test("only a whole guild leads a wall, a big boat or a company", async () => {
+  start();
+  const { guildsThatTrain } = await import("../src/army/training.js");
+  const builders = guilds.makeGuildOf(crewFrom(MEMPHIS), "builders");
+  const soldiers = guilds.makeGuildOf(crewFrom(EDFU), "soldiers");
+  const { guildTasksNow } = await import("../src/guilds/guild-tasks.js");
+  assert.ok(guildTasksNow().includes("works"));
+  assert.ok(guildsThatTrain().includes(soldiers));
+  const all = guilds.guildPower("builders");
+  guilds.allGuilds().forEach((guild) => (guild.school = 1));
+  assert.ok(!guildTasksNow().includes("works"));
+  assert.deepEqual(guildsThatTrain(), []);
+  assert.ok(Math.abs(guilds.guildPower("builders") - (all * 2) / 3) < 1e-9);
+  assert.equal(guilds.yearlyOf(builders).stone, TRADES.builders.yearly.stone / 2);
+});
+
 test("a big city keeps two trades, and never takes a third", () => {
   start();
   assert.ok(isBigCity(THEBES));
@@ -118,6 +184,106 @@ test("a big city keeps two trades, and never takes a third", () => {
   assert.equal(teaching.startGuild(THEBES, "scribes"), null);
 });
 
+test("anybody can cut and plant acacia, and woodcutters get far more out of every tree", () => {
+  start();
+  const crew = crewFrom(EDFU);
+  delete crew.guild;
+  crew.place = "wood";
+  const work = (how) => {
+    woods.cutTheWoods(how);
+    const { cut, logs, planted } = woods.woodWork(crew);
+    return [cut, logs, planted];
+  };
+  assert.deepEqual(
+    [work("all"), work("few"), work("plant")],
+    [
+      [2, 0.8, 0],
+      [1, 0.4, 2],
+      [0, 0, 4],
+    ],
+  );
+  guilds.makeGuildOf(crew, "woodcutters");
+  assert.deepEqual(
+    [work("all"), work("few"), work("plant")],
+    [
+      [2, 4, 0],
+      [1, 2, 2],
+      [0, 0, 6],
+    ],
+  );
+  const { trade } = guilds.makeGuildOf(crew, "boatmen");
+  assert.equal(trade, "boatmen");
+  assert.notEqual(shopSkill(crew, "wood"), "best");
+});
+
+test("ordinary people bring in half as much wood while they grow a new wood, and woodcutters lose nothing", () => {
+  start();
+  const crew = crewFrom(EDFU);
+  delete crew.guild;
+  Object.assign(crew, { place: "wood", men: 200 });
+  woods.cutTheWoods("all");
+  const { trees } = woods.woods();
+  const inValleys = () =>
+    Object.keys(woods.woods().valleys).filter((id) => woods.woods().valleys[id].planted);
+  assert.equal(woods.woodWork(crew).newWood, null);
+  woods.growNewWoods(true);
+  assert.equal(woods.woodWork(crew).cut, 1);
+  acaciaPassesSeason();
+  const [first] = inValleys();
+  assert.equal(woods.treesInNewWood(first), 2);
+  guilds.makeGuildOf(crew, "woodcutters");
+  woods.growNewWoods(false);
+  assert.equal(woods.woodWork(crew).logs, 4);
+  for (let season = 0; season < 10; season++) {
+    crew.men = 200;
+    acaciaPassesSeason();
+  }
+  assert.equal(woods.treesInNewWood(first), 12);
+  // Nine valleys can feed trees, and then there's no more room.
+  woods.cutTheWoods("few");
+  for (let season = 0; season < 200; season++) {
+    acaciaPassesSeason();
+  }
+  assert.ok(Object.keys(woods.woods().valleys).length <= 9);
+  assert.equal(woods.woodWork(crew).newWood, null);
+  // Once the old wood is bare, they cut in a new one.
+  woods.cutTheWoods("all");
+  trees[EDFU].fill(0);
+  const { wood, logs } = woods.woodWork(crew);
+  assert.ok(String(wood).startsWith("valley"));
+  assert.equal(logs, 4);
+  now().metals.loads = [];
+  acaciaPassesSeason();
+  assert.ok(now().metals.loads.some(({ metal, from }) => metal === "acacia" && Number.isFinite(from)));
+});
+
+test("cedar goes further with boatmen at home", () => {
+  start();
+  assert.ok(!boatmenAtWork());
+  assert.equal(cedarFor(4), 4);
+  guilds.makeGuildOf(crewFrom(SAIS), "boatmen");
+  crewFrom(SAIS).place = null;
+  assert.ok(boatmenAtWork());
+  assert.equal(cedarFor(4), 6);
+  crewFrom(SAIS).place = "quarry";
+  assert.ok(!boatmenAtWork(), "they do nothing for boats from the quarry");
+});
+
+test("boatmen who were cutting acacia in an older game are woodcutters, and the others stay boatmen", () => {
+  start();
+  const [edfu, sais] = [crewFrom(EDFU), crewFrom(SAIS)];
+  guilds.makeGuildOf(edfu, "boatmen");
+  guilds.makeGuildOf(sais, "boatmen");
+  edfu.place = "wood";
+  now().guilds.begun = 1;
+  cityCrews();
+  assert.ok(theGuild(EDFU, "woodcutters"));
+  assert.ok(theGuild(SAIS, "boatmen"));
+  sais.place = "wood";
+  cityCrews();
+  assert.ok(theGuild(SAIS, "boatmen"), "it only happens once");
+});
+
 test("nothing is paid and nothing begins if something is missing", () => {
   start();
   now().linen = 0;
@@ -125,6 +291,46 @@ test("nothing is paid and nothing begins if something is missing", () => {
   const { gold } = now();
   assert.equal(teaching.startGuild(THEBES, "merchants"), null);
   assert.equal(now().gold, gold);
+});
+
+test("what is missing to begin can be bought, if there's enough gold", () => {
+  start();
+  Object.assign(now(), { linen: 0, wine: 0, gold: 1 });
+  assert.equal(teaching.startGuild(THEBES, "merchants", true), null);
+  assert.equal(now().gold, 1);
+  now().gold = 10;
+  assert.ok(teaching.startGuild(THEBES, "merchants", true));
+  assert.ok(now().gold < 10 && now().gold >= 0);
+});
+
+test("a guild takes no more goods to begin than it needs in a year", () => {
+  for (const [trade, { start: first, yearly }] of Object.entries(TRADES)) {
+    for (const [thing, amount] of Object.entries(first)) {
+      assert.ok(amount <= yearly[thing], `${trade} ${thing}`);
+    }
+  }
+});
+
+test("a school that people ask for can be opened then and there", async () => {
+  const { theyAskForASchool } = await import("../src/guilds/scenes.js");
+  start();
+  const [begin] = theyAskForASchool(crewFrom(SAIS), "looms").opts;
+  assert.ok(begin.ok());
+  begin.f();
+  assert.equal(theGuild(SAIS, "weavers").how, "learning");
+  start();
+  Object.assign(now(), { gold: 0, acacia: 0 });
+  assert.equal(theyAskForASchool(crewFrom(SAIS), "looms").opts[0].ok(), false);
+});
+
+test("a pharaoh with nothing left can still answer the vizier about the families of drowned boatmen", async () => {
+  const { comeBackSurely } = await import("../src/rules/later.js");
+  start();
+  comeBackSurely("boat-families-unfed", 0, { home: SAIS, boat: "Heron", dead: 4 });
+  Object.assign(now(), { gold: 0, grain: 0 });
+  laterPassesMonth(false);
+  const scene = now().q.find(({ text }) => /men for the boats/.test(text));
+  assert.ok(scene.opts.some((answer) => !answer.ok || answer.ok()));
 });
 
 test("one bad year is survived, a second one makes people leave, and only new children bring them back", () => {
@@ -187,6 +393,12 @@ test("the scribes find out what they were asked, and it's written on a scroll th
   start();
   now().know = {};
   guilds.makeGuildOf(crewFrom(HERMOPOLIS), "scribes");
+  assert.ok(findings.keptSecret().includes("furnace") && !findings.leftToStudy().includes("furnace"));
+  const smiths = guilds.makeGuildOf(crewFrom(SAIS), "smiths");
+  assert.ok(findings.leftToStudy().includes("furnace"), "there are smiths to ask");
+  smiths.school = 1;
+  assert.ok(!findings.leftToStudy().includes("furnace"), "a school doesn't know enough");
+  delete smiths.school;
   findings.studyThis("furnace");
   seasons(3);
   assert.ok(findings.knows("furnace"));
@@ -307,7 +519,7 @@ test("everybody can be heard to the end, and nothing that was written is never s
   const borderText = await import("../src/guilds/border-text.js");
   const spreadingText = await import("../src/guilds/spreading-text.js");
   const keepersText = await import("../src/guilds/keepers-text.js");
-  for (let game = 0; game < 300; game++) {
+  for (let game = 0; game < 500; game++) {
     start();
     now().guilds.list = [];
     cityCrews().forEach((crew) => delete crew.guild);
@@ -332,7 +544,10 @@ test("everybody can be heard to the end, and nothing that was written is never s
       }
       if (season % 5 === 1) {
         const city = Math.floor(Math.random() * 9);
-        teaching.startGuild(city, trades[6 + (season % 8)]);
+        teaching.startGuild(city, trades[6 + (season % 9)], false, game % 2 === 0);
+      }
+      if (season === 4 && !poor) {
+        Object.assign(guilds.allGuilds()[0] ?? {}, { school: 1, grown: 0 });
       }
       if (season === 3 && !poor) {
         const places = ["quarry", "old", "canals", "vines", "barracks", "mine", "copper", "refine", "smithy"];
@@ -344,8 +559,9 @@ test("everybody can be heard to the end, and nothing that was written is never s
           .forEach(
             (guild) => (guild.trade = TRADES[guild.trade].best.includes(place) ? "scribes" : guild.trade),
           );
-        Object.assign(crewFrom(0), { place, metal: { [place]: 12 } });
-        Object.assign(crewFrom(8), { place, metal: { [place]: 12 } });
+        for (const city of [0, 2, 8]) {
+          Object.assign(crewFrom(city), { place, metal: { [place]: 12 } });
+        }
       }
       if (season % 4 === 2) {
         spreading.physiciansSeeIt(["fields", "build", "army", "all"][game % 4]);
@@ -400,6 +616,26 @@ test("everybody can be heard to the end, and nothing that was written is never s
       scene.opts?.[answer] && talk(scene.opts[answer].f());
     }
   }
+  // The keepers who were sent home come back as seldom.
+  for (const answer of [0, 1]) {
+    start();
+    const { id } = guilds.makeGuildOf(crewFrom(ABYDOS), "keepers");
+    now().q = [];
+    comeBackSurely("keepers-sent-away", 0, { id });
+    laterPassesMonth(false);
+    const [scene] = now().q.splice(0);
+    hear(scene.text);
+    talk(scene.opts[answer].f());
+  }
+  // Somebody who has heard of an attack across the border, when it's true and when it isn't.
+  for (const attackAt of [undefined, 99]) {
+    for (let tries = 0; tries < 20; tries++) {
+      start();
+      now().guilds.guard = { seasons: 3, stopped: 1, toldAt: now().turn, ...(attackAt && { attackAt }) };
+      border.borderPassesSeason();
+      talkToAll();
+    }
+  }
   start();
   const keep = () => {
     talkToAll();
@@ -408,8 +644,17 @@ test("everybody can be heard to the end, and nothing that was written is never s
   talk(goToWar());
   guilds.makeGuildOf(crewFrom(HERMOPOLIS), "scribes");
   now().know = {};
+  // The scribes stop when there's nobody left to ask.
+  now().guilds.list = now().guilds.list.filter(({ trade }) => trade !== "winemakers");
+  findings.studyThis("press");
+  seasons(1, { keep });
+  assert.ok(!findings.knows("press") && findings.studyNow() !== "press");
   // Every subject to its end, so that hearing about each one doesn't hang on the dice.
   for (const subject of [...findings.SUBJECTS.filter((id) => id !== "stores"), "stores"]) {
+    const { guild } = FINDINGS[subject];
+    if (guild && !guilds.guildsOf(guild).some(guilds.isWholeGuild)) {
+      guilds.makeGuildOf(crewFrom(SAIS), guild);
+    }
     findings.studyThis(subject);
     seasons(3, { keep });
     assert.ok(findings.knows(subject), subject);
@@ -437,7 +682,7 @@ test("everybody can be heard to the end, and nothing that was written is never s
   talkToAll();
   const all = [...heard].join("\n");
   // These are read on a stone, or stand under a face.
-  const elsewhere = /^(role|n|about)$/;
+  const elsewhere = /^(role|n|about|guild)$/;
   const spoken = (words) =>
     typeof words !== "object" || !words
       ? words

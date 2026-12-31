@@ -17,7 +17,7 @@ export const ARRIVAL = {
 export const AT_THE_WALL = {
   see: {
     t: "How many are they, now that you can see them?",
-    text: "I’d call them a {n}, Pharaoh, and I’d call us a {us}. If you’re asking me whether that’s enough, then I’d say that I’ve won with less and I’ve lost with more. What the men want to know is whether you’ll be here.",
+    text: "I’ve been up on the wall to look, Pharaoh. {matched} If you’re asking me whether we’ll win, then I’d say that I’ve won with less and I’ve lost with more. What the men want to know is whether you’ll be here.",
   },
   people: {
     t: "What are the people in the city saying?",
@@ -28,10 +28,11 @@ export const AT_THE_WALL = {
 };
 
 export const LAST_CHOICE = {
-  lead: { t: "I’ll stand with them myself.", sub: "You may be hurt" },
+  lead: { t: "I’ll stand with them myself.", unlike: "timid", sub: "You may be hurt" },
   send: { t: "Lead them for me, {general}." },
   leave: {
     t: "Put the people on boats. Let them have {city}.",
+    unlike: "very brave",
     sub: "Everybody lives. The city is lost",
   },
   pay: { t: "Ask what they’d take to go away now." },
@@ -91,6 +92,7 @@ export const PRISONER = {
   },
   land: {
     t: "There’s land near {city} that nobody works. It’s yours if you keep my peace.",
+    unlike: "very harsh",
     sub: "They stay, and they work",
     hunger:
       "You’d do that now? After this? ... I can’t answer you, Pharaoh. Give me a moment. There’s a woman out there with a boy who has stopped asking for food, and I’d like to be the one who tells her.",
@@ -98,16 +100,19 @@ export const PRISONER = {
   },
   home: {
     t: "Give them bread for the road, and let them go home.",
+    unlike: "harsh",
     sub: "Costs 3 grain",
     text: "Is there something that I have to do for it? ... Nothing. Then I’ll have to tell them that, and they won’t believe me until they’re past the last watchtower. I’ll remember this, Pharaoh. I’m not certain that I’ll enjoy remembering it, but I will.",
   },
   mine: {
     t: "They wanted gold. Let them dig for it.",
+    unlike: "gentle, very generous",
     sub: "Brings 6 gold. Many of them will die there",
     text: "In the eastern desert. I’ve heard about it. ... You’ll let me go with them, I hope, and not keep me here to be looked at. I told them that I’d take them to the gold, and I’d like to have been telling the truth.",
   },
   kill: {
     t: "Kill him, and let the others go home and tell it.",
+    unlike: "gentle",
     text: "Then let me stand up for it. ... No? Well, it was worth asking. They’re watching through the slats of the gate, Pharaoh. You ought to know that, before you do it. There are two of them who are my sons.",
   },
 };
@@ -124,7 +129,7 @@ export const LOST = {
     statue:
       "They knew just where to go. They put ropes on the golden {god} that you gave us, and when that wouldn’t move, they went at the neck with axes, and it took them from noon until dark. I could hear it from where I was hiding. In the end the head came away crooked, and they rolled it down the temple steps, laughing. The rest is still standing there. You can see all the places where they missed.",
     shrine:
-      "They broke the doors of the shrine and carried {god} out into the sun, where only the priests are ever meant to look. They hacked the gold off with their knives, and what was underneath was only wood, and it was very old. A priest asked if he could have it back. They gave it to him. He’s carrying it about in a basket, and he won’t put it down.",
+      "They broke the doors of the shrine and carried {god} out into the sun, where only the priests are ever meant to look. They tore the gold off with their knives, and what was underneath was only wood, and it was very old. A priest asked if he could have it back. They gave it to him. He’s carrying it about in a basket, and he won’t put it down.",
   },
   left: {
     t: "Who is still there?",
@@ -140,6 +145,7 @@ export const LOST = {
   },
   blame: {
     t: "Why are you here, and not there?",
+    unlike: "very gentle",
     text: "I’ve asked myself that at every bend in the river. I thought that somebody ought to tell you who had been inside it, and not only who had been in front of it. ... I’ll find somewhere to stay in the town.",
   },
 };

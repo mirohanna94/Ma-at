@@ -1,5 +1,6 @@
 // The side channels that bring water to the cities, and how they dry up.
 import { BufferGeometry, DoubleSide, Float32BufferAttribute, Mesh, MeshStandardMaterial } from "three";
+import { cityCovers } from "./great-city.js";
 import { tint } from "./seasons.js";
 import { material } from "./shapes.js";
 import { world } from "./stage.js";
@@ -20,7 +21,8 @@ export function animateChannels(seconds) {
     const city = game.cities[key];
     const water = city.water ?? 1;
     channel.lv = lerp(channel.lv, water, seconds * 0.7);
-    const showBeds = floodWater.material.opacity < 0.45;
+    // Once the city has been built over it, no piece of it is left lying beside the houses.
+    const showBeds = floodWater.material.opacity < 0.45 && !cityCovers(channel.x, channel.z);
     channel.bed.visible = showBeds;
     channel.wat.visible = channel.lv > 0.03 && showBeds;
     channel.wat.material.opacity = 0.94 * clamp(channel.lv * 2.2, 0, 1);

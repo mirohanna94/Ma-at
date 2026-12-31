@@ -1,18 +1,36 @@
 // Ending a season: the harvest, the flood, building work and unrest.
+import { seasonEndsForThoseWaiting } from "../audience/stand-in.js";
+import { greaterTempleStands } from "../events/lost-temple.js";
+import { GREATER_TEMPLE } from "../text/lost-temple.js";
+import { placeOf } from "../text/upkeep.js";
+import { greaterFacts } from "./lost-temples.js";
+import { festivalPassesSeason } from "../festival/scenes.js";
+import { armyPassesSeason } from "../army/army-season.js";
+import { leadersCountTheirMen } from "../army/standoff.js";
+import { familiesPassSeason } from "../families/kinship.js";
 import { factionAsks } from "../events/audiences.js";
 import { drawChildScene } from "../events/child-scenes.js";
 import "../events/coming-back.js"; // the scenes that come back months later
+import "../events/wine-gifts.js";
 import "../events/house-of-life.js";
 import "../events/later-hunger.js";
+import "../audience/sent-away.js";
 import { settlementsSendSomebody } from "../events/settlement-visitors.js";
 import { drawEvent } from "../events/events.js";
 import { edfuPassesSeason } from "../events/hathor.js";
 import { lettersArrive } from "../events/journeys.js";
 import { faithPassSeason } from "../gods/faith.js";
 import { faithIsAsked } from "../gods/scenes.js";
+import "../gods/festival-gods.js";
+import { beliefIsAsked, beliefPassesSeason } from "../gods/belief-scenes.js";
+import { oldTempleStripped } from "../gods/followings.js";
+import { marriagePassesSeason } from "../marriage/marriage-season.js";
+import { palacePassesSeason } from "../palace/palace-season.js";
 import { invasionPassesSeason } from "../invasion/march.js";
 import { wallsKept } from "../guilds/benefits.js";
 import { farmsSendExtras } from "../guilds/farm-goods.js";
+import { artisansKeepUp, finishGreatWork, isBare, worthOf } from "../guilds/great-works.js";
+import { SHARED } from "../guilds/great-works-text.js";
 import { guildsPassSeason } from "../guilds/guilds-season.js";
 import { sicknessSpreads } from "../guilds/spreading.js";
 import { grainStoresKeep } from "../guilds/findings.js";
@@ -20,7 +38,9 @@ import { clamp } from "../lib/maths.js";
 import { MONUMENTS, SITE_BY_ID } from "../map/sites.js";
 import { adviceRemembered } from "./advisers.js";
 import { agendasPassSeason } from "./agendas.js";
+import { animalsPassSeason } from "./animal-attacks.js";
 import { boatsPassSeason } from "./boats.js";
+import { fetchStone } from "./stone-boats.js";
 import { askWhatToBuild } from "./building.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "./chronicle.js";
 import { catPassesSeason } from "./cat.js";
@@ -39,13 +59,25 @@ import { feelingsPassSeason } from "./feelings.js";
 import { grownChildrenPassSeason } from "./grown-children.js";
 import { askWhoGoesHungry } from "./hunger.js";
 import { landPassesSeason } from "./land.js";
-import { changeOfHeart, oathProgress, wineAndVineyards } from "./king.js";
+import { oathProgress, wineAndVineyards } from "./king.js";
+import { stoneWaitsForTheFlood } from "../events/before-the-flood.js";
+import { acaciaIsWantedTwice } from "../events/acacia-wanted.js";
+import { harbourPassSeason } from "./harbour-season.js";
 import { inventionsCome } from "./learning.js";
+import { roadsPassSeason } from "../roads/roads-season.js";
+import { minesPassSeason } from "../mines/mines-season.js";
 import { spiesInFamily } from "./marriage.js";
 import { masonsAtWork, masonsGoHome, masonsPassSeason } from "./masons.js";
 import { medjayPassSeason } from "./medjay.js";
-import { desertTakesItsShare, mineGold } from "./mine.js";
-import { copperPassSeason, goldForThePalace, metalsPassSeason, mineCopper } from "./metals.js";
+import { desertTakesItsShare, rockDug, mineGold } from "./mine.js";
+import { vizierKeeps } from "./vizier-plan.js";
+import {
+  copperFromRock,
+  copperPassSeason,
+  goldForThePalace,
+  metalsPassSeason,
+  mineCopper,
+} from "./metals.js";
 import { acaciaPassesSeason } from "./acacia-season.js";
 import { feluccasPassSeason } from "./feluccas-season.js";
 import { linenPassesSeason } from "./linen-season.js";
@@ -53,9 +85,13 @@ import { JARS, pressWine } from "./wine.js";
 import { winePassesSeason } from "./wine-season.js";
 import { copperGoodsPassSeason } from "./copper-goods-season.js";
 import { statuesPassSeason } from "./statues-season.js";
+import { upkeepPassesSeason } from "../events/upkeep.js";
 import { WINE_NOTES } from "../text/wine.js";
+import { stablePassesSeason } from "../horses/scenes.js";
 import { papyrusPassesSeason } from "./papyrus-season.js";
 import { cheerEveryone, pleaseCity } from "./moods.js";
+import { deedsFade } from "./nature.js";
+import { changeIsNoticed } from "./noticed.js";
 import { cityCrewsPassSeason } from "./city-crews.js";
 import { ordersPassSeason } from "./changed-orders.js";
 import { plotPace, plottersPassSeason, readyToStrike } from "./plotters.js";
@@ -66,9 +102,11 @@ import { riverPasses, wetQuays } from "./river.js";
 import { sicknessPasses } from "./sickness.js";
 import { staffPassSeason } from "./staff.js";
 import { state } from "./state.js";
+import { swearInFrontOfTheCourt } from "./swearing.js";
+import { visionInTheNight } from "./visions.js";
 import { tasterDiesInstead, tasterPassesSeason } from "./taster.js";
 import { godsPassSeason } from "./temples.js";
-import { stoneNeeded, townsPassSeason } from "./towns.js";
+import { guildsIntroduceThemselves, stoneNeeded, townsPassSeason } from "./towns.js";
 import { monthsNextSeason, monthsSpent } from "./time.js";
 import { TURNED, turnedPriestActs, willPlot } from "./turned.js";
 import { caravansReturn } from "./trade.js";
@@ -95,6 +133,7 @@ export function rollFlood() {
 }
 
 export function passSeason() {
+  seasonEndsForThoseWaiting();
   adviceRemembered();
   agendasPassSeason();
   const spent = monthsSpent();
@@ -105,10 +144,12 @@ export function passSeason() {
   };
   const working = Object.fromEntries(Object.keys(where).map((place) => [place, handsAt(place)]));
   const eaten = grainEaten();
-  state.stone += stoneFrom(working.quarry);
+  state.stone = Math.round((state.stone + fetchStone(stoneFrom(working.quarry))) * 100) / 100;
   const dugNow = { gold: 0, copper: mineCopper(working.copper || 0) };
+  const fromTheRock = { gold: 0, copper: copperFromRock(working.copper || 0) };
   if (!state.nomine) {
-    dugNow.gold = mineGold(working.mine);
+    fromTheRock.gold = rockDug(working.mine);
+    dugNow.gold = mineGold(working.mine) - vizierKeeps(working.mine);
     // Part of a gold is kept back until it makes a whole one. What the refiners can take goes to them by boat.
     const dug = Math.round((goldForThePalace(dugNow.gold) + (state.dust || 0)) * 100) / 100;
     state.gold += Math.floor(dug);
@@ -120,6 +161,7 @@ export function passSeason() {
     state.old -= stoneMoved;
     state.stone += stoneMoved;
     recordDeed("strip");
+    oldTempleStripped(where.old);
     shiftLoyalty("priests", -3 * where.old);
     if (state.old <= 0) {
       note("The old pharaoh’s temple is gone. There is a flat place where it was.", "bad");
@@ -131,7 +173,8 @@ export function passSeason() {
       state.stone / stoneNeeded(),
       state.site.c - state.site.p,
     );
-    state.stone = Math.round((state.stone - work * stoneNeeded()) * 10) / 10;
+    state.stone = Math.round((state.stone - work * stoneNeeded()) * 100) / 100;
+    artisansKeepUp(work);
     state.site.p += work;
     if (state.site.p >= state.site.c - 0.01) {
       const finished = {
@@ -140,7 +183,10 @@ export function passSeason() {
         king: state.king.n,
         r: state.reign,
         cut: 0,
+        ...greaterFacts(state.site),
       };
+      finishGreatWork(finished, state.site);
+      const worth = worthOf(finished);
       const isMonument = MONUMENTS.includes(finished.type);
       {
         const site = SITE_BY_ID[finished.at];
@@ -153,7 +199,7 @@ export function passSeason() {
               : soFar,
           1,
         );
-        pleaseCity(proud, isMonument ? 9 : 12);
+        pleaseCity(proud, (isMonument ? 9 : 12) * worth);
         if (finished.type === "fort") {
           shiftLoyalty("army", 12);
         }
@@ -170,12 +216,22 @@ export function passSeason() {
         note(CREW_NOTES.painted, "good");
       }
       state.site = null;
-      note(BUILDINGS[finished.type].n + " stands finished, with your name on it.", "good");
+      if (finished.great) {
+        greaterTempleStands(finished);
+      }
+      note(
+        isBare(finished)
+          ? SHARED.bare[finished.type]
+          : finished.great
+            ? GREATER_TEMPLE.finished.replace("{place}", placeOf(finished))
+            : BUILDINGS[finished.type].n + " stands finished, with your name on it.",
+        "good",
+      );
       if (finished.type === "temple") {
-        shiftLoyalty("priests", 18);
+        shiftLoyalty("priests", 18 * worth);
       }
       if (isMonument) {
-        FACTIONS.forEach((faction) => shiftLoyalty(faction, 3));
+        FACTIONS.forEach((faction) => shiftLoyalty(faction, 3 * worth));
         oathProgress("build");
       }
       state.wantBuild = 1;
@@ -243,6 +299,7 @@ export function passSeason() {
   turnedPriestActs();
   godsPassSeason();
   faithPassSeason();
+  beliefPassesSeason();
   caravansReturn();
   inventionsCome();
   for (const faction of FACTIONS) {
@@ -355,7 +412,7 @@ export function passSeason() {
   } else if (state.king.left <= 0) {
     reignEnds(state.away && state.away.king ? "war" : state.king.ill ? "ill" : "age");
   } else if (!state.away || !state.away.king) {
-    seasonHappenings();
+    seasonHappenings(fromTheRock);
     passUnspentMonths(spent);
     invasionPassesSeason();
   } else {
@@ -367,32 +424,51 @@ export function passSeason() {
     papyrusPassesSeason();
     linenPassesSeason();
     winePassesSeason();
+    festivalPassesSeason();
     acaciaPassesSeason();
     statuesPassSeason();
+    upkeepPassesSeason();
     copperGoodsPassSeason();
     feluccasPassSeason();
+    harbourPassSeason();
     guildsPassSeason();
+    stoneWaitsForTheFlood();
+    acaciaIsWantedTwice();
+    roadsPassSeason();
+    armyPassesSeason(stoneUsed > 0);
+    familiesPassSeason();
+    stablePassesSeason(stoneUsed > 0);
   }
-  changeOfHeart();
+  visionInTheNight();
+  changeIsNoticed();
+  deedsFade();
+  guildsIntroduceThemselves();
+  swearInFrontOfTheCourt();
   return state;
 }
 
-function seasonHappenings() {
+function seasonHappenings(fromTheRock) {
   wineAndVineyards();
   births();
+  marriagePassesSeason();
+  palacePassesSeason();
   edfuPassesSeason();
   healthPasses();
   spiesInFamily();
   lettersArrive();
   sicknessPasses();
   sicknessSpreads();
+  animalsPassSeason();
   medjayPassSeason();
   copperPassSeason();
+  minesPassSeason(fromTheRock);
   grownChildrenPassSeason();
   catPassesSeason();
   faithIsAsked();
+  beliefIsAsked();
   settlementsSendSomebody();
   landsPassSeason();
+  leadersCountTheirMen();
   if (!(state.q.length < 2 && random() < 0.62 && drawChildScene()) && state.q.length < 2) {
     drawEvent();
   }

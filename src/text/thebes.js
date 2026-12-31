@@ -11,6 +11,7 @@ export const SIGNS = {
   lessons: "School",
   life: "House of Life",
   streets: "Where people live",
+  camp: "Soldiers’ camp",
   granary: "Granary",
   empty: "Empty quarter",
   quarter: "{trade} quarter",

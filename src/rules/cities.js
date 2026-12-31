@@ -1,4 +1,5 @@
 // The cities: their folk, their bond with the king, giving, revolts and spies.
+import { crowdBurns } from "./city-harm.js";
 import { clamp } from "../lib/maths.js";
 import { rollNature } from "./sliders.js";
 import { memoriesPull, remembers } from "./city-moods.js";
@@ -178,6 +179,7 @@ export function cityRevolts(cityIndex) {
   const place = CITIES[cityIndex];
   const spoil = city.spoil;
   const oldNoble = replaceNoble(cityIndex);
+  crowdBurns(cityIndex, 0.4);
   const worse = spoil > 1 || city.you < 34;
   city.bond = worse ? 8 : 52;
   city.you = worse ? 12 : 58;

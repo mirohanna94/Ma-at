@@ -138,6 +138,7 @@ function atTheWell(today) {
       says(WELL.need.text, [
         {
           t: WELL.need.dig,
+          unlike: "very harsh",
           sub: costText(WELL_COST),
           ok: () => state.stone >= WELL_COST.stone,
           f: () => {

@@ -12,14 +12,28 @@ import { keepFace } from "./hear-later.js";
 import { CITY_STORIES as FIRST_IN_CITIES } from "../text/city-stories-from-writings.js";
 import { STORIES as FIRST } from "../text/from-writings.js";
 import { MORE_CITY_STORIES } from "../text/more-city-stories-from-writings.js";
-import { TRIAL_STORIES } from "../text/trials-from-writings.js";
+import { LAST_TRIAL_STORIES } from "../text/last-trials-from-writings.js";
+import { MORE_RIVER_STORIES } from "../text/more-river-stories-from-writings.js";
+import { MORE_TRIAL_STORIES } from "../text/more-trials-from-writings.js";
+import { RIVER_STORIES as FIRST_ON_THE_RIVER } from "../text/river-stories-from-writings.js";
+import { TRIAL_STORIES as FIRST_TRIALS } from "../text/trials-from-writings.js";
 
 const CITY_STORIES = { ...FIRST_IN_CITIES, ...MORE_CITY_STORIES };
-export const STORIES = { ...FIRST, ...TRIAL_STORIES, ...CITY_STORIES };
+const TRIAL_STORIES = { ...FIRST_TRIALS, ...MORE_TRIAL_STORIES, ...LAST_TRIAL_STORIES };
+const RIVER_STORIES = { ...FIRST_ON_THE_RIVER, ...MORE_RIVER_STORIES };
+export const STORIES = { ...FIRST, ...TRIAL_STORIES, ...CITY_STORIES, ...RIVER_STORIES };
 
+const MOST_CHOICES = 7; // on a phone
 const MONTHS_UNTIL_HEARD = [3, 7];
 const ON_THE_RIVER = 0.35; // how often a trip home has a story in it
 const IN_THE_CITY = 0.5; // how often a stay has one
+
+const ONLY_ONE = {
+  t: "Only one of you is to blame.",
+  text: "Which of them, Pharaoh? If you’ve made up your mind, then I’ll tell the others that nothing will happen to them.",
+  back: "Wait. I’m not sure yet.",
+  wait: "Then I’ll put the pen down again, Pharaoh. They’re all still here.",
+};
 
 export const canTell = (id) => !state.written?.includes(id);
 
@@ -68,7 +82,7 @@ const line = (part, story, opts) => {
 
 export function tell(id, { truth = pick(STORIES[id].truths), city } = {}) {
   (state.written ??= []).push(id);
-  const { cast, asks, decide, leave, named: talkedAbout = {}, ...opening } = STORIES[id];
+  const { cast, asks, decide, blame, leave, named: talkedAbout = {}, ...opening } = STORIES[id];
   const story = { id, truth, city, people: {}, names: {} };
   for (const who in talkedAbout) {
     story.names[who] = stranger("", talkedAbout[who]).n;
@@ -81,6 +95,40 @@ export function tell(id, { truth = pick(STORIES[id].truths), city } = {}) {
 
   // Asking never ends it. What can be decided is always there, under what is left to ask.
   // A question marked `then` only comes up once another has been asked.
+  const deciding = (choice) => ({
+    t: named(choice.t, story),
+    tags: choice.deed[1],
+    ...withCost(choice.cost),
+    f: () => {
+      pay(choice.cost);
+      doDeed(...choice.deed);
+      Object.assign(state, choice.sets);
+      comeBackLater("from-writings", MONTHS_UNTIL_HEARD, {
+        ...story,
+        part: choice.later,
+        face: { ...guestPerson(story.people.c) },
+        guest: story.people.a,
+        otherGuest: story.people.b,
+      });
+      return line(choice, story);
+    },
+  });
+  // Punishing one of them and nobody else. It comes up once something has been asked, so that there's room on a phone.
+  const blaming = (left) => ({
+    t: ONLY_ONE.t,
+    f: () => ({
+      who: "scribe",
+      mood: "calm",
+      text: ONLY_ONE.text,
+      opts: [
+        ...blame.map(deciding),
+        {
+          t: ONLY_ONE.back,
+          f: () => ({ ...line(opening, story, choices(left)), text: ONLY_ONE.wait, who: "scribe" }),
+        },
+      ],
+    }),
+  });
   const choices = (left) => [
     ...left
       .filter((ask) => !ask.then || left.length < asks.length)
@@ -89,23 +137,11 @@ export function tell(id, { truth = pick(STORIES[id].truths), city } = {}) {
         ...withCost(ask.cost),
         f: () => line(ask, story, choices(left.filter((other) => other !== ask))),
       })),
-    ...decide.map((choice) => ({
-      t: named(choice.t, story),
-      ...withCost(choice.cost),
-      f: () => {
-        pay(choice.cost);
-        doDeed(...choice.deed);
-        comeBackLater("from-writings", MONTHS_UNTIL_HEARD, {
-          ...story,
-          part: choice.later,
-          face: { ...guestPerson(story.people.c) },
-          guest: story.people.a,
-          otherGuest: story.people.b,
-        });
-        return line(choice, story);
-      },
-    })),
-    ...(leave ? [{ t: leave, f: () => null }] : []),
+    ...decide.map(deciding),
+    ...(blame && left.length < asks.length && left.length + decide.length < MOST_CHOICES
+      ? [blaming(left)]
+      : []),
+    ...(leave ? [{ t: named(leave, story), f: () => null }] : []),
   ];
   return line(opening, story, choices(asks));
 }
@@ -124,6 +160,7 @@ onLater({
     return line(part, story, [
       ...answers.map((answer) => ({
         t: named(answer.t, story),
+        tags: answer.deed[1],
         ...withCost(answer.cost),
         f: () => {
           pay(answer.cost);
@@ -136,26 +173,32 @@ onLater({
   },
 });
 
-// One of them on the way home, now and then. It can always be left to the crew.
-export function storyOnTheRiver() {
-  return canTell("fish") && random() < ON_THE_RIVER ? tell("fish") : null;
+// One of them on the way home from a city, now and then. It can always be left to the crew.
+export function storyOnTheRiver(from) {
+  const untold = ["fish", ...Object.keys(RIVER_STORIES)].filter((id) => canTell(id) && fits(id, from));
+  return untold.length && random() < ON_THE_RIVER ? tell(pick(untold)) : null;
 }
+
+const fits = (id, city) => {
+  const { cities, notIn } = STORIES[id];
+  return (!cities || cities.includes(city)) && !notIn?.includes(city);
+};
 
 // The ones that could happen in this city and haven't yet.
 export const untoldIn = (city) =>
-  ["stone", ...Object.keys(CITY_STORIES)].filter((id) => {
-    const { cities, notIn } = STORIES[id];
-    return canTell(id) && (!cities || cities.includes(city)) && !notIn?.includes(city);
-  });
+  ["stone", ...Object.keys(CITY_STORIES)].filter((id) => canTell(id) && fits(id, city));
 
 export function storyInTheCity(city) {
   const untold = untoldIn(city);
   return untold.length && random() < IN_THE_CITY ? tell(pick(untold), { city }) : null;
 }
 
-// A trial nobody has heard yet joins the other things that come up at court.
-const TRIAL_IDS = ["judges", "pawned", ...Object.keys(TRIAL_STORIES)];
-export const untoldTrials = () => TRIAL_IDS.filter(canTell);
+// A trial nobody has heard yet joins the other things that come up at court. One that `waits` is written, but isn't
+// played yet, and one that `needs` a city is only heard while that city stands.
+const TRIAL_IDS = ["judges", "pawned", ...Object.keys(TRIAL_STORIES)].filter((id) => !STORIES[id].waits);
+const stands = (city) => !state.cities[city].dead && !state.cities[city].held;
+export const untoldTrials = () =>
+  TRIAL_IDS.filter((id) => canTell(id) && (STORIES[id].needs ?? []).every(stands));
 export const TRIALS = [
   {
     id: "trial",

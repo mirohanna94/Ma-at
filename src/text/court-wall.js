@@ -50,10 +50,16 @@ const bothWays = (figures) => figures.flatMap((figure) => [figure, figure + "-ba
 const LATER_FIGURES = Object.entries({ ...FIGURES_FOR, husband: FIGURES_FOR.queen }).flatMap(
   ([place, count]) => Array.from({ length: count - 1 }, (_, index) => place + (index + 2)),
 );
-export const LATER_COURT_PICTURES = bothWays(LATER_FIGURES);
+
+// The boats that take turns on the wall, one for each reign. Without paint they can't sail now.
+const BOATS = ["boat1", "boat2", "boat3", "boat4"];
+export const boatOfReign = (reign) => BOATS[(reign - 1) % BOATS.length];
+
+export const LATER_COURT_PICTURES = bothWays([...LATER_FIGURES, ...BOATS]);
 
 export const COURT_PICTURES = [
   ...bothWays(FIGURES),
+  ...bothWays(["palace", "scrolls", "moon"]), // the ways out at the foot of the wall, beside the boat
   ...TITLES.map((title) => "title-" + title),
   // For the wall of a hungry year: a village woman, and a basket of grain when it's full, missing or cut away.
   "villager",

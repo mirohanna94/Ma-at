@@ -4,6 +4,9 @@ import { crewOfGuild, guildPower, guildsOf, guildStore } from "./guilds.js";
 import { round } from "./supplies.js";
 import { GUILD_NOTES } from "./text.js";
 import { factsOf, fill } from "./scenes.js";
+import { hasExtra, makers, sellAbroad } from "./sold-abroad.js";
+import { factsOfMaker, merchantsAreHeard } from "./sold-abroad-scenes.js";
+import { SOLD_NOTES } from "./sold-abroad-text.js";
 import { newPriestWants, robbedTomb } from "./keepers-scenes.js";
 import { homeOfGod } from "../gods/faith.js";
 import { nubia } from "../lands/nubia.js";
@@ -15,7 +18,7 @@ import { cheerEveryone } from "../rules/moods.js";
 import { random } from "../rules/random.js";
 import { state } from "../rules/state.js";
 
-const GOLD = 5; // a year, for a full guild
+const GOLD = 1; // a year, for a full guild. The rest is tax on what other guilds make: see sold-abroad.js
 const CEDAR = 2;
 const MYRRH = 1; // with the south at peace and trading
 const PAINTED = 1.4; // what a season of care does for each temple. They lose 0.8 by themselves
@@ -35,6 +38,7 @@ export function merchantsComeHome() {
   }
   const [guild] = grown("merchants");
   if (!guild || !power) {
+    nobodyCarriesIt(store);
     return;
   }
   const gold = Math.round(GOLD * power * 10) / 10;
@@ -45,6 +49,31 @@ export function merchantsComeHome() {
   store.myrrh = round(store.myrrh + myrrh);
   const things = [`${gold} gold`, `${cedar} cedar`, ...(myrrh ? [`${myrrh} myrrh`] : [])];
   note(fill(GUILD_NOTES.merchants, { ...factsOf(guild), things: inAList(things) }), "good");
+  extraIsSold(guild);
+}
+
+function extraIsSold(guild) {
+  const sold = sellAbroad(guild);
+  const { sellers, short, tax, tribute } = sold;
+  if (sellers.length) {
+    bringGold(tax + tribute);
+    const things = inAList(sellers.map((maker) => fill(SOLD_NOTES.from, factsOfMaker(maker))));
+    note(fill(SOLD_NOTES[tribute ? "tribute" : "sold"], { ...factsOf(guild), things, tax, tribute }), "good");
+  }
+  if (short.length) {
+    const who = inAList(short.map((maker) => fill(SOLD_NOTES.who, factsOfMaker(maker))));
+    note(fill(SOLD_NOTES.short, { who }), "bad");
+  }
+  merchantsAreHeard(guild, sold);
+}
+
+// Said once, so that the pharaoh knows what merchants would be good for.
+function nobodyCarriesIt(store) {
+  const maker = makers().find(hasExtra);
+  if (maker && !store.unsold) {
+    store.unsold = 1;
+    note(fill(SOLD_NOTES.unsold, factsOfMaker(maker)));
+  }
 }
 
 export function templesArePainted() {

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Load the cedar boat</title>
+<meta name="claude:search" content="A packing trial set on a quay in ancient Egypt. A cedar boat lies alongside, and stone, copper, linen and gold wait on the paving. She packs herself. When there is more than fits, you swap goods between the hold and the quay to choose what stays behind. A square stands for weight. A bigger boat holds more, and if she sinks you can send divers. Like the suitcase in Resident Evil 4.">
+<style>%STYLE%</style>
+</head>
+<body>
+<h1 class="unseen">Load the cedar boat</h1>
+<canvas id="view" aria-hidden="true"></canvas>
+<div id="tags"></div>
+<div id="aboard"></div>
+<div id="sizes" class="stone" role="group" aria-label="Which boat">
+  <button type="button" id="small" aria-pressed="true">Your boat</button>
+  <button type="button" id="big" aria-pressed="false">A bigger boat</button>
+</div>
+<main id="slab" class="stone">
+  <section id="loading">
+    <p id="how" role="status"></p>
+    <div class="row">
+      <button type="button" class="main" id="sail">Let her sail</button>
+      <button type="button" id="auto">Pack her again</button>
+      <button type="button" id="build">Build another boat</button>
+      <button type="button" id="sink">See her sink</button>
+    </div>
+    <small id="cost">Another boat takes 20 beams of cedar, 20 of linen and a season.</small>
+  </section>
+  <section id="result" hidden aria-live="polite"><p id="said"></p><div class="row" id="next"></div></section>
+  <small>Only a trial. Boats sink far more often here.</small>
+</main>
+<script type="module">%SCRIPT%</script>
+</body>
+</html>

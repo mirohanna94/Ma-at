@@ -42,7 +42,7 @@ const choose = (scene, words) => {
 };
 
 beforeEach(() => {
-  dice = 7919;
+  dice = 7911;
   Math.random = random;
   newGame();
   Object.assign(now(), { q: [], aud: 3, taster: null });

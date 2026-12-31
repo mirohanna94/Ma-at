@@ -6,7 +6,8 @@ import { CITY_SPOTS, PALACE_QUAY_X } from "../map/geography.js";
 import { isHeldUp } from "../guilds/harbours.js";
 import { furnaceBurns } from "../guilds/benefits.js";
 import { boatsPassMonth, carryAway, comesInTime } from "./boats.js";
-import { COPPER_TRACK, MINE_TRACK } from "../map/desert-spots.js";
+import { desertRoadBrings } from "../roads/roads.js";
+import { copperIsFound, richness, seamOf } from "../mines/mines.js";
 import { note, queueScene, recordDeed, shiftBond } from "./chronicle.js";
 import { cityName, crewsOf, FULL_CREW } from "./city-crews.js";
 import { doDeed } from "./feelings.js";
@@ -16,12 +17,12 @@ import { random } from "./random.js";
 import { state } from "./state.js";
 import { MONTHS } from "./time.js";
 import { acaciaArrives, BURNS, burnForOneCrew, furnacesFed, HOTTER } from "./acacia.js";
-import { giveOutGoods } from "./copper-goods.js";
+import { giveOutGoods, platesPay } from "./copper-goods.js";
 import { GOODS_NOTES } from "../text/copper-goods.js";
 import { ACACIA_NOTES } from "../text/acacia.js";
 import { linenArrives } from "./linen.js";
 import { papyrusArrives, storesAreCounted } from "./papyrus.js";
-import { METAL_SHOPS as SHOPS, practise, shopSkill } from "./workshops.js";
+import { METAL_SHOPS as SHOPS, practise, shopShare } from "./workshops.js";
 import { CITIES } from "../text/cities.js";
 import {
   ARMED,
@@ -35,12 +36,19 @@ import {
   STOLEN,
 } from "../text/metals.js";
 
-const landing = (track) => track[track.length - 1][0];
-export const LANDINGS = { gold: landing(MINE_TRACK), copper: landing(COPPER_TRACK) };
+// Where the track from each mine comes to the river.
+const landing = (metal) => seamOf(metal).track.at(-1)[0];
+export const LANDINGS = {
+  get gold() {
+    return landing("gold");
+  },
+  get copper() {
+    return landing("copper");
+  },
+};
 
 const CAN_WORK = { gold: 6, copper: 4 }; // what a full crew can work in a season
-const REFINED = { other: 1.15, good: 1.6, best: 2 }; // what raw gold becomes worth
-const SHARPNESS = { other: 0.35, good: 0.7, best: 1 };
+const REFINED = 1; // what a guild adds to the worth of raw gold, for each one of it
 const HELPS_THE_ARMY = 1.5; // strength, out of five, if every soldier has the best weapons
 const MOST_ARMED = 12; // hundreds of men
 const HATES = 40; // how little a city's leader likes the pharaoh before a boat isn't safe there
@@ -62,7 +70,8 @@ function metals() {
 const look = () => state.metals || { loads: [], store: {}, heap: 0, arms: { men: 0, q: 0 } };
 
 export const copperFound = () => !!look().found;
-export const mineCopper = (hands) => round(hands);
+export const copperFromRock = (hands) => hands * richness("copper");
+export const mineCopper = (hands) => round(copperFromRock(hands) * desertRoadBrings("copper"));
 export const loadsOnTheRiver = () => look().loads;
 export const copperWaiting = () => look().heap;
 export const metalIn = (city, metal) => look().store[city]?.[metal] || 0;
@@ -104,8 +113,8 @@ export function shopMakes(crew, seasonIsOver) {
     .reduce((sum, load) => sum + load.n, 0);
   const shared = (metalIn(crew.city, metal) + coming) / sameShop(crew);
   const used = Math.min(shared, (CAN_WORK[metal] * crew.men) / FULL_CREW);
-  const skill = shopSkill(crew, crew.place);
-  return { used: round(used), made: round(used * (metal === "gold" ? REFINED[skill] : 1)), skill };
+  const share = shopShare(crew, crew.place);
+  return { used: round(used), made: round(used * (metal === "gold" ? 1 + REFINED * share : 1)), share };
 }
 
 // Each furnace that has acacia to burn gets more out of the same bars. The first ones at work are the first to get it.
@@ -162,13 +171,22 @@ export function weaponsAfterBattle(won) {
 export const TO_THE_PALACE = "palace";
 export const goalOf = ({ to }) => (to === TO_THE_PALACE ? PALACE_QUAY_X : CITY_SPOTS[to].x);
 
+export function newLoad(load) {
+  const added = { id: ++metals().id, months: load.of, ...load };
+  metals().loads.push(added);
+  return added;
+}
+export function removeLoad(load) {
+  metals().loads = metals().loads.filter((other) => other !== load);
+}
+
 // Papyrus sets out from a city, and metal from where the track to its mine reaches the river. What doesn't fit on one boat
 // goes on another, and in the end by donkey (boats.js).
 export function sendLoad(metal, amount, to, fromCity) {
   const from = fromCity === undefined ? LANDINGS[metal] : CITY_SPOTS[fromCity].x;
   for (let waiting = round(amount); waiting > 0;) {
     const { left, months, ...carried } = carryAway(metal, waiting, from, to);
-    metals().loads.push({ id: ++metals().id, metal, to, from, months, of: months, ...carried });
+    newLoad({ metal, to, from, of: months, ...carried });
     waiting = round(left);
   }
 }
@@ -328,7 +346,7 @@ export function metalsPassSeason(dug) {
 }
 
 function workMetal(crew, shop, metal, store) {
-  const { used, made: plain, skill } = shopMakes(crew, true);
+  const { used, made: plain, share } = shopMakes(crew, true);
   if (used < 0.1) {
     return; // nothing to practise on
   }
@@ -344,14 +362,13 @@ function workMetal(crew, shop, metal, store) {
     bringGold(made);
     note(fill(METAL_NOTES.refined, { ...facts, raw: used, gold: made }), "good");
   } else if (shop === "crafts") {
-    const what = giveOutGoods(made, skill, crew.city);
-    note(fill(GOODS_NOTES.made[what], { ...facts, copper: used }), "good");
+    const what = giveOutGoods(made, share, crew.city);
+    const gold = what === "abroad" ? platesPay(made, share) : 0;
+    bringGold(gold);
+    note(fill(GOODS_NOTES.made[what], { ...facts, copper: used, gold }), "good");
   } else {
-    addWeapons(made, SHARPNESS[skill]);
-    note(
-      fill(METAL_NOTES.made, { ...facts, quality: qualityOf(SHARPNESS[skill]), men: inHundreds(made) }),
-      "good",
-    );
+    addWeapons(made, share); // a guild's are the sharpest
+    note(fill(METAL_NOTES.made, { ...facts, quality: qualityOf(share), men: inHundreds(made) }), "good");
   }
   const better = practise(crew, shop);
   if (better) {
@@ -431,6 +448,7 @@ export function herderComes() {
 
 const madeKnown = () => {
   metals().found = 1;
+  copperIsFound();
   note(METAL_NOTES.found, "good");
 };
 
@@ -465,6 +483,7 @@ export function reportOnTheHill() {
       },
       {
         t: REPORT.take,
+        unlike: "very gentle",
         sub: "Costs nothing, for now",
         f: () => {
           metals().herders = "angry";
@@ -534,6 +553,7 @@ function leaderAnswers(facts, leader, words) {
       ? [
           {
             t: LEADER.keep,
+            unlike: "very harsh",
             f: () => {
               shiftBond(thief, 16);
               state.cities[thief].folk = Math.min(100, state.cities[thief].folk + 6);
@@ -591,6 +611,7 @@ export function donkeysStopped(facts) {
       },
       {
         t: RAIDED.soldiers,
+        unlike: "very generous, gentle",
         sub: "You need soldiers in the barracks",
         ok: () => state.at.barracks > 0,
         f: () => {

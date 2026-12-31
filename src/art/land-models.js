@@ -1,14 +1,18 @@
 // The small models that show what people have done to the land: houses, farms, stores, animals and ruins.
-import { ConeGeometry, IcosahedronGeometry } from "three";
+import { Color, ConeGeometry, IcosahedronGeometry } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { breakDown, chunkOf, hills, plain } from "./breaking.js";
 import { CITY_WORK_BUILDERS } from "./city-works.js";
 import { BLUE, RED } from "./palette.js";
+import { clamp } from "../lib/maths.js";
 import { ball, cone, dome, smokePuff } from "./round-shapes.js";
-import { cowShape, donkeyShape, goatShape, horseShape } from "./animal-models.js";
+import { wildShape } from "./wild-models.js";
 import { rock } from "./rock-model.js";
 import { WOOD_LAND } from "./acacia-models.js";
 import { DESERT_FLAT, DESERT_MODELS } from "./desert-models.js";
+import { ROAD_FLAT, ROAD_MODELS } from "./road-models.js";
 import { SETTLEMENT_FLAT, SETTLEMENT_MODELS } from "./settlement-models.js";
+import { SAILING_SHAPES, WORKING_SHAPES } from "./sails.js";
 import {
   box,
   cylinder,
@@ -21,6 +25,7 @@ import {
 } from "./shapes.js";
 import { TOWN_STATUE_BUILDERS } from "./town-statues.js";
 import { waterMaterial } from "./water.js";
+import { MEMORIAL_BUILDERS } from "./worship-models.js";
 import { aged } from "./worn.js";
 
 const MUD = "#d3a468";
@@ -101,6 +106,7 @@ export const watered = material("#8f9a52");
 const BUILDERS = {
   ...SETTLEMENT_MODELS,
   ...DESERT_MODELS,
+  ...ROAD_MODELS,
   ...WOOD_LAND,
   hut: () => [
     cylinder(0.2, 0.23, 0.2, "#c9a24e", 0, -0.02, 0, 8),
@@ -155,9 +161,9 @@ const BUILDERS = {
       box(0.13, 0.08, 0.015, RED, x + 0.065, 0.86, 0.24),
     ]),
   ],
-  cow: () => [cowShape()],
-  goat: () => [goatShape()],
-  donkey: () => [donkeyShape()],
+  cow: () => [wildShape("cow")],
+  goat: () => [wildShape("goat")],
+  donkey: () => [wildShape("donkey")],
   sheaves: () =>
     [0, 1, 2, 3].flatMap((i) => [
       cylinder(0.035, 0.09, 0.2, "#e6bd62", (i % 2) * 0.17, 0, Math.floor(i / 2) * 0.16, 6),
@@ -286,7 +292,7 @@ const BUILDERS = {
     box(0.025, 0.6, 0.025, WOOD, 0, 1, 0),
     box(0.26, 0.16, 0.02, RED, 0.13, 1.42, 0),
   ],
-  horse: () => [horseShape()],
+  horse: () => [wildShape("horse")],
   chariot: () => [
     box(0.2, 0.05, 0.24, WOOD, 0, 0.12, 0),
     box(0.03, 0.18, 0.24, "#c9893c", 0.1, 0.16, 0),
@@ -295,9 +301,11 @@ const BUILDERS = {
     ),
     box(0.4, 0.02, 0.02, WOOD, 0.3, 0.16, 0),
   ],
-  felucca: { copy: "felucca", look: () => PAINTED },
+  // With each of their sails (sails.js).
+  ...Object.fromEntries(
+    [...SAILING_SHAPES, ...WORKING_SHAPES].map((name) => [name, { copy: name, look: () => PAINTED }]),
+  ),
   feluccaTiedUp: { copy: "feluccaTiedUp", look: () => PAINTED },
-  cedarBoat: { copy: "cedarBoat", look: () => PAINTED },
   cedarBoatTiedUp: { copy: "cedarBoatTiedUp", look: () => PAINTED },
   cedarBoatRowing: { copy: "cedarBoatRowing", look: () => PAINTED },
   canoe: { copy: "canoe", look: () => PAINTED },
@@ -311,6 +319,7 @@ const BUILDERS = {
 const NO_SHADOW = [
   ...SETTLEMENT_FLAT,
   ...DESERT_FLAT,
+  ...ROAD_FLAT,
   "road",
   "yard",
   "mound",
@@ -348,8 +357,55 @@ const BUILT = [
 
 export const landKinds = {};
 
+// Statues wear away like everything else. Each worn look is only made once a city has one: "sphinx2" is a crumbling sphinx.
+// The stones among them, and the colour that they are inside.
+const STONES = { namingStone: "#cbb48c", victoryStela: "#e2cfa6", enemyStone: "#bfa588" };
+/** Everything that stands where a city has room for a statue. */
+export const STATUES = [...Object.keys(TOWN_STATUE_BUILDERS), ...Object.keys(STONES)];
+const STATUE_WEAR = {
+  1: { low: 0.88, high: 1.12, grain: 5, jag: 0.03, bare: 0.55, dent: 0.012 },
+  2: { low: 0.74, high: 0.9, bare: 0.85, jag: 0.12, dent: 0.014 },
+  3: { low: 0.34, high: 0.52, bare: 1.05, jag: 0.14, dent: 0.02 },
+};
+// Sand settles on whatever faces up and gathers round the foot, and the sun bleaches the rest. The colours are divided by the
+// colour of the stone, because the look multiplies them again, and on dark granite nothing would be seen of them otherwise.
+const DUST = new Color("#e0bf8c");
+const DUSTY = [0, 0.75, 0.85, 0.95];
+function dusty(shape, stage, height, stone) {
+  const { position, normal, color } = shape.attributes;
+  const dust = new Color(DUST.r / stone.r, DUST.g / stone.g, DUST.b / stone.b);
+  const colour = new Color();
+  for (let i = 0; i < position.count; i++) {
+    const [x, y, z] = [position.getX(i), position.getY(i), position.getZ(i)];
+    const patch = hills(x * 9 + z * 5, y * 7 - z * 4, stage + 3);
+    const lies = clamp(normal.getY(i) * 1.3, 0, 1) * (0.55 + patch * 0.6);
+    const foot = clamp(1 - y / (height * (0.12 + stage * 0.05)) + (patch - 0.5) * 0.9, 0, 1);
+    const bleached = clamp((patch - 0.5) * 2.4, 0, 1) * 0.4;
+    colour
+      .fromBufferAttribute(color, i)
+      .lerp(dust, Math.min(1, Math.max(lies, foot, bleached)) * DUSTY[stage]);
+    color.setXYZ(i, colour.r, colour.g, colour.b);
+  }
+  return shape;
+}
+
+function wornStatue(name, stage) {
+  const { shape, look, castShadow } = landKinds[name];
+  shape.computeBoundingBox();
+  const height = shape.boundingBox.max.y;
+  const raw = new Color(STONES[name] ?? "#d6cdbd");
+  const how = { ...STATUE_WEAR[stage], seed: name.length + stage, level: height, keep: -1, raw };
+  const flat = plain(shape);
+  const parts = [breakDown(flat, how).shape];
+  if (stage === 3 && !STONES[name]) {
+    const lost = chunkOf(flat, height, 0.55, 0.95, { ...how, seed: 5 });
+    parts.push(lost.rotateZ(1.8).rotateY(0.9).translate(0.34, -0.06, 0.28));
+  }
+  return { shape: dusty(mergeGeometries(parts), stage, height, look.color), look, castShadow };
+}
+
 export function buildLandModels() {
-  const builders = { ...BUILDERS, ...CITY_WORK_BUILDERS, ...TOWN_STATUE_BUILDERS };
+  const builders = { ...BUILDERS, ...CITY_WORK_BUILDERS, ...TOWN_STATUE_BUILDERS, ...MEMORIAL_BUILDERS };
   for (const kind in builders) {
     const builder = builders[kind];
     const parts = builder.copy ? null : (builder.parts ?? builder)();
@@ -359,5 +415,13 @@ export function buildLandModels() {
       look: builder.look ? builder.look() : BUILT.includes(kind) ? builtMaterial : PAINTED,
       castShadow: !NO_SHADOW.includes(kind),
     };
+  }
+  for (const name of STATUES) {
+    for (const stage of [1, 2, 3]) {
+      let made;
+      Object.defineProperty(landKinds, name + stage, {
+        get: () => (made ??= wornStatue(name, stage)),
+      });
+    }
   }
 }

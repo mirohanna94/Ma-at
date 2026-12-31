@@ -3,6 +3,7 @@
 // Everywhere has one crop a year. The river reaches the south first and drains from it first, four to six weeks before the
 // north. A weak flood leaves some land dry and a high one breaks banks (Butzer, Early Hydraulic Civilization in Egypt).
 // Which area suffers most from which flood is the game's own simplification.
+import { canalsBring } from "../canals/canals.js";
 import { remembers } from "./city-moods.js";
 import { note, queueScene } from "./chronicle.js";
 import { childrenGoHungry } from "./children.js";
@@ -10,7 +11,7 @@ import { peopleDie, someDead } from "./deaths.js";
 import { doDeed } from "./feelings.js";
 import { state } from "./state.js";
 import { deltaFarmers } from "./towns.js";
-import { CITIES } from "../text/cities.js";
+import { AREAS, areaLand, citiesIn } from "./city-land.js";
 import { FARMLAND_LINES } from "../text/farmland.js";
 
 const TAKES_THE_FLOOD = {
@@ -19,26 +20,19 @@ const TAKES_THE_FLOOD = {
   thebes: { low: 1.35, fair: 0.9, good: 0.9, over: 1.2 },
 };
 
-const TOWNS = {
-  delta: ["bub", "sai", "mem"],
-  middle: ["her", "hrm"],
-  thebes: ["abd", "wst", "edf", "ele"],
-};
-
 const NEEDS = 10; // grain a harvest, for the towns of one area
 
 export function landYield(field) {
-  return TAKES_THE_FLOOD[field][state.flood] * (field === "delta" ? deltaFarmers() : 1);
+  const farmers = field === "delta" ? deltaFarmers() : 1;
+  return TAKES_THE_FLOOD[field][state.flood] * areaLand(field) * farmers * canalsBring(field);
 }
 
 export const townsOf = (field) =>
-  TOWNS[field]
-    .map((id) => CITIES.findIndex((city) => city.id === id))
-    .filter((index) => !state.cities[index].dead && !state.cities[index].held);
+  citiesIn(field).filter((index) => !state.cities[index].dead && !state.cities[index].held);
 
 // `harvest` holds what each area brought in. An area that can't feed its own towns asks for grain from the royal store.
 export function townsEatFirst(harvest) {
-  for (const field in TOWNS) {
+  for (const field in AREAS) {
     const missing = NEEDS - harvest[field];
     if (missing > 0 && townsOf(field).length) {
       queueScene(askForGrain(field, missing));
@@ -73,6 +67,7 @@ function askForGrain(field, missing) {
       },
       {
         t: "They’ll have to manage.",
+        unlike: "very generous",
         sub: "People there will die, and those towns won’t forget it",
         f: () => {
           const dead = peopleDie(someDead(20, missing > 5 ? 60 : 40), field);

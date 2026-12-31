@@ -1,13 +1,18 @@
 // An enemy has been seen: what is known about them, the commander's council, and who else has to be told.
+import { hundredsToMarch } from "../army/companies.js";
+import { sizeInWords } from "../army/words.js";
 import { note, recordDeed, shiftLoyalty } from "../rules/chronicle.js";
 import { doDeed } from "../rules/feelings.js";
 import { newGuest } from "../rules/later.js";
+import { deedPullsKing } from "../rules/nature.js";
 import { state } from "../rules/state.js";
 import { addBond, addTrust } from "../rules/cities.js";
 import { clamp } from "../lib/maths.js";
 import { pick } from "../rules/random.js";
+import { SCENES as ROAD_SCENES } from "../roads/text.js";
 import { fill, march, ourStrength } from "./enemies.js";
 import { asked, byNature, order, queueMarch, speak } from "./scene.js";
+import { RIDER } from "../horses/text.js";
 import {
   CHILD_ASKS,
   COUNCIL,
@@ -21,8 +26,13 @@ import {
 
 export function warnPharaoh() {
   const { seenBy, foe, why, n } = march();
-  const counted = seenBy === "eyes";
-  const who = counted ? "eyes" : newGuest("Soldier from the last watchtower", { f: 0 });
+  const counted = seenBy !== "border";
+  // Somebody who ran along the soldiers' road (src/roads/), if there is one.
+  const runner = counted ? undefined : ROAD_SCENES[march().byRoad];
+  const who =
+    seenBy === "eyes"
+      ? "eyes"
+      : newGuest(counted ? RIDER : (runner?.who ?? "Soldier from the last watchtower"), { f: 0 });
   const guess = clamp(n + pick([-1, 0, 1]), 1, 5);
   const { talk, fight, hide } = FIRST_ORDERS;
   if (counted) {
@@ -30,11 +40,18 @@ export function warnPharaoh() {
   }
   note(fill("{Foe} were seen on the way to {city}."), "bad");
   queueMarch(
-    speak(who, "afraid", WARNING[seenBy], {
+    speak(who, "afraid", runner?.open ?? WARNING[seenBy], {
       asks: [
+        ...(runner ? [asked(runner.ask, runner.ask.text)] : []),
         asked(WHO_ARE_THEY, WHO_ARE_THEY[foe]),
         asked(WHAT_WAS_SEEN, WHAT_WAS_SEEN[why]),
-        asked(HOW_MANY, counted ? HOW_MANY.counted : HOW_MANY.guessed, { more: { guess } }),
+        asked(
+          HOW_MANY,
+          seenBy === "riders" ? HOW_MANY.riders : counted ? HOW_MANY.counted : HOW_MANY.guessed,
+          {
+            more: { guess: sizeInWords(guess) },
+          },
+        ),
       ],
       opts: [
         order(
@@ -54,21 +71,21 @@ export function warnPharaoh() {
 
 export function holdCouncil() {
   const general = state.pers.general || {};
-  const choosePlan = (name) => () => {
+  const choosePlan = (name, says) => () => {
+    deedPullsKing(says);
     march().plan = name;
   };
   const cousins = march().foe === "libya" && !state.court.general;
   queueMarch(
-    speak("general", "calm", state.at.barracks ? COUNCIL.ready : COUNCIL.empty, {
-      more: { us: ourStrength() },
+    speak("general", "calm", hundredsToMarch() ? COUNCIL.ready : COUNCIL.empty, {
       asks: [
         ...(cousins ? [asked(COUNCIL.cousins, byNature(general, COUNCIL.cousins))] : []),
         asked(COUNCIL.choose, byNature(general, COUNCIL.choose)),
         asked(COUNCIL.inside, COUNCIL.inside.text),
       ],
       opts: [
-        order(COUNCIL.open, choosePlan("open"), { mood: "pleased" }),
-        order(COUNCIL.walls, choosePlan("walls")),
+        order(COUNCIL.open, choosePlan("open", "marchesOut"), { mood: "pleased" }),
+        order(COUNCIL.walls, choosePlan("walls", "staysBehindWalls")),
         order(
           COUNCIL.shelter,
           () => {

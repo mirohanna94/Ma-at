@@ -213,6 +213,8 @@ export const GROWN = {
       "I draw what they’re going to pour, so there isn’t a door in Thebes now that didn’t begin as lines of mine in the dust.",
     weavers: "There are geese along the hem of what you’re wearing, and I’m the one who put them there.",
     boatmen: "I paint the eyes on the ships, so when yours finds its way home, that’s partly me.",
+    woodcutters:
+      "I cut a goose into the end of every log, so that nobody can say it came out of somebody else’s wood.",
     winemakers: "I write the year on your jars, and when nobody’s looking I give the jar a goose.",
     scribes:
       "They told me that a girl couldn’t, so I wrote down exactly what they’d said, and I spelled it better than they had.",

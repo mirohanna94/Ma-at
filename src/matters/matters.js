@@ -1,13 +1,19 @@
 // The matters people bring to the pharaoh. Each is put together from who came, who it's about, what it's about and what
 // is secretly true. What you decide comes back months later, and depends on that truth. See ideas/matters/README.md.
+import { nobodyAskedFor } from "../audience/line.js";
+import { armyPassesMonth } from "../army/army-season.js";
+import { animalsAreSeen } from "../events/animal-warnings.js";
 import { invasionPassesMonth } from "../invasion/march.js";
+import { animalsPassMonth } from "../rules/animal-attacks.js";
 import { FACTION_OF } from "../rules/factions.js";
 import { doDeed } from "../rules/feelings.js";
+import { deedPullsKing, whileOthersDecide } from "../rules/nature.js";
 import { nameOfPost } from "../rules/people-names.js";
 import { queueScene } from "../rules/chronicle.js";
 import { newForemenStart, quarrelsPassMonth } from "../rules/quarrels.js";
 import { laterPassesMonth, storyBegins, storyGoesOn } from "../rules/later.js";
 import { pick, random } from "../rules/random.js";
+import { boatNeedsMending } from "../events/boat-mending.js";
 import { boatIsMissed } from "../events/boats.js";
 import { feluccaIsMissed } from "../events/headman.js";
 import { metalsAreMissed, metalsMove } from "../rules/metals.js";
@@ -19,6 +25,7 @@ import { bringBack, rememberHearing } from "./familiar.js";
 import { favour } from "./favour.js";
 import { plotsPassMonth } from "./plots.js";
 import { husband } from "./husband.js";
+import { addYourOwnWays } from "./only-from-you.js";
 import { nobles } from "./nobles.js";
 import { oathEcho } from "./oath.js";
 import { oracle } from "./oracle.js";
@@ -32,6 +39,7 @@ import { will } from "./will.js";
 import { draw, fill, learned, matterStore, months, roll, speaker, stranger, words } from "./tools.js";
 
 const MADE = { thief, quarrel, favour, short, will, oracle, husband, runaway, nobles };
+Object.values(MADE).forEach(addYourOwnWays);
 const SMALL_WEIGHT = 4;
 const SEEN_LATELY = 0.25; // how likely a kind is, compared with usual, when it has just been
 const STILL_KNOWN = 12; // settled matters whose people the game remembers
@@ -140,13 +148,17 @@ function afford(cost = {}) {
   return Object.keys(cost).every((key) => state[key] >= cost[key]);
 }
 
-function apply(matter, { did, tags, to, cost = {}, gain = {} }, share = 1) {
+// What decides whether the pharaoh would say it (src/rules/what-you-would-say.js).
+const natureOf = ({ kind }, { tags, only, unlike }) => (kind === "oracle" ? {} : { tags, only, unlike });
+
+function apply(matter, { did, tags, to, pulls, cost = {}, gain = {} }, share = 1) {
   for (const key in cost) {
     state[key] -= cost[key];
   }
   for (const key in gain) {
     state[key] += gain[key];
   }
+  deedPullsKing(pulls);
   const faction = FACTION_OF[matter.parts.post || matter.parts.handler];
   if (did || to) {
     const felt = Object.fromEntries(Object.entries(tags || {}).map(([tag, size]) => [tag, size * share]));
@@ -303,13 +315,17 @@ function hearing(matter) {
       ...scene,
       ...(scene.opts
         ? {
-            opts: foldQuestions({ ...scene, opts: fewer(scene) }, "name").opts.map(({ way, name, t, f }) => ({
-              way: way || name, // the name of the choice, for comparing with adviceFrom
-              t: fill(matter, t || ways[way].t),
-              sub: way ? costLine(ways[way].cost) : "",
-              ok: () => !way || afford(ways[way].cost),
-              f: () => named(f()),
-            })),
+            opts: foldQuestions({ ...scene, opts: fewer(scene) }, "name").opts.map(
+              ({ way, name, t, unlike, f }) => ({
+                unlike,
+                ...(way ? natureOf(matter, ways[way]) : {}),
+                way: way || name, // the name of the choice, for comparing with adviceFrom
+                t: fill(matter, t || ways[way].t),
+                sub: way ? costLine(ways[way].cost) : "",
+                ok: () => !way || afford(ways[way].cost),
+                f: () => named(f()),
+              }),
+            ),
           }
         : {}),
     };
@@ -350,6 +366,7 @@ function openSmallThing(matter) {
 function smallChoice(matter, who, option, path, chosen) {
   return {
     t: option.t,
+    ...natureOf(matter, option),
     f: () => {
       apply(matter, option);
       chosen();
@@ -393,17 +410,20 @@ export function cameOutAtNight(matter) {
 
 function wayOf(matter, post) {
   const { ways } = MADE[matter.kind];
+  const usual = Object.keys(ways).filter((way) => !ways[way].only);
   const byStyle = (style) => Object.keys(ways).find((way) => ways[way].style === style);
   if (matter.parts.post === post) {
     return byStyle("kind"); // it was their own favour
   }
   const nature = state.pers[post];
   const likes = LIKES[nature && nature.kind] || ["kind", "fair"];
-  return likes.map(byStyle).find(Boolean) || pick(Object.keys(ways));
+  return likes.map(byStyle).find(Boolean) || pick(usual);
 }
 
 // Somebody else settles it, their own way. What they tell you may not be what they did.
-export function handBy(matter, post) {
+export const handBy = (matter, post) => whileOthersDecide(() => settledBy(matter, post));
+
+function settledBy(matter, post) {
   matter.parts.handler = nameOfPost(post);
   if (matter.kind === "small") {
     apply(matter, smallThing(matter).opts[0], BY_SOMEBODY_ELSE);
@@ -462,6 +482,7 @@ function echoScene(matter, { way, path = pathOf(matter, way) }) {
     ...(echo.opts
       ? {
           opts: echo.opts.map((option, index) => ({
+            ...natureOf(matter, option),
             t: fill(matter, option.t),
             sub: costLine(option.cost),
             ok: () => afford(option.cost),
@@ -499,21 +520,27 @@ function othersComeToCourt() {
 }
 
 // Call once a month. At most one thing is heard of in a month, so old matters don't crowd out new ones.
-export function mattersPassMonth() {
+export function mattersPassMonth({ closing = false } = {}) {
+  const asked = state.q.length;
   matterStore().month++;
   newForemenStart();
   metalsMove();
+  armyPassesMonth();
+  animalsPassMonth(closing);
   // One thing comes back in a month. Matters and everything else take turns at going first, so neither waits for ever.
   const matterFirst = matterStore().month % 2;
   const spoken =
     invasionPassesMonth() ||
+    animalsAreSeen(queueScene) ||
     othersComeToCourt() ||
     quarrelsPassMonth() ||
     boatIsMissed(queueScene) ||
+    boatNeedsMending(queueScene) ||
     feluccaIsMissed(queueScene) ||
     metalsAreMissed() ||
     (matterFirst && somethingComesBack());
   plotsPassMonth(laterPassesMonth(spoken) || (!matterFirst && somethingComesBack()));
+  nobodyAskedFor(asked);
 }
 
 export { accuse, clueAt, plotIn, suspects } from "./plots.js";

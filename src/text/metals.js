@@ -31,7 +31,7 @@ export const WHEN = [
   "there in more than a season",
 ];
 export const QUALITY = [
-  [0.5, "rough"],
+  [0.3, "rough"],
   [0.85, "good"],
   [2, "very fine"],
 ];
@@ -41,36 +41,43 @@ export const CRAFT_SKILL = {
   refine: {
     other: "They’re still learning to refine gold, so they waste nearly as much as they gain.",
     good: "They know how to refine gold now.",
+    taught: "They learned it at a school, and very little of the gold is wasted.",
     best: "Nobody in Egypt refines gold better.",
   },
   smithy: {
     other: "They’re still learning to make weapons, and what they make is rough.",
     good: "They know how to make good weapons.",
+    taught: "They learned it at a school, and every spear comes out straight.",
     best: "Nobody in Egypt makes better weapons.",
   },
   crafts: {
     other: "They’re still learning to work copper, and their bowls leak.",
     good: "They know how to make good things out of copper.",
+    taught: "They learned it at a school, and their bowls are smooth inside and out.",
     best: "Nobody in Egypt makes better things out of copper.",
   },
   scrolls: {
     other: "They’re still learning to make papyrus, so a lot of it tears.",
     good: "They know how to make good papyrus.",
+    taught: "They learned it at a school, and hardly a sheet of it tears.",
     best: "Nobody in Egypt makes better papyrus.",
   },
   looms: {
     other: "They’re still learning to weave, so the thread keeps breaking.",
     good: "They know how to weave good linen.",
+    taught: "They learned it at a school, and the cloth is even from one end to the other.",
     best: "Nobody in Egypt weaves better linen.",
   },
   wood: {
     other: "They’re still learning to cut acacia, and it takes them a week to get through one tree.",
     good: "They know how to bring a tree down where they want it.",
+    taught: "They learned it at a school, and they know how to split a trunk without spoiling it.",
     best: "Nobody in Egypt cuts acacia better.",
   },
   statues: {
     other: "They’re still learning to carve, so they go slowly and leave the hands until last.",
     good: "They know how to carve a good statue.",
+    taught: "They learned it at a school, and they aren’t afraid of the hands any more.",
     best: "Nobody in Egypt carves better.",
   },
 };
@@ -199,4 +206,6 @@ export const CITY_WORKS = {
   looms: "Some of its people weave linen for the palace.",
   wood: "Some of its people work the acacia woods.",
   statues: "Some of its people carve statues.",
+  works: "Some of its people are away, working for the builders’ guild.",
+  shipyard: "Some of its people are building a cedar boat.",
 };

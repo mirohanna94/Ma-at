@@ -1,7 +1,7 @@
 // What the stones say about specialists: crews who refine gold, make weapons or papyrus, weave, cut acacia or carve stone in their own
 // city. They stay there until the pharaoh takes them out, so they are kept apart from the season's orders.
 import { byId, make } from "../lib/dom.js";
-import { furnaceBurns } from "../guilds/benefits.js";
+import { furnaceBurns, papyrusIsFine } from "../guilds/benefits.js";
 import { cityName, crewsOf } from "../rules/city-crews.js";
 import {
   copperFound,
@@ -17,13 +17,20 @@ import {
   acaciaOnTheWay,
   BURNS,
   cutTheWoods,
+  boatsComeFirst,
   feedTheFurnaces,
+  FOR_BOATS,
+  keepForBoats,
   furnacesBurnIt,
   grownAt,
   HOW,
   howWoodsAreCut,
   placesToPlant,
   wildGrown,
+  cityOfWood,
+  growNewWoods,
+  newWoodsWanted,
+  treesInNewWood,
   woodOf,
   woodWork,
 } from "../rules/acacia.js";
@@ -35,10 +42,18 @@ import {
   sendLinenTo,
   WHO_IT_IS_FOR,
 } from "../rules/linen.js";
-import { papyrusMade, papyrusOnTheWay, seasonsOfPapyrus } from "../rules/papyrus.js";
+import { cedarFromByblos, CEDAR_COSTS } from "../rules/trade.js";
+import { papyrusMade, papyrusOnTheWay, SCRIBES_USE, seasonsOfPapyrus } from "../rules/papyrus.js";
 import { state } from "../rules/state.js";
 import { countCellar, JARS, sendWineTo, WHO_DRINKS, wineGoesTo } from "../rules/wine.js";
-import { blockOf, carvedNext, carveNext, seasonsLeft, WHAT_TO_CARVE } from "../rules/statues.js";
+import {
+  blockOf,
+  carvedNext,
+  carveNext,
+  giantsCanBeCarved,
+  seasonsLeft,
+  WHAT_TO_CARVE,
+} from "../rules/statues.js";
 import { copperMakes, makeFromCopper, toolsAddNow, WHAT_COPPER_MAKES } from "../rules/copper-goods.js";
 import { GOODS_SHOP } from "../text/copper-goods.js";
 import { STATUE_SHOP } from "../text/statues.js";
@@ -160,8 +175,21 @@ function papyrusLines() {
     ...papyrusOnTheWay().map((load) =>
       line(fill(PAPYRUS_SHOP.coming, { things: inRolls(load.n), when: WHEN[load.months] })),
     ),
-    ...(made ? [line(fill(PAPYRUS_SHOP.gain, { things: inRolls(made) }), "gain")] : []),
+    ...(made ? [line(fill(PAPYRUS_SHOP.gain, { things: inRolls(made) }), "gain"), ...whatItBuys(made)] : []),
   ];
+}
+// Said before anybody is sent there, so that the pharaoh knows what the people would be giving up their harvest for.
+function whatItBuys(made) {
+  const spare = made - SCRIBES_USE;
+  if (spare < 0.1) {
+    return [make("small", "gain", PAPYRUS_SHOP[spare < 0 ? "fewer" : "scribes"])];
+  }
+  const buys = papyrusIsFine()
+    ? fill(PAPYRUS_SHOP.cedar, {
+        cedar: amountOf("cedar", (cedarFromByblos() * spare) / CEDAR_COSTS.papyrus),
+      })
+    : PAPYRUS_SHOP.gold;
+  return [make("small", "gain", buys), make("small", "gain", PAPYRUS_SHOP.scribes)];
 }
 function linenLines() {
   const line = (text, kind = "") => make("small", kind, text);
@@ -181,7 +209,7 @@ function linenLines() {
 function acaciaLines() {
   const line = (text, kind = "") => make("small", kind, text);
   const crews = crewsOf("wood");
-  const work = crews.map(woodWork);
+  const work = crews.map((crew) => woodWork(crew));
   const total = (what) => work.reduce((sum, one) => sum + one[what], 0);
   const woodsNow = [...new Set(crews.map(woodOf))];
   return [
@@ -192,17 +220,39 @@ function acaciaLines() {
     ),
     ...woodsNow.map((city) =>
       grownAt(city)
-        ? line(fill(ACACIA_SHOP.left, { wood: cityName({ city }), trees: grownAt(city) * 10 }))
-        : line(fill(ACACIA_SHOP.none, { wood: cityName({ city }) }), "cost"),
+        ? line(
+            fill(ACACIA_SHOP.left, { wood: cityName({ city: cityOfWood(city) }), trees: grownAt(city) * 10 }),
+          )
+        : line(fill(ACACIA_SHOP.none, { wood: cityName({ city: cityOfWood(city) }) }), "cost"),
     ),
     ...(total("cut")
-      ? [line(fill(ACACIA_SHOP.gain, { things: inBars("acacia", total("cut")) }), "gain")]
+      ? [line(fill(ACACIA_SHOP.gain, { things: inBars("acacia", total("logs")) }), "gain")]
+      : []),
+    ...(!total("cut") && howWoodsAreCut() !== "plant" && work.some(({ newWood }) => newWood?.costsTime)
+      ? [line(ACACIA_SHOP.noTime)]
       : []),
     ...woodsNow.flatMap(howLong),
     ...(howWoodsAreCut() === "plant" ? woodsNow.filter((city) => !placesToPlant(city).length) : []).map(
-      (city) => line(fill(ACACIA_SHOP.full, { wood: cityName({ city }) })),
+      (city) => line(fill(ACACIA_SHOP.full, { wood: cityName({ city: cityOfWood(city) }) })),
     ),
     ...(total("planted") ? [line(fill(ACACIA_SHOP.planting, { trees: total("planted") * 10 }), "gain")] : []),
+  ];
+}
+
+// Said beside the choice, because there's little room on the stone.
+function newWoodLines() {
+  const work = crewsOf("wood").map((crew) => woodWork(crew));
+  const line = (text, kind = "") => make("small", kind, text);
+  const theirs = work.flatMap(({ newWood }) => newWood || []);
+  const [first] = theirs;
+  if (!first) {
+    return work.length && newWoodsWanted() ? [line(ACACIA_SHOP.noGround)] : [];
+  }
+  const trees = theirs.reduce((sum, { places }) => sum + places.length, 0) * 10;
+  const near = cityName({ city: cityOfWood(first.id) });
+  return [
+    line(fill(ACACIA_SHOP.newWood, { trees, near, count: treesInNewWood(first.id) * 10 }), "gain"),
+    ...(theirs.some(({ costsTime }) => !costsTime) ? [line(ACACIA_SHOP.itself, "gain")] : []),
   ];
 }
 
@@ -217,7 +267,7 @@ function statueLines() {
     ...crews.map((crew) => {
       const block = blockOf(crew);
       if (!block) {
-        return line(STATUE_SHOP.begins[carvedNext()], "gain");
+        return line(STATUE_SHOP.begins[carvedNext(crew)], "gain");
       }
       const seasons = seasonsLeft(crew, block);
       const words = seasons === 1 ? STATUE_SHOP.lastOne : STATUE_SHOP.left;
@@ -228,7 +278,13 @@ function statueLines() {
 }
 
 const whatToCarveNext = () =>
-  carvedChoice(STATUE_SHOP.what, WHAT_TO_CARVE, STATUE_SHOP.makes, carvedNext, carveNext);
+  carvedChoice(
+    STATUE_SHOP.what,
+    WHAT_TO_CARVE.filter((what) => what !== "giant" || giantsCanBeCarved()),
+    STATUE_SHOP.makes,
+    () => carvedNext(),
+    carveNext,
+  );
 
 // What the way of cutting does to a wood, said while there is still time to change it.
 function howLong(city) {
@@ -246,6 +302,7 @@ const choicesNow = () => [
   ...(!state.dry && (crewsOf("vines").length || state.cellar) ? [whatTheJarsSay(), whoTheWineIsFor()] : []),
   ...(crewsOf("looms").length ? [whoTheLinenIsFor()] : []),
   ...(crewsOf("wood").length ? [howTheWoodsAreCut()] : []),
+  ...(crewsOf("wood").length ? [aboutNewWoods()] : []),
   ...(crewsOf("statues").length ? [whatToCarveNext()] : []),
   ...(crewsOf("crafts").length ? [whatCopperIsFor()] : []),
   ...((state.acacia || furnacesBurnIt()) && ["refine", "smithy", "crafts"].flatMap(crewsOf).length
@@ -276,13 +333,34 @@ const whoTheLinenIsFor = () =>
   carvedChoice(LINEN_SHOP.whoFor, WHO_IT_IS_FOR, LINEN_SHOP.goes, linenGoesTo, sendLinenTo);
 const howTheWoodsAreCut = () =>
   carvedChoice(ACACIA_SHOP.how, HOW, ACACIA_SHOP.ways, howWoodsAreCut, cutTheWoods);
+// The guild plants them anyway, so the question is only for other people.
+function aboutNewWoods() {
+  const others = crewsOf("wood").some((crew) => shopSkill(crew, "wood") !== "best");
+  const box = others
+    ? carvedChoice(
+        ACACIA_SHOP.newWoods,
+        ["no", "yes"],
+        ACACIA_SHOP.grow,
+        () => (newWoodsWanted() ? "yes" : "no"),
+        (answer) => growNewWoods(answer === "yes"),
+      )
+    : make("div", "wall-choice");
+  if (!others) {
+    box.append(make("p", "", ACACIA_SHOP.newWoodsHere));
+  }
+  box.append(...newWoodLines());
+  return box;
+}
 const whatTheFurnacesBurn = () =>
   carvedChoice(
     ACACIA_SHOP.furnaces,
-    ["no", "yes"],
+    ["no", "yes", "keep"],
     ACACIA_SHOP.fires,
-    () => (furnacesBurnIt() ? "yes" : "no"),
-    (answer) => feedTheFurnaces(answer === "yes"),
+    () => (furnacesBurnIt() ? (boatsComeFirst() ? "keep" : "yes") : "no"),
+    (answer) => {
+      feedTheFurnaces(answer !== "no");
+      keepForBoats(answer === "keep");
+    },
   );
 
 // A row of carved choices. What is chosen holds until the pharaoh changes it.
@@ -294,7 +372,16 @@ export function carvedChoice(question, choices, words, chosen, choose, after = a
     const button = make("button", "", name);
     button.type = "button";
     button.setAttribute("aria-pressed", String(choice === chosen()));
-    button.append(make("small", "", fill(about, { acacia: inBars("acacia", furnaceBurns(BURNS)) })));
+    button.append(
+      make(
+        "small",
+        "",
+        fill(about, {
+          acacia: inBars("acacia", furnaceBurns(BURNS)),
+          boats: inBars("acacia", FOR_BOATS),
+        }),
+      ),
+    );
     button.onclick = () => {
       choose(choice);
       sound.sfx("drop");

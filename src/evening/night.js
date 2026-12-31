@@ -3,6 +3,7 @@
 //
 // What has happened in the night is kept in `matter.night` as plain values, so that it could be saved, and so that the
 // rooms of the palace can show the same night (whoIsUp and guestLamps are for them).
+import { spymasterIs } from "../army/spy.js";
 import {
   adviceFrom,
   cameOutAtNight,
@@ -45,7 +46,7 @@ import {
   theyComeAtNight,
 } from "./guests.js";
 import { evenings, nobleGuestsAreWary } from "./hosting.js";
-import { reportOn, spymasterIs, spySays, wasWrong, worthFollowing } from "./spymaster.js";
+import { isTheOne, reportOn, spySays, wasWrong, worthFollowing } from "./spymaster.js";
 
 const OLD_ENOUGH = 9;
 const TOOK_ADVICE = 3;
@@ -364,7 +365,7 @@ function spymaster(matter, back) {
   const names = worthFollowing(matter).map((role) => ({
     t: SPY.follow.replace("{S}", matter.people[role].n),
     f: () => {
-      night.spy = { role, how: spymasterIs(), sentAt: night.step };
+      night.spy = { role, how: spymasterIs(isTheOne(matter, role)), sentAt: night.step };
       return spy(SPY.sent, [{ t: "Go, then.", f: back }]);
     },
   }));

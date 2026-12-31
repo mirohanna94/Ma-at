@@ -4,6 +4,7 @@
 //
 // Every number that might need changing is at the top.
 import { CITY_SPOTS } from "../map/geography.js";
+import { journeysWithSails, linenForSail } from "../guilds/benefits.js";
 import { papyrus } from "./papyrus.js";
 import { pick, randInt, random, rollTraits } from "./random.js";
 import { state } from "./state.js";
@@ -59,7 +60,10 @@ export const spareFeluccas = () => Math.max(0, feluccas().n - FISHING);
 // Goods set off when a season has ended, so what was hired this season carries them at the start of the next.
 export function roomLeft() {
   const { sent } = feluccas();
-  return Math.max(0, carrying(state.turn) * CARRIES - (sent?.turn === state.turn ? sent.n : 0));
+  return Math.max(
+    0,
+    carrying(state.turn) * CARRIES * journeysWithSails() - (sent?.turn === state.turn ? sent.n : 0),
+  );
 }
 
 // How much of this they take. A few things aren't worth a journey, unless they are all there is.
@@ -72,6 +76,13 @@ export function takeAboard(thing, amount) {
   const before = store.sent?.turn === state.turn ? store.sent.n : 0;
   store.sent = { turn: state.turn, n: round(before + fits * weightOf(thing)) };
   return fits;
+}
+// Something else takes it after all, before they've left.
+export function takeAshore(thing, amount) {
+  const { sent } = feluccas();
+  if (sent?.turn === state.turn) {
+    sent.n = Math.max(0, round(sent.n - amount * weightOf(thing)));
+  }
 }
 // How many of them it takes to carry this.
 export const needed = (thing, amount) => Math.max(1, Math.ceil(round((amount * weightOf(thing)) / CARRIES)));
@@ -120,7 +131,7 @@ export function giveGold() {
 
 export const mendingTakes = () => ({
   acacia: Math.max(0.5, round(feluccas().n * MEND.acacia)),
-  linen: Math.max(0.3, round(feluccas().n * MEND.linen)),
+  linen: round(linenForSail(Math.max(0.3, round(feluccas().n * MEND.linen)))),
 });
 export const sinceMended = () => state.turn - feluccas().mended;
 export const needMending = () => sinceMended() >= A_YEAR;

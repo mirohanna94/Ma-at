@@ -108,7 +108,11 @@ test("somebody innocent who was exiled writes, and somebody innocent who was kil
   const next = nameOfPost("priest");
   now().fac.priests.plot = 0;
   sendAway("put to death");
-  assert.match(waitFor(9).text, new RegExp("about " + formerly(next)));
+  let scene = waitFor(9);
+  if (/take him home/.test(scene.text)) {
+    scene = waitFor(9); // somebody of his family came for him first
+  }
+  assert.match(scene.text, new RegExp("about " + formerly(next)));
 });
 
 test("a plotter in exile goes on plotting, unless somebody stops the money", () => {

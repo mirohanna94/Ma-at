@@ -6,7 +6,7 @@
 // what comes of it at once, and `returns` what comes back a few months later, with `home` as the news of it.
 export const QUARTERS = {
   artists: {
-    sign: "Artists’",
+    sign: "Artisans’",
     young:
       "They’ve been drawing the same foot for a month, Pharaoh, and some of the feet are beginning to look like feet. Come back when they’ve grown, because then I’ll have something to show you.",
     thriving:
@@ -77,6 +77,23 @@ export const QUARTERS = {
       "The children count the days until she goes down to the water, Pharaoh. So do I, but I do it because I’m the one who said that the road was wide enough.",
     later:
       "I steer the long boat, Pharaoh, the one with the red sail, and I was four years old when they put her in the water. We’ve changed most of the rope in her, and the sail twice, and there’s still not one nail. The old men say that she’ll outlive me. I’ve decided to be pleased about it.",
+  },
+  woodcutters: {
+    sign: "Woodcutters’",
+    young:
+      "We don’t let them near an axe yet, Pharaoh. They plant the seeds, they carry the water, and they shout at the goats, and by the end of the year they’re very good at the shouting.",
+    thriving:
+      "Everything that you can smell here is acacia, Pharaoh. We split it on this side and dry it on that side, and it’s so hard that we wear out the axes before the wood. There’s bare ground in the middle of the yard, and we’ve been arguing for a year about what to put there.",
+    order: {
+      t: "Plant trees there, and nobody’s to cut them.",
+      cost: { grain: 4 },
+      text: "Trees that nobody’s to cut, in a street full of woodcutters? Then I’ll put the oldest of us in charge of them, Pharaoh, because his back is so bad that he can’t lift an axe any more. He’ll be delighted.",
+    },
+    brings: { city: 9, gods: 3 },
+    after:
+      "The whole street eats its supper under those trees, Pharaoh. The old man has given every one of them a name, and he’s asked me to tell you that yours is the one that leans.",
+    later:
+      "I’ve cut wood all my life, Pharaoh, and I met my wife under the only trees at Thebes that I wasn’t allowed to touch. We hung a cloth between two of them when we were married. They’re taller than the temple gate now, and I still catch myself working out how many boats I’d get from each of them.",
   },
   winemakers: {
     sign: "Winemakers’",
@@ -202,25 +219,13 @@ export const QUARTERS = {
     later:
       "I was carried to Thebes on a door when I was six, Pharaoh, and they put me down in front of a stone lioness. I remember thinking that she looked cross, but not with me. I’m a physician there now. I still put people down in front of her, and I tell them that she’s not cross with them either.",
   },
+  // Canal men belong to the builders now. This is only for what they had promised in a game that was saved before.
   canalmen: {
-    sign: "Canal men’s",
-    young:
-      "I give them a jar of water and a heap of mud, Pharaoh, and they have to get the water to the other side. At first they all try to be cleverer than the water. It takes about a year to stop.",
-    thriving:
-      "This is where we learn it, Pharaoh, in a canal that’s only as long as the quarter. The beams lift the water, and the gate in the middle holds it back, or it will do when it’s finished. If it works here, then we can build one that waters fields where nobody has ever sown anything.",
-    order: {
-      t: "Finish the gate, and let the water in.",
-      cost: { acacia: 2, stone: 1 },
-      text: "Everybody out of the ditch, then! I’m sorry, Pharaoh, I wasn’t talking to you. Stand on the bank, and don’t take your eyes off the bottom of the gate, because that’s where it’ll tell us what we did wrong.",
-    },
-    brings: { city: 6 },
     returns: {
       months: [5, 9],
       gain: { grain: 9 },
       home: "The gate held, Pharaoh, so we’ve built four of them behind Thebes, where it was only ever dust. The first barley from there came in this week. I’ve brought you a handful of it so that you can see, and the rest is on the boat.",
     },
-    after:
-      "The children swim in it when they think that I’m asleep, Pharaoh. I built it for barley. But I’ve moved my bed so that I can’t see it.",
     later:
       "I farm at Thebes, Pharaoh, on ground that my grandfather called the plate, because it was as flat as one and just as empty. There’s a gate at the end of it with a number on it, and the number is four. We’ve got eleven people living off that field. I’ve brought you a melon.",
   },
@@ -278,13 +283,16 @@ export const EMPTY_QUARTER = {
   groups: [
     ["Something for the gods and the dead.", ["artists", "scribes", "keepers", "physicians"]],
     ["Something that’s made by hand.", ["smiths", "weavers", "builders", "papyrusmakers", "boatmen"]],
-    ["Work out in the fields and the desert.", ["winemakers", "canalmen", "miners"]],
+    ["Work out in the fields and the desert.", ["woodcutters", "winemakers", "miners"]],
     ["Buying and selling, or carrying a spear.", ["merchants", "soldiers"]],
   ],
   which: "And which of those, Pharaoh? I’ll tell the mothers tonight, so I’d like to get the word right.",
   offer:
     "{gives}. To begin, they’d need {things}. After that it’s {yearly} every year, for as long as you want them to go on.",
-  begin: "Then let them begin.",
+  begin: "Then let them begin, as a whole guild.",
+  school: "Open a school first.",
+  schoolOffer:
+    " A school would do for the time being, with {things}, and it could become a guild later on. That way comes to less in the end.",
   missing: "You’re short of {things}",
   other: "Something else.",
   leave: "Let me think about it.",
@@ -298,6 +306,10 @@ export const TALK = {
   moreSub: "Takes two years, and {things}",
   moreAnswer:
     "Then I’ll need more mats, Pharaoh, and a good deal more patience. They’ll be of use to you in two years.",
+  rise: "Your school should be a guild.",
+  riseSub: "Takes a year, and {things}",
+  riseAnswer:
+    "A guild, Pharaoh? Then I’d better tell the neighbours, because they’ll hear it from the noise otherwise. Give us a year.",
   stop: "I’m going to stop sending supplies.",
   stopSub: "They’ll begin to leave",
   buy: "Buy what they need from strangers, today.",

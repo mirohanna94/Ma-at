@@ -128,6 +128,10 @@ export const FOREMAN_SAYS = {
     "That’s what we were hoping for, Pharaoh. My people have done this since before they could walk, and they’d have been hurt if you’d asked anybody else.",
     "We’ll start tomorrow, Pharaoh. I’ve had the tools sharpened since the flood, because I thought that you might send for us.",
   ],
+  taught: [
+    "My people learned this at the school that you gave them, Pharaoh, so they’ll be glad to show you what they can do.",
+    "We can start tomorrow, Pharaoh. There was a time when we only knew it from doing it wrong, and that’s a long time ago now.",
+  ],
   good: [
     "It isn’t quite our own trade, Pharaoh, but it’s near enough, and there are a few old men with us who’ve done it before.",
     "We can do that, Pharaoh. We’ll be a little slower than the best of them, and a good deal faster than the worst.",
@@ -160,6 +164,10 @@ export const FOREMAN_SAYS = {
     statues:
       "They’re {trade}, Pharaoh, and you want them to carve somebody’s face. We can cut stone up, I think. It’s knowing when to stop that worries me. I’d begin with something that’s far away from the road.",
     wood: "They’re {trade}, Pharaoh, and you want them to cut acacia. It’s all thorns, and it’s harder than the axe is. We’ll manage. But I’d like you to know that when we come back, nobody will want to sit next to us.",
+    works:
+      "They’re {trade}, Pharaoh, and none of us could build a wall that you’d want to sleep behind. But there’ll be builders there to shout at us, so we’ll carry what they point at, and we’ll put it down where they say.",
+    shipyard:
+      "I asked whether they’d let us use the axes, Pharaoh, and the boatmen laughed for quite a long time. My people are {trade}. We’ll hold the planks still and carry the ropes, and somebody who knows about boats can do the rest.",
     mine: "My people have never lived without the river beside them, Pharaoh. They’re {trade}. They’ll go, because you’ve asked them to, but I’d like you to know what it is that you’ve asked.",
   },
   proud: [

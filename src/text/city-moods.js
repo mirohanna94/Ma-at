@@ -170,6 +170,29 @@ export const REMEMBERED = {
         "Sent half, if there wasn’t enough. Half would have done, and we’d have known that somebody had read the letter.",
     },
   },
+  festivalHeld: {
+    weight: 2,
+    lasts: 6,
+    liked: {
+      note: "They’re still telling each other about the festival that {you} gave them.",
+      says: "Were you here for the festival? {Pharaoh} paid for the wine. I saw the goddess come out, as near to me as you are, and I was holding on to my neighbour, whom I can’t stand. He was crying. We haven’t mentioned it since, but he’s stopped throwing things over the wall.",
+    },
+    hated: {
+      note: "They think that {you} gave them wine in a year when they needed bread.",
+      says: "There wasn’t any bread that year, and {pharaoh} sent us wine. I drank it. We all did, on nothing. I remember my little girl asking why everybody was singing, when there wasn’t any supper.",
+      should:
+        "Sent the donkeys that carried the jars, and left the jars at home. We’d have eaten the donkeys.",
+    },
+  },
+  festivalSpied: {
+    weight: 4,
+    lasts: 15,
+    hated: {
+      note: "Somebody here was punished for what he said at the festival, and they’ve stopped talking.",
+      says: "I don’t drink with strangers now, so don’t be offended. There was a man here who said what he thought at the festival, the way that you’re supposed to, and {pharaoh} had him fetched. The goddess lets you say it. That’s what the night is for.",
+      should: "Had another cup, like everybody else, and forgotten it by the morning.",
+    },
+  },
   storesOpened: {
     weight: 3,
     lasts: 12,

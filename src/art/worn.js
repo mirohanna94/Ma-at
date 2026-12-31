@@ -9,6 +9,7 @@ import {
   RepeatWrapping,
   RGBAFormat,
 } from "three";
+import { SAIL_IN_VERTEX, SAIL_NAMES, SAIL_WORK } from "./sail-cloth.js";
 
 const GRAIN_SIZE = 128;
 let grain;
@@ -76,11 +77,27 @@ const MOTTLED = `#include <color_fragment>
   vec3 facing = abs(wornFacing);
   bool level = facing.y > max(facing.x, facing.z);
   vec2 at = level ? wornPlace.xz : facing.x > facing.z ? wornPlace.zy : wornPlace.xy;
+  SAIL_PLACE
   float cloud = texture2D(grainPicture, at * 0.33).r - 0.5;
   float mottle = texture2D(grainPicture, at * 0.9 + 0.31).g - 0.5;
   float speck = texture2D(grainPicture, at * 2.3).b - 0.5;
   WALLS
-  diffuseColor.rgb *= 1.0 + (cloud * 0.5 + mottle * 0.42 + speck * 0.1) * STRENGTH;
+  float worn = 1.0 + (cloud * 0.5 + mottle * 0.42 + speck * 0.1) * STRENGTH;
+  WEARS
+}`;
+// A sail has its own spots, so that nothing on it starts and stops where the way it faces changes.
+const ON_SAILS = {
+  SAIL_PLACE: `bool isSail = sailSpot.z > 0.5;
+  vec2 blurs = fwidth(sailSpot.xy);
+  at = isSail ? sailSpot.xy * vec2(2.6, 1.7) : at;`,
+  WEARS: "diffuseColor.rgb = isSail ? sailColour(sailSpot, blurs, cloud, mottle) : diffuseColor.rgb * worn;",
+};
+/** The line that wears a colour down. Other materials put their own work in front of it. */
+export const WEARS_DOWN = "diffuseColor.rgb *= worn;";
+const ELSEWHERE = { SAIL_PLACE: "", WEARS: WEARS_DOWN };
+const SMOOTH_SAILS = `#include <normal_fragment_begin>
+if (sailSpot.z > 0.5) {
+  normal = normalize(sailFacing);
 }`;
 
 // Paint flakes off in patches down to the plaster, rain and dirt run down, and the rows of brick show through.
@@ -101,20 +118,32 @@ const WALLS = `
     diffuseColor.rgb *= 1.0 - joint * clear * 0.13 * smoothstep(-0.2, 0.15, cloud + 0.05);
   }`;
 
-// Puts the wear into a material. `walls` is for buildings, and leaves out nothing.
-export function wearDown(look, { strength = 1, walls = false } = {}) {
+// Puts the wear into a material. `walls` is for buildings, and leaves out nothing. `sails` is for whatever has linen that
+// bends (sail-cloth.js).
+export function wearDown(look, { strength = 1, walls = false, sails = false } = {}) {
+  const more = sails ? ON_SAILS : ELSEWHERE;
+  const mottled = MOTTLED.replace("WALLS", () => (walls ? WALLS : ""))
+    .replace("STRENGTH", strength.toFixed(2))
+    .replace("SAIL_PLACE", () => more.SAIL_PLACE)
+    .replace("WEARS", () => more.WEARS);
   look.onBeforeCompile = (shader) => {
     shader.uniforms.grainPicture = { value: grainPicture() };
     shader.vertexShader =
-      VERTEX_NAMES + shader.vertexShader.replace("#include <begin_vertex>", () => VERTEX_WORK);
+      VERTEX_NAMES +
+      (sails ? "attribute vec3 sail;\n" + SAIL_NAMES : "") +
+      shader.vertexShader.replace(
+        "#include <begin_vertex>",
+        () => VERTEX_WORK + (sails ? SAIL_IN_VERTEX : ""),
+      );
     shader.fragmentShader =
       VERTEX_NAMES +
       "uniform sampler2D grainPicture;\n" +
-      shader.fragmentShader.replace("#include <color_fragment>", () =>
-        MOTTLED.replace("WALLS", () => (walls ? WALLS : "")).replace("STRENGTH", strength.toFixed(2)),
-      );
+      (sails ? SAIL_NAMES + SAIL_WORK : "") +
+      shader.fragmentShader
+        .replace("#include <color_fragment>", () => mottled)
+        .replace("#include <normal_fragment_begin>", (usual) => (sails ? SMOOTH_SAILS : usual));
   };
-  look.customProgramCacheKey = () => "worn" + strength + walls;
+  look.customProgramCacheKey = () => "worn" + strength + walls + sails;
   return look;
 }
 
@@ -126,7 +155,7 @@ const sideLength = (at, from, to) => {
 };
 
 // Cuts big triangles into smaller ones, so that shadow can gather in part of a wall.
-function cutUp(shape, longest) {
+export function cutUp(shape, longest) {
   const place = shape.attributes.position.array;
   const colour = shape.attributes.color.array;
   const places = [];
@@ -176,7 +205,7 @@ const AROUND = Array.from({ length: 8 }, (_, i) => [
 const REACH = [0.05, 0.1, 0.18, 0.3, 0.48];
 
 // How high the model stands over each small square of ground, seen from above.
-function heights(places) {
+export function heights(places) {
   let left = Infinity;
   let back = Infinity;
   let right = -Infinity;

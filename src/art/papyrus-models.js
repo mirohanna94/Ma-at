@@ -43,6 +43,41 @@ export const PAPYRUS_BUILDERS = {
       }),
     flat: true,
   },
+  // A wide basket, and the stalks that stand in it, without their tufts.
+  reedBasket: {
+    parts: () => [
+      cylinder(0.125, 0.095, 0.13, "#b98d4c", 0, 0, 0, 11),
+      cylinder(0.132, 0.13, 0.022, "#8f6a35", 0, 0.12, 0, 11),
+      cylinder(0.118, 0.118, 0.006, "#6d5028", 0, 0.139, 0, 11),
+      ...[-1, 1].map((end) => box(0.03, 0.05, 0.07, "#8f6a35", end * 0.13, 0.12, 0)),
+    ],
+  },
+  cutReeds: {
+    parts: () =>
+      Array.from({ length: 16 }, (_, i) => {
+        const [x, z] = [Math.sin(i * 2.4) * (0.02 + i * 0.0055), Math.cos(i * 2.4) * (0.02 + i * 0.0055)];
+        const tall = 0.36 + ((i * 5) % 7) * 0.016;
+        const colour = [STEM, "#74a04a", STEM_DARK, "#8fb55a"][i % 4];
+        return placeShape(box(0.026, tall, 0.026, colour), x, 0.02, z, z * 1.6, 0, -x * 1.6);
+      }),
+  },
+  // Reed mats on poles, open on the side of the viewer.
+  papyrusAwning: {
+    parts: () => [
+      ...[-1.15, 0, 1.15].flatMap((x) => [
+        cylinder(0.028, 0.034, 0.98, WOOD, x, 0, -0.26, 7),
+        cylinder(0.028, 0.034, 0.84, WOOD, x, 0, 0.3, 7),
+      ]),
+      ...[-0.9, -0.3, 0.3, 0.9].map((x, i) =>
+        placeShape(box(0.62, 0.03, 0.78, i % 2 ? "#c9ad6a" : "#bd9f5b"), x, 0.9, 0.02, 0.22),
+      ),
+      ...[-0.75, -0.25, 0.25, 0.75].map((x, i) =>
+        box(0.36, 0.26, 0.012, i % 2 ? SHEET : "#f6ecc8", x, 0.5, -0.27),
+      ),
+      box(2.3, 0.018, 0.018, CORD, 0, 0.77, -0.27),
+      box(1.5, 0.02, 0.44, "#a98f52", -0.1, 0, 0.02),
+    ],
+  },
   papyrusBundle: {
     parts: () => [
       ...[-1, 0, 1].map((i) => box(0.56, 0.05, 0.05, i ? STEM : "#74a04a", 0, 0, i * 0.045)),
@@ -79,6 +114,16 @@ export const PAPYRUS_BUILDERS = {
       box(0.3, 0.012, 0.22, SHEET_EDGE),
       box(0.27, 0.006, 0.19, SHEET, 0, 0.011, 0),
       ...[-0.06, 0, 0.06].map((z) => box(0.27, 0.003, 0.006, SHEET_EDGE, 0, 0.016, z)),
+    ],
+    flat: true,
+  },
+  // It split while it dried: one corner is gone, and there is a hole where a strip came loose.
+  papyrusSheetTorn: {
+    parts: () => [
+      box(0.13, 0.01, 0.22, SHEET_EDGE, -0.085, 0, 0, 0.05),
+      box(0.11, 0.006, 0.18, "#d9c98f", -0.085, 0.009, 0, 0.05),
+      box(0.12, 0.01, 0.1, SHEET_EDGE, 0.07, 0, 0.055, -0.22),
+      box(0.05, 0.01, 0.05, SHEET_EDGE, 0.12, 0, -0.075, 0.7),
     ],
     flat: true,
   },

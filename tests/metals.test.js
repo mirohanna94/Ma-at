@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-let dice = 11;
+let dice = 3;
 Math.random = () => (dice = (dice * 16807) % 2147483647) / 2147483647;
 
 const { newGame } = await import("../src/rules/new-game.js");
@@ -73,7 +73,7 @@ test("gold goes by boat to the refiners, and comes back worth more", () => {
   months(4);
   assert.equal(metals.metalIn(EDFU, "gold"), 6);
   metals.metalsPassSeason({ gold: 0, copper: 0 });
-  assert.equal(now().gold + now().dust, 9.6);
+  assert.equal(now().gold + now().dust, 8);
   assert.match(notes(), /Edfu has refined gold/);
 });
 

@@ -2,9 +2,12 @@
 // picture is told about it, and who comes back years later.
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
+import { addCompany } from "../src/army/companies.js";
+import { SPOTS } from "../src/cities/spots.js";
 import { visitCity } from "../src/events/city-visits.js";
 import { thebesLook } from "../src/events/thebes-look.js";
 import { addGuild, guildsIn } from "../src/guilds/guilds.js";
+import { TRADES } from "../src/guilds/trades.js";
 import { chance, laterPassesMonth, stillToCome } from "../src/rules/later.js";
 import { newGame } from "../src/rules/new-game.js";
 import { matterStore } from "../src/matters/tools.js";
@@ -70,6 +73,15 @@ test("every place in Thebes has a sign, and only the leader needs you at first",
   );
 });
 
+test("soldiers who live in Thebes have a camp with a sign, somewhere to fly to, and tents", () => {
+  assert.equal(thebesLook().tents, 0);
+  addCompany("spear", THEBES);
+  const signs = toTheSigns().opts.filter(({ at }) => at);
+  assert.equal(signs.find(({ at }) => at === "camp").sign, "Soldiers’ camp");
+  assert.ok(signs.every(({ at }) => SPOTS[at]));
+  assert.ok(thebesLook().tents > 0);
+});
+
 test("looking into the granary doesn’t take a week, and what it gives is real", () => {
   const hungry = state.cities[2];
   state.cities.forEach((city) => (city.folk = 70));
@@ -112,7 +124,7 @@ test("the street is decided once, moves what people feel, and somebody comes bac
 });
 
 test("a guild keeps its quarter, and its great work costs what it says and is done once in a reign", () => {
-  for (const trade of Object.keys(QUARTERS)) {
+  for (const trade of Object.keys(TRADES)) {
     newGame();
     plenty();
     Object.assign(state, { q: [], aud: 4, kids: [] });
@@ -185,7 +197,7 @@ test("random stays in Thebes never get stuck, and never show an unfilled word", 
       newGame();
       Object.assign(state, count % 20 ? RICH : { grain: 3, gold: 1 });
       if (count % 30 === 0) {
-        addGuild(THEBES, Object.keys(QUARTERS)[(count / 10) % 14]);
+        addGuild(THEBES, Object.keys(TRADES)[(count / 10) % 14]);
       }
     }
     state.q = [];

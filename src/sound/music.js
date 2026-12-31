@@ -140,6 +140,29 @@ export const sound = {
     if (hidden === "heavy") {
       drum(at, 0.7, 44);
     }
+    if (hidden === "clash") {
+      clap(at, 0.16);
+      drum(at, 0.12, 260 + Math.random() * 380);
+    }
+    if (hidden === "arrows") {
+      for (let i = 0; i < 4; i++) {
+        clap(at + i * 0.045, 0.05);
+      }
+    }
+    // The festival of drunkenness: a drum of skin under the fingers, and a rattle.
+    if (hidden === "skinDrum") {
+      drum(at, 0.4, 150);
+    }
+    if (hidden === "skinDrumRim") {
+      drum(at, 0.16, 310);
+    }
+    if (hidden === "rattle") {
+      clap(at, 0.09);
+      clap(at + 0.06, 0.06);
+    }
+    if (hidden === "horn") {
+      horn(warNoteHz("G", -1, 0), at, 1.5, 0.14);
+    }
     if (hidden === "gong") {
       drum(at, 0.8, 55);
       [1, 2.4, 3.9].forEach((item, index) => {

@@ -1,11 +1,11 @@
 // The End season button, and running the scenes that wait their turn.
+import { nobodyAskedFor, sendToTheLine } from "../audience/line.js";
 import { byId, make } from "../lib/dom.js";
 import { PALACE_QUAY_X, PALACE_X } from "../map/geography.js";
 import { barge } from "../movement/boats.js";
 import { screenHeight, screenWidth, viewGoal } from "../movement/camera.js";
 import { atTheWall } from "../movement/court-flight.js";
 import { storyOnTheRiver } from "../events/from-writings.js";
-import { firstPlan, firstPlanIsDue } from "../rules/first-plan.js";
 import { crewsAskForMore } from "../rules/hungry-crews.js";
 import { crewsCarryOn } from "../rules/orders.js";
 import { passSeason } from "../rules/season.js";
@@ -14,7 +14,9 @@ import { workResult } from "../rules/work.js";
 import { createSenetTable } from "../senet/table.js";
 import { sound } from "../sound/music.js";
 import { amountOf, COIL, hundredsOfSacks } from "../text/amounts.js";
+import { noteChanges, rememberEgypt, showChanges } from "./center-stage.js";
 import { chooseSite } from "./choose-site.js";
+import { placeStatue } from "./place-statue.js";
 import { showDialog } from "./dialog.js";
 import { shareOutHunger } from "./hunger-wall.js";
 import { refreshHud, YIELD_GLYPHS } from "./hud.js";
@@ -64,7 +66,12 @@ const needsTheMap = ({ kind, look }) => look || ["battle", "place", "sail", "end
 
 export async function runQueue() {
   for (setBusy(true); state.q.length;) {
+    // Those whom nobody sent for wait at the door until the pharaoh wants to see them.
+    sendToTheLine();
     const next = state.q.shift();
+    if (!next) {
+      break;
+    }
     if (needsTheMap(next) && atTheWall()) {
       await openSheet(null);
     }
@@ -73,7 +80,7 @@ export async function runQueue() {
       continue;
     }
     if (next.kind === "place") {
-      await chooseSite(next);
+      await (next.statue ? placeStatue(next) : chooseSite(next));
       continue;
     }
     if (next.kind === "hunger") {
@@ -102,23 +109,14 @@ export async function runQueue() {
     await showDialog(next);
     await lookAgain();
   }
-  let choosing = false;
-  if (firstPlanIsDue()) {
-    const plan = firstPlan(() => (choosing = true));
-    if (plan) {
-      await showDialog(plan);
-    }
-  }
+  await showChanges();
   setBusy(false);
   // The plan that is on the stones stays there until it has been looked at.
-  if (!choosing && state.put !== state.turn && !(state.away && state.away.king)) {
+  if (!state.opening && state.put !== state.turn && !(state.away && state.away.king)) {
     crewsCarryOn();
   }
   refreshHud();
   saveGame();
-  if (choosing) {
-    byId("s1").click();
-  }
   playerDid(state.childhood?.next === "go" ? "season" : "visit");
 }
 
@@ -161,23 +159,28 @@ export function setUpTurnButtons() {
         setTimeout(() => float.remove(), 1500 + resultIndex * 130);
         resultIndex++;
       });
-    const before = [state.grain, Math.floor(state.stone), state.gold];
+    const before = [state.grain, state.stone, state.gold];
     setTimeout(
       () => {
+        const egypt = rememberEgypt();
         passSeason();
-        const abroad = state.port != null;
+        const { port } = state;
+        const abroad = port != null;
         state.port = null;
         if (!(state.away && state.away.king)) {
           crewsCarryOn();
           crewsAskForMore();
+          nobodyAskedFor();
+          sendToTheLine();
         }
         const sailing = abroad && !(state.away && state.away.king);
         if (sailing) {
           watchLandFromBarge(barge.st.x, PALACE_QUAY_X);
         }
         refreshHud();
+        noteChanges(egypt, { statues: false }); // the news from the land shows those
         [...byId("res").children].slice(0, 3).forEach((element, index) => {
-          const after = [state.grain, Math.floor(state.stone), state.gold][index];
+          const after = [state.grain, state.stone, state.gold][index];
           if (after !== before[index]) {
             element.classList.add(after > before[index] ? "up" : "dn");
           }
@@ -185,7 +188,7 @@ export function setUpTurnButtons() {
         // The pharaoh comes home from a city before anything happens at the palace.
         if (sailing) {
           // Now and then something happens on the boat first.
-          const story = storyOnTheRiver();
+          const story = storyOnTheRiver(port);
           const setOff = () => sailHome(() => lookAtLand().then(runQueue));
           if (story) {
             showDialog(story).then(setOff);

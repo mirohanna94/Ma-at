@@ -4,6 +4,8 @@ import { CHILDHOOD_COURT } from "../events/as-a-child.js";
 import { childhoodPerson } from "../rules/childhood.js";
 import { findPerson } from "../rules/people-lookup.js";
 import { inTheirNames } from "../rules/people-names.js";
+import { nameTheHome } from "../palace/name.js";
+import { partnerIs } from "../marriage/store.js";
 import { state } from "../rules/state.js";
 import { COURT } from "../text/people.js";
 
@@ -13,7 +15,7 @@ export const TITLES = {
   governor: "Governor",
   queen: "Queen",
   vizier: "Vizier",
-  eyes: "Spy",
+  eyes: "Spymaster",
   scribe: "Scribe",
   trader: "Caravans",
   doctor: "Doctor",
@@ -42,7 +44,7 @@ export function kingLook() {
 }
 
 export function say(text) {
-  return inTheirNames(text);
+  return nameTheHome(inTheirNames(text));
 }
 
 export function personFor(who) {
@@ -83,6 +85,10 @@ export function personFor(who) {
       },
     };
   }
+  // The pharaoh, on the day when he swears his oath.
+  if (who === "king") {
+    return { n: state.king.n, r: "You, in front of everybody", look: kingLook() };
+  }
   const official = state.court[who];
   return official
     ? {
@@ -109,7 +115,7 @@ export function personFor(who) {
     : {
         ...COURT[who],
         n: say(COURT[who].n),
-        r: who === "queen" && state.king.f ? "Your husband" : COURT[who].r,
+        r: who === "queen" && state.king.f ? "Your " + partnerIs() : COURT[who].r,
         look:
           who === "queen" && state.king.f
             ? {

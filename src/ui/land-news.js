@@ -8,11 +8,23 @@ import { byId, make } from "../lib/dom.js";
 import { riverZ, VIEW_MAX_X, VIEW_MIN_X } from "../map/geography.js";
 import { groveSpot, woodSpot } from "../map/wood-spots.js";
 import { clamp } from "../lib/maths.js";
-import { lookAtPlace, screenHeight, screenWidth, viewGoal } from "../movement/camera.js";
+import { lookAtPlace, screenHeight, screenWidth, view, viewGoal } from "../movement/camera.js";
+import { campsNow } from "../movement/soldiers-camps.js";
+import { SINKING_TAKES, startSinking } from "../movement/boat-sinks.js";
+import { wreckPlace } from "../movement/wreck-divers.js";
+import { wrecksNow } from "../rules/boats.js";
+import { beginRaid, endRaid, raid } from "../movement/raid-clock.js";
 import { carversYard } from "../movement/statue-carvers.js";
+import { watchHunt, whereHunted } from "../movement/animal-attacks.js";
 import { screenAt } from "../movement/picking.js";
 import { state } from "../rules/state.js";
+import { enemyName } from "../invasion/enemies.js";
+import { CITIES } from "../text/cities.js";
+import { RAID } from "../text/upkeep.js";
+import { showChanges, timesWatched } from "./center-stage.js";
 import { farView } from "./far-view.js";
+import { refreshHud } from "./hud.js";
+import { showRaidPart, untilRaidIsOver } from "./raid-view.js";
 
 const MOST_LABELS = 3;
 const LOOK_TIME = 2600;
@@ -29,9 +41,11 @@ export function clearLandNews() {
   labels = [];
 }
 
-function addLabel(text, { x, z }, bad) {
+const HIGHEST = 150; // in a raid the words are always shown, below the signs at the top
+
+function addLabel(text, { x, z }, bad, wait = 0.5) {
   const element = make("div", "land" + (bad ? " bad" : ""), text);
-  element.style.animationDelay = 0.5 + labels.length * 0.35 + "s";
+  element.style.animationDelay = wait + labels.length * 0.35 + "s";
   byId("landnews").append(element);
   labels.push({ element, spot: { x, y: groundHeight(x, z), z } });
 }
@@ -51,7 +65,8 @@ function addLabels(time = LABEL_TIME) {
 export function positionLandNews() {
   const covered = farView || !byId("dlg").hidden || byId("hud").hidden;
   for (const { element, spot } of labels) {
-    const [left, top] = screenAt(spot, 1.7);
+    const [left, above] = screenAt(spot, 1.7);
+    const top = raid.city < 0 ? above : Math.max(above, HIGHEST);
     const half = element.offsetWidth / 2 + 8;
     const inside = left > -half && left < screenWidth + half && top > 120 && top < screenHeight - 40;
     element.style.transform = `translate(-50%,-100%) translate(${clamp(left, half, screenWidth - half)}px,${top}px)`;
@@ -69,7 +84,8 @@ export function watchLandFromBarge(fromX, toX) {
 }
 
 // Finishes when the look is over, or as soon as the player taps.
-export function lookAtLand() {
+export async function lookAtLand() {
+  await showChanges();
   const seen = seenFrom;
   seenFrom = null;
   growAsBargePasses(false);
@@ -80,11 +96,12 @@ export function lookAtLand() {
   const leaving = state.q.some((scene) => scene.kind === "end") || (state.away && state.away.king);
   if (!first || first.w < WORTH_A_LOOK || leaving || farView || window.__fast) {
     clearLandNews();
-    return Promise.resolve();
+    return;
   }
   addLabels();
   const goBack = glideTo(newsSpot(first.at), 0.6);
-  return untilTapped(LOOK_TIME).then(goBack);
+  await untilTapped(LOOK_TIME);
+  await goBack();
 }
 
 // Moves the view so that a place is in the middle of it. Returns what brings it back.
@@ -119,7 +136,11 @@ function untilTapped(time) {
 const FIRST_LOOK = 2200;
 const LAST_LOOK = 2600;
 const CLOSE_LOOK = 14;
+const SINKING_LOOK = 11;
+const CAMP_LOOK = 21;
+const ABOVE_THE_WORDS = 5; // so that the river isn't behind whoever is speaking
 const TOWN_LOOK = 9000; // long enough to get there and read it
+const NEXT_LOOK = 7000;
 const FAR_LOOK = 5200; // the other end of Egypt takes a while to come into view
 
 // From one town to the next, with what people there say about what the pharaoh has just decided. `towns` is filled in by
@@ -139,26 +160,130 @@ async function hearTowns(towns) {
   }
 }
 
-const spotOf = ({ carvers, grove, wood }) =>
-  carvers !== undefined ? carversYard(carvers) : grove === undefined ? woodSpot(wood) : groveSpot(grove);
+const spotOf = ({ city, carvers, grove, wood }) =>
+  city !== undefined
+    ? cityModels[city]
+    : carvers !== undefined
+      ? carversYard(carvers)
+      : grove === undefined
+        ? woodSpot(wood)
+        : groveSpot(grove);
+
+// From close by, until the hunters are done or the player has seen enough.
+const HUNT_LOOK = { crocodile: 5.5, hippo: 5.5, hyena: 6, mine: 6.5, walls: 6.5 };
+async function watchTheHunt(id) {
+  const spot = whereHunted(id);
+  if (spot && !window.__fast) {
+    lookAtPlace({ x: spot.x, z: spot.z, d: HUNT_LOOK[spot.kind] });
+    await Promise.race([watchHunt(id), untilTapped(90000)]);
+  }
+  return () => {};
+}
+
+// The view goes to where she was, sees her go down, and stays there while the vizier tells about it.
+async function watchHerSink(lost, facts) {
+  const spot = wreckPlace(lost);
+  if (!spot) {
+    return () => {};
+  }
+  const before = { ...viewGoal };
+  const far = Math.abs(viewGoal.x - spot.x) > 12;
+  startSinking(facts);
+  lookAtPlace({ x: spot.x, z: spot.z + 0.5, d: SINKING_LOOK });
+  view.x = far ? spot.x - Math.sign(spot.x - before.x) * 12 : view.x;
+  await untilTapped(SINKING_TAKES * 1000);
+  return () => {
+    Object.assign(viewGoal, before);
+  };
+}
+
+// The view goes to the city that is being lost, and stays until it has come down. A few words say who is who.
+async function watchRaid(city) {
+  clearLandNews();
+  const { x, z } = cityModels[city];
+  const { el, az } = viewGoal;
+  const goBack = glideTo({ x, z: z + 1 });
+  const names = { foe: enemyName(), city: CITIES[city].n };
+  const tell = (what, where) => {
+    clearLandNews();
+    if (!what) {
+      return;
+    }
+    const words = RAID[what].replace("{foe}", names.foe).replace("{city}", names.city);
+    addLabel(words[0].toUpperCase() + words.slice(1), where, true, 0.1);
+    showRaidPart(what, where);
+  };
+  beginRaid(city, x, tell);
+  await untilRaidIsOver();
+  clearLandNews();
+  Object.assign(viewGoal, { el, az });
+  await goBack();
+  // The enemy goes off with what they took, and it's only then that the city is called theirs.
+  endRaid();
+  refreshHud();
+}
 
 export async function lookWhere(look) {
+  const watched = timesWatched(); // what the pharaoh has seen going up needs no second look
+  if (look?.hunt) {
+    return watchTheHunt(look.hunt);
+  }
   if (!look || farView || window.__fast) {
+    if (look?.raid !== undefined) {
+      refreshHud();
+    }
+    return () => {};
+  }
+  if (look.raid !== undefined) {
+    await watchRaid(look.raid);
     return () => {};
   }
   if (look.towns) {
     return () => hearTowns(look.towns);
   }
+  if (look.camp !== undefined) {
+    // Where the soldiers of a city camp, with the water in front of them.
+    const { x, z } = campsNow().find(({ city }) => city === look.camp)?.place ?? cityModels[look.camp];
+    look = { x, z: Math.max(z, riverZ(x)) + ABOVE_THE_WORDS, d: CAMP_LOOK };
+  }
+  const lost = look.sinks && wrecksNow().find(({ load }) => load === look.sinks.load);
+  if (look.sinks && !lost) {
+    return () => {};
+  }
+  if (lost) {
+    return watchHerSink(lost, look.sinks);
+  }
   if (look.x !== undefined) {
     const before = { ...viewGoal };
     lookAtPlace(look);
     await untilTapped(1400);
-    return async () => void Object.assign(viewGoal, before);
+    return async () => {
+      if (timesWatched() !== watched) {
+        Object.assign(viewGoal, before);
+        return;
+      }
+      if (look.sentTo !== undefined) {
+        showLand();
+        glideTo(cityModels[look.sentTo]);
+        await untilTapped(FAR_LOOK);
+      }
+      // Something begins there because of the answer, so there is more to see now.
+      if (look.next) {
+        showLand();
+        lookAtPlace(look.next);
+        await untilTapped(NEXT_LOOK);
+      }
+      Object.assign(viewGoal, before);
+    };
   }
   const goBack = glideTo(spotOf(look));
   await untilTapped(FIRST_LOOK);
   return async () => {
     showLand();
+    if (timesWatched() !== watched) {
+      await goBack();
+      return;
+    }
     // A finished statue has been sent somewhere else.
     if (look.sentTo !== undefined) {
       glideTo(cityModels[look.sentTo]);

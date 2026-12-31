@@ -1,6 +1,16 @@
 // What happens to the guilds as each season ends, and once a year, at the flood, when they're given their supplies.
-import { allGuilds, crewOfGuild, guildsAreOpen, guildStore, growsBackTo } from "./guilds.js";
+import {
+  allGuilds,
+  crewOfGuild,
+  guildsAreOpen,
+  guildsIn,
+  guildStore,
+  growsBackTo,
+  yearlyOf,
+} from "./guilds.js";
+import { sailsAreFine } from "./benefits.js";
 import { keepersPassSeason, merchantsComeHome, templesArePainted } from "./year.js";
+import { bareWallsAreCarved } from "./great-works.js";
 import { honeyIsGivenOut } from "./farm-goods.js";
 import { scribesWork, scrollsGrowOld } from "./findings.js";
 import { yearOf } from "./keeping.js";
@@ -12,15 +22,28 @@ import {
   schoolOpens,
   theyAreGrown,
   theyAskForASchool,
+  theyAskToBeAGuild,
+  theyAreAGuild,
   tradeName,
   wentShort,
   wordWasKept,
 } from "./scenes.js";
 import { borderPassesSeason } from "./border.js";
+import { nobodyStaysForNothing } from "./guild-tasks.js";
+import { cityWorkEnds } from "./city-walls-scenes.js";
 import { give } from "./supplies.js";
-import { childrenAreGrown, endGuild, hardlyAnybody, newMaster, canTeachIn } from "./teaching.js";
+import {
+  becomeAGuild,
+  canStepUp,
+  canTeachIn,
+  childrenAreGrown,
+  endGuild,
+  hardlyAnybody,
+  hasRisen,
+  newMaster,
+} from "./teaching.js";
 import { GUILD_NOTES } from "./text.js";
-import { tradeFor, TRADES } from "./trades.js";
+import { tradeFor } from "./trades.js";
 import { note, queueScene } from "../rules/chronicle.js";
 import { cityCrews, crewsFeel, inAList, MARCHING } from "../rules/city-crews.js";
 import { doDeed } from "../rules/feelings.js";
@@ -31,8 +54,9 @@ import { hasPractised } from "../rules/workshops.js";
 const FADES = 20; // people who leave a guild that's falling apart, each season
 const FADES_BARE = 30; // if it was given next to nothing
 const GIVES_WAY = 25; // while a new trade takes over
-const ASKS = 0.35; // how likely people are to ask for a school in a season when they could
-const QUIET = 4; // seasons between two of them
+const ASKS = 0.5; // how likely people are to ask for a school in a season when they could
+const QUIET = 3; // seasons between two of them
+const SCHOOL_IS_SURE = 6; // seasons after its children have grown up, before a school asks to be a guild
 const MASTERS_LIVE = 66;
 
 const atHome = () => !(state.away && state.away.king);
@@ -46,11 +70,25 @@ export function guildsPassSeason() {
     guildsPassYear();
   }
   peopleLeave();
+  sailsChange();
   templesArePainted();
+  bareWallsAreCarved();
   keepersPassSeason();
   scribesWork();
   borderPassesSeason();
+  cityWorkEnds();
+  nobodyStaysForNothing();
   somebodyWantsASchool();
+}
+
+// Everybody on the river gets new sails once there are weavers, and has to patch them again when the guild is gone.
+function sailsChange() {
+  const store = guildStore();
+  const fine = sailsAreFine();
+  if (fine !== !!store.sails) {
+    store.sails = fine ? 1 : 0;
+    note(GUILD_NOTES[fine ? "newSails" : "oldSails"], fine ? "good" : "bad");
+  }
 }
 
 function schoolsPassSeason() {
@@ -67,6 +105,11 @@ function schoolsPassSeason() {
       const older = childrenAreGrown(guild);
       note(fill(GUILD_NOTES[older ? "grown" : "grownAlone"], factsOf(guild)), "good");
       queueScene(theyAreGrown(guild, older?.leaves ? older : null));
+    }
+    if (hasRisen(guild)) {
+      becomeAGuild(guild);
+      note(fill(GUILD_NOTES.rose, factsOf(guild)), "good");
+      queueScene(theyAreAGuild(guild));
     }
     if (guild.teaching <= state.turn) {
       delete guild.teaching;
@@ -139,7 +182,7 @@ function guildsPassYear() {
 
 // What a guild needs for a year. A better furnace makes smithing cheaper.
 export function yearlyNeeds(guild) {
-  const needs = { ...TRADES[guild.trade].yearly };
+  const needs = yearlyOf(guild);
   if (guild.trade === "smiths" && state.know.furnace) {
     needs.copper /= 2;
     needs.acacia /= 2;
@@ -188,10 +231,20 @@ function peopleLeave() {
   }
 }
 
-// A crew that has done the same work for years, in a city with room for a school.
+// A crew that has done the same work for years, in a city with room for a school. It's a trade that nobody has yet, unless the
+// city has none at all.
 function somebodyWantsASchool() {
   const store = guildStore();
   if (state.turn < (store.quiet || 0) || state.q.length > 1 || !atHome() || random() >= ASKS) {
+    return;
+  }
+  const school = allGuilds().find(
+    (guild) => canStepUp(guild) && !guild.wished && guild.grown + SCHOOL_IS_SURE <= state.turn,
+  );
+  if (school) {
+    school.wished = 1;
+    store.quiet = state.turn + QUIET;
+    queueScene(theyAskToBeAGuild(school));
     return;
   }
   for (const crew of cityCrews()) {
@@ -203,7 +256,7 @@ function somebodyWantsASchool() {
       !crew.wished &&
       hasPractised(crew, place) &&
       canTeachIn(crew.city) &&
-      !allGuilds().some((guild) => guild.trade === trade)
+      !allGuilds().some((guild) => guild.trade === trade && guildsIn(crew.city).length)
     ) {
       crew.wished = 1;
       store.quiet = state.turn + QUIET;

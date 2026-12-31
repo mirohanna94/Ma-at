@@ -83,6 +83,32 @@ brought down on the man with the bow case.
 | Scribe 2      | A draughtsman with his brush and palette     | [Sculptors at Work, Tomb of Rekhmire](https://www.metmuseum.org/art/collection/search/544655)                           | Nina de Garis Davies   | 30.4.90          |
 | Scribe 3      | A scribe writing down the harvest            | [Harvest Scenes, Tomb of Menna](https://www.metmuseum.org/art/collection/search/548574)                                 | Charles K. Wilkinson   | 30.4.44          |
 
+### The boats
+
+The boats at the foot of the wall are cut and carved by `court_boats.py`. The ropes, yards and thin oars are drawn again
+over the painter's, and the river under each boat is painted again, like the end of the river under the boat of Huy. Holes
+in the plaster are closed with the colours beside them. The end of the bow of the fourth boat is lost, so it is a copy of its
+stern. Sailors who stood on the yards of the first boat, and the captives on the cabin of the second, were left off.
+
+| Reign | Whose boat it really is                       | Met picture                                                                                              | Copied by            | Accession number |
+| ----- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------- | -------------------- | ---------------- |
+| 1     | Huy, viceroy of Kush, with his horse aboard   | [The Viceroy's Boat, Tomb of Huy](https://www.metmuseum.org/art/collection/search/548577)                | Charles K. Wilkinson | 30.4.19          |
+| 2     | A boat of Huy's that brought people from Kush | [Boat Carrying Captives from Nubia, Tomb of Huy](https://www.metmuseum.org/art/collection/search/557784) | Charles K. Wilkinson | 30.4.20          |
+| 3     | Pairy, on his way to Abydos                   | [Journey to Abydos, Tomb of Pairy](https://www.metmuseum.org/art/collection/search/557765)               | Charles K. Wilkinson | 30.4.96          |
+| 4     | A boat of Khaemwaset's estate, being loaded   | [Khaemwaset Overseeing his Estate](https://www.metmuseum.org/art/collection/search/557672)               | Charles K. Wilkinson | 30.4.121         |
+
+### The palace, the moon and the scrolls
+
+They stand beside the boat, and are made by `court_ways.py`. Nobody painted the outside of a pharaoh's palace in a tomb that we could
+find free pictures of, so the palace is a rich man's house. The holes in its plaster are closed with the colour of the wall beside them.
+The moon and the scrolls come from small objects, so only their shapes are real: they are drawn again and painted flat, as on a wall.
+
+| Picture | What it really is                                                                    | Met picture                                                                                              | Accession number                |
+| ------- | ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| palace  | The house of Nebamun, with date palms, copied by Charles K. Wilkinson           | [Nebamun Supervising Estate Activities](https://www.metmuseum.org/art/collection/search/545114)          | 30.4.57                         |
+| moon    | The full moon in a crescent, on a baboon's head, 664–332 BC                           | [Amulet of a Baboon Wearing a Lunar Disk](https://www.metmuseum.org/art/collection/search/550995)        | 68.170                          |
+| scrolls | Drawn after faience models of papyrus rolls from the tomb of Thutmose IV             | [Model of Papyrus Roll](https://www.metmuseum.org/art/collection/search/544838)                          | 30.8.32, and also 30.8.33 and 34 |
+
 ## The wall of a hungry year
 
 The village woman and the baskets of grain are in the same folder. She brings food to the harvesters in
@@ -105,3 +131,17 @@ names Ramesses II, and carves the rest into the game's stone.
 
 Rosellini called the prisoner on plate 63 an emblem of Asia. We use him for Libya, because of his side lock, his pointed
 beard, the crossed bands and the tail, which is how Egyptians drew Libyans. Somebody who knows should check that.
+
+The pharaoh on the ground (`public/walls/beaten-by-*.webp`, made by `beaten.py`) is one of the rulers of Egypt on the victory
+stela of Piye, king of Kush, about 727 BC. The drawing is Mariette's, from 1872, on Wikimedia Commons as
+[Stele Piye submission Mariette](https://commons.wikimedia.org/wiki/File:Stele_Piye_submission_Mariette.jpg), and old enough to
+be in the public domain. It has only lines, so the colours are ours. The men who stand over him were traced by hand over copies
+of paintings in Theban tombs, which the Metropolitan Museum gives away under CC0. Their colours are simplified.
+
+| Wall            | The man who won was traced from                                                                                                           | We changed                                                                                            |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| beaten-by-kush  | [30.4.21](https://www.metmuseum.org/art/collection/search/548571), a man of Nubia, tomb of Huy, by Charles K. Wilkinson                   | His fan is a plain staff, and he has a feather like the chiefs beside him                             |
+| beaten-by-coast | [30.4.55](https://www.metmuseum.org/art/collection/search/544600), a Syrian, tomb of Menkheperraseneb, by Nina de Garis Davies            | He is turned round, and the child in his arms is left out                                             |
+| beaten-by-libya | [30.4.13](https://www.metmuseum.org/art/collection/search/544596), one of four foreign rulers, tomb of Puyemre, by Norman de Garis Davies | He is turned round, and his broken nose is mended. We added the feather and the side lock of a Libyan |
+
+The man on the wall for Libya isn't a Libyan in the painting. We found no standing Libyan that is clearly free to use.

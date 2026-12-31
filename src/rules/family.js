@@ -2,6 +2,7 @@
 import { clamp } from "../lib/maths.js";
 import { askWhetherItWasSent, bornAfterEdfu } from "./after-edfu.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "./chronicle.js";
+import { motherOf } from "../marriage/store.js";
 import { clearHeir } from "./moods.js";
 import { heShe, HeShe, himHer } from "./pronouns.js";
 import { freshName, pick, randInt, random } from "./random.js";
@@ -187,7 +188,7 @@ export function childDies(child, cause) {
   );
   note(child.n + " has died of " + cause + ".", "bad");
   return {
-    who: "queen",
+    who: motherOf(child),
     mood: "hurt",
     text:
       HeShe(child) +
@@ -246,6 +247,7 @@ export function births() {
           },
           {
             t: "I’m needed in the hall.",
+            unlike: "very gentle",
             f: () => {
               shiftLoyalty("family", -14);
               recordDeed("scorn");

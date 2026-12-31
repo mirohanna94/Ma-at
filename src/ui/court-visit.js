@@ -6,7 +6,9 @@ import { byId } from "../lib/dom.js";
 import { clamp } from "../lib/maths.js";
 import { COURT } from "../map/palace-spot.js";
 import { flyBack, flyToCourt } from "../movement/camera.js";
-import { atTheWall, flight, hurryFlight, inTheAir, standBefore } from "../movement/court-flight.js";
+import { awayInPalace, comeDown } from "../movement/palace-camera.js";
+import { atTheWall, flight, hurryFlight, inTheAir, standBefore, turn } from "../movement/court-flight.js";
+import { showChanges } from "./center-stage.js";
 import { drawPagePart } from "./draw-page-part.js";
 import { readyCourt } from "./wall-picture.js";
 
@@ -22,7 +24,7 @@ const wall = () => byId("court");
 const floorShown = () => (innerHeight > 480 && innerWidth > 760 ? 0.045 : 0.015);
 
 // On a small screen the top corners make way for the wall. The same sizes are in style.css.
-const cramped = matchMedia("(max-height: 480px), (max-width: 760px) and (max-height: 700px)");
+const cramped = matchMedia("(max-height: 620px), (max-width: 760px) and (max-height: 700px)");
 const SMALLEST = 0.6; // how far the people may shrink to fit
 
 // Works out where to stand, so that everything carved fits between the columns, and where on the screen it goes.
@@ -37,10 +39,10 @@ function measure() {
   page.style.removeProperty("--stand");
   if (spare() < 0) {
     const tall = parseFloat(getComputedStyle(page).getPropertyValue("--stand"));
-    const rows = [...page.querySelectorAll(".register")].reduce(
-      (sum, { style }) => sum + Number(style.getPropertyValue("--tallest")),
-      0,
-    );
+    const rows = [...page.querySelectorAll(".register, #waysout")].reduce((sum, row) => {
+      const share = Number(getComputedStyle(row).getPropertyValue("--share")) || 1;
+      return sum + Number(row.style.getPropertyValue("--tallest")) * share;
+    }, 0);
     page.style.setProperty("--stand", Math.max(tall * SMALLEST, tall + spare() / Math.max(1, rows)) + "px");
   }
   page.style.setProperty("--lifted", clamp(spare() * 0.45, 0, 200) + "px");
@@ -97,14 +99,17 @@ export function keepWallFresh() {
   }, 400);
 }
 
-// Finishes in front of the wall. Says whether you got there, because you can turn back on the way.
+// The top corners come back once you're out of the scribe's door.
+export const leftTheScribe = () => !turn.at && document.body.classList.remove("at-the-scribe");
+
+// Finishes in front of the wall, from the Nile or from above the rooms of the palace. Says whether you got there, because you can turn back on the way.
 export async function flyIn() {
-  document.body.classList.remove("at-stones");
+  leftTheScribe();
   document.body.classList.add("at-court");
   carveIntoWall();
   showPage(false);
-  await flyToCourt();
-  if (!atTheWall() || inTheAir()) {
+  await Promise.all([flyToCourt(), comeDown()]);
+  if (!atTheWall() || inTheAir() || awayInPalace()) {
     return false;
   }
   showPage(true);
@@ -119,11 +124,18 @@ export function leavePage() {
   showWriting(true);
 }
 
+// The camera is about to turn away from the wall, but you are still at court.
+export function turnAway() {
+  leavePage();
+  showPage(false);
+}
+
 export async function flyOut() {
-  document.body.classList.remove("at-stones");
+  leftTheScribe();
   await flyBack();
   if (!atTheWall()) {
     document.body.classList.remove("at-court"); // the names on the map come back once the map is there again
+    await showChanges(); // what was decided in front of the wall
   }
 }
 

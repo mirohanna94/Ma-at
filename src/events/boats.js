@@ -3,7 +3,7 @@
 // What really happened is decided when she sinks (src/rules/boats.js). It may have been the river, an old boat that nobody
 // mended, or a captain who sailed after dark, and he may lie about the last. His men and the divers know more than he says.
 import { note, shiftBond } from "../rules/chronicle.js";
-import { boatsKnown, fleet, goalName } from "../rules/boats.js";
+import { boatsKnown, fleet, goalName, isMended } from "../rules/boats.js";
 import { doDeed } from "../rules/feelings.js";
 import { comeBackLater, comeBackSurely, newGuest, onLater } from "../rules/later.js";
 import { receive } from "../rules/metals.js";
@@ -13,7 +13,7 @@ import { state } from "../rules/state.js";
 import { BOAT_NOTES, CAPTAIN, DIVERS, LATER, SUNK } from "../text/boats.js";
 import { CITIES } from "../text/cities.js";
 
-const HEAVY = ["gold", "copper"]; // what the river doesn't spoil
+const HEAVY = ["gold", "copper", "stone"]; // what the river doesn't spoil
 const RAISED = [0.4, 0.85];
 const DIVER_DROWNS = 0.2;
 const FEEDING = 2; // grain
@@ -31,6 +31,21 @@ const words = (facts) => (text) =>
     name === "to" ? goalName(facts.to) : CITY.includes(name) ? CITIES[facts[name]].n : (facts[name] ?? whole),
   );
 
+// What else was on board, in words: "0.5 copper and 1 linen".
+const list = (goods) =>
+  goods
+    .map(({ thing, n }) => `${n} ${thing}`)
+    .join(", ")
+    .replace(/, ([^,]*)$/, " and $1");
+function alsoLost({ also = [] }) {
+  const sank = also.filter(({ thing }) => HEAVY.includes(thing));
+  const spoiled = also.filter(({ thing }) => !HEAVY.includes(thing));
+  return (
+    (sank.length ? " " + SUNK.alsoSank.replace("{also}", list(sank)) : "") +
+    (spoiled.length ? " " + SUNK.alsoSpoiled.replace("{also}", list(spoiled)) : "")
+  );
+}
+
 const folkFeel = ({ home }, change) => {
   const city = state.cities[home];
   city.folk = Math.max(0, Math.min(100, city.folk + change));
@@ -43,8 +58,9 @@ export function boatIsMissed(queue) {
   if (!news || (state.away && state.away.king)) {
     return false;
   }
+  // Then the news stops being on its way, once the view has gone to where it happened (src/ui/land-news.js).
   delete state.fleet.news;
-  queue(boatHasSunk(news));
+  queue({ ...boatHasSunk(news), look: { sinks: news } });
   return true;
 }
 
@@ -67,6 +83,7 @@ export function boatHasSunk(facts) {
   const families = () => [
     {
       t: SUNK.feed,
+      unlike: "very grasping",
       ...costs("grain", FEEDING),
       f: () => {
         state.grain -= FEEDING;
@@ -87,6 +104,7 @@ export function boatHasSunk(facts) {
     },
     {
       t: SUNK.nothing,
+      unlike: "very gentle",
       f: () => {
         shiftBond(facts.home, -5);
         doDeed("You had nothing to say to the families of the men who drowned", { mercy: -2, bread: -1 });
@@ -95,11 +113,14 @@ export function boatHasSunk(facts) {
       },
     },
   ];
+  const [drowned, goods] = SUNK.asks;
+  const waiting = facts.thing === "stone" ? { ...goods, t: SUNK.whoWaits, text: SUNK.builders } : goods;
+  const asks = heavy ? [drowned, waiting] : [drowned];
   return withQuestions({
     who: "vizier",
     mood: "hurt",
-    text: say(heavy ? SUNK.open : SUNK.ruined),
-    asks: SUNK.asks.slice(0, heavy ? 2 : 1).map((ask) => ({ ...ask, t: say(ask.t), text: say(ask.text) })),
+    text: say(SUNK[(heavy ? "open" : "ruined") + (facts.saved ? "InTime" : "")]) + alsoLost(facts),
+    asks: asks.map((ask) => ({ ...ask, t: say(ask.t), text: say(ask.text) })),
     opts: heavy
       ? [
           {
@@ -157,6 +178,7 @@ function captainSpeaks(facts) {
     },
     {
       t: CAPTAIN.punish,
+      unlike: "very gentle",
       f: () => {
         judged(facts, "punished");
         doDeed("You sent the captain of the " + facts.boat + " to cut stone", { mercy: -2 });
@@ -171,14 +193,17 @@ function captainSpeaks(facts) {
     f: () => {
       mended = true;
       state.grain -= 1;
-      fleet().boats.forEach((boat) => (boat.mended = state.turn));
+      fleet().boats.forEach(isMended);
       return { ...reply(mood, CAPTAIN.mended), opts: verdicts() };
     },
   };
   return withQuestions({
     who: guest,
     mood,
-    text: say((timid ? CAPTAIN.timid : CAPTAIN.brave) + CAPTAIN[lies ? "river" : facts.cause]),
+    text: say(
+      (timid ? CAPTAIN.timid : CAPTAIN.brave) +
+        CAPTAIN[lies ? "river" : facts.cause === "old" && facts.warned ? "warned" : facts.cause],
+    ),
     asks: [
       { t: men.t, ...men[saw], who: man },
       { ...lived, text: say(lived.text) },
@@ -225,8 +250,18 @@ onLater({
   "boat-divers": (facts) => {
     const say = words(facts);
     const share = RAISED[0] + random() * (RAISED[1] - RAISED[0]);
-    facts.found = Math.max(0.1, Math.round(facts.lost * share * 10) / 10);
-    receive(facts.thing, facts.found, facts.to);
+    const parts = facts.thing === "stone" ? 100 : 10; // whole blocks, or whole bars
+    facts.found = Math.max(1 / parts, Math.round(facts.lost * share * parts) / parts);
+    if (facts.thing === "stone") {
+      state.stone = Math.round((state.stone + facts.found) * 100) / 100;
+    } else {
+      receive(facts.thing, facts.found, facts.to);
+      for (const { thing, n, to } of facts.also || []) {
+        if (HEAVY.includes(thing)) {
+          receive(thing, Math.round(n * share * 10) / 10, to);
+        }
+      }
+    }
     note(say(BOAT_NOTES.raised), "good");
     const drowned = random() < DIVER_DROWNS;
     const innocent = facts.cause !== "night";
@@ -245,6 +280,7 @@ onLater({
                 ? [
                     {
                       t: DIVERS.wrongly,
+                      unlike: "very guarded",
                       f: () => {
                         release(facts);
                         // His wife was going to ask for him.
@@ -450,8 +486,9 @@ onLater({
             lose("gold", 1);
             folkFeel(facts, -4);
           },
-          costs("gold", 1),
+          {}, // so that there is always something to answer
         ],
+        [lines.nothing, lines.sailed, () => folkFeel(facts, -4)],
       ]),
     };
   },

@@ -7,12 +7,16 @@ Math.random = () => (dice = (dice * 16807) % 2147483647) / 2147483647;
 
 const { newGame } = await import("../src/rules/new-game.js");
 const { giveOrders } = await import("../src/rules/changed-orders.js");
-const { canWalkThePalace, goInto, placeName } = await import("../src/events/palace.js");
+const { canWalkThePalace, goInto, paintedIn, placeName, placeSign, whatIsIn } =
+  await import("../src/events/palace.js");
 const { ROOM_WALLS } = await import("../src/text/rooms.js");
 const { PALACE } = await import("../src/text/palace.js");
-const { PALACE_VIEWS } = await import("../src/assets/palace-places.js");
+const { ROOMS } = await import("../src/map/palace-spot.js");
+const { PAINTED_ROOMS } = await import("../src/text/rooms.js");
 const stateModule = await import("../src/rules/state.js");
 const now = () => stateModule.state;
+
+const { palace, SLOTS } = await import("../src/palace/store.js");
 
 const PLACES = Object.keys(PALACE);
 
@@ -28,9 +32,15 @@ function reads(scene) {
   scene.opts?.forEach((option) => assert.doesNotMatch(option.t + (option.sub || ""), /undefined|\{/));
 }
 
-test("every place is in both pictures of the palace", () => {
-  for (const { places } of Object.values(PALACE_VIEWS)) {
-    assert.deepEqual(Object.keys(places).sort(), [...PLACES].sort());
+test("every room of the 3D palace is used for something, and has a painting", () => {
+  for (const room in ROOMS) {
+    const what = whatIsIn(room);
+    assert.ok(placeName(what) && placeSign(what), room);
+    assert.ok(Object.values(ROOM_WALLS).includes(PAINTED_ROOMS[paintedIn(room)]), room);
+  }
+  assert.deepEqual(Object.keys(palace().rooms), SLOTS);
+  for (const place of PLACES.filter((name) => name !== "throne")) {
+    assert.ok(PAINTED_ROOMS[place], place);
   }
 });
 

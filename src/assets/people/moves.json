@@ -1,0 +1,1 @@
+{"rate":30,"moves":{"stand":{"at":0,"frames":79,"loop":true,"speed":0.01},"stand2":{"at":12482,"frames":78,"loop":true,"speed":0.009},"walk":{"at":24806,"frames":35,"loop":true,"speed":1.186},"run":{"at":30336,"frames":24,"loop":true,"speed":2.911}}}

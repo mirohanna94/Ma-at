@@ -1,4 +1,4 @@
-// Models for making linen: flax in the field, sheaves, the pool it soaks in, looms, cloth on the grass and folded bales.
+// Models for making linen: flax in the field, sheaves, the pool it soaks in, looms and cloth on the grass.
 import { ball, cone } from "./round-shapes.js";
 import { box, cylinder, placeShape } from "./shapes.js";
 
@@ -53,6 +53,15 @@ export const LINEN_BUILDERS = {
       box(0.025, 0.05, 0.42, "#a4693a", 0.12, 0.095, 0),
     ],
   },
+  // A few sticks and some thread, for a child who wants to weave too.
+  childsWeaving: {
+    parts: () => [
+      box(0.3, 0.02, 0.02, "#8d5a30", 0, 0, 0.11),
+      box(0.3, 0.02, 0.02, "#8d5a30", 0, 0, -0.11),
+      ...[-0.09, -0.045, 0, 0.045, 0.09].map((x) => box(0.008, 0.008, 0.22, "#f1e6c8", x, 0.018, 0)),
+      box(0.2, 0.012, 0.09, "#e9dcba", 0, 0.02, 0.06),
+    ],
+  },
   standingLoom: {
     parts: () => [
       ...[-0.27, 0.27].map((x) => box(0.045, 0.78, 0.045, WOOD, x)),
@@ -65,13 +74,5 @@ export const LINEN_BUILDERS = {
   clothOnGrass: {
     parts: () => [box(1.15, 0.012, 0.24, CLOTH_SHADE), box(1.12, 0.006, 0.2, CLOTH, 0, 0.011, 0)],
     flat: true,
-  },
-  linenBale: {
-    parts: () => [
-      box(0.26, 0.05, 0.19, CLOTH_SHADE),
-      box(0.25, 0.05, 0.18, CLOTH, 0, 0.05, 0),
-      box(0.26, 0.045, 0.185, CLOTH_SHADE, 0, 0.1, 0),
-      box(0.024, 0.15, 0.2, CORD),
-    ],
   },
 };

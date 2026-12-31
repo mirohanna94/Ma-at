@@ -1,8 +1,19 @@
 // Caravans and what they bring home.
+import {
+  cedarFor,
+  papyrusIsFine,
+  scribesLabelJars,
+  seasonsToByblos,
+  wineIsWorth,
+  winemakersAtWork,
+} from "../guilds/benefits.js";
+import { addHorses } from "../horses/horses.js";
+import { horsesBought } from "../horses/scenes.js";
 import { comeBackLater } from "./later.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "./chronicle.js";
 import { FACTIONS } from "./factions.js";
 import { answer } from "./family.js";
+import { papyrus, round, SCRIBES_USE } from "./papyrus.js";
 import { pick, random } from "./random.js";
 import { wetQuays } from "./river.js";
 import { state } from "./state.js";
@@ -15,11 +26,61 @@ const CARAVAN_GOODS = {
   wine: [3, "wine"],
   linen: [2, "linen"],
   cedar: [3, "cedar"],
+  horses: [3, "horses"], // only to buy
 };
 
 // Wenamun’s prince at Byblos kept him waiting, and wanted to be paid first.
 const FOR_CEDAR =
   "Then it’s Byblos, Pharaoh, and I’ll have to sit on that beach again. They fell the trees in the winter and float them down to us tied together like rafts, and no prince there has ever hurried because an Egyptian asked him to. But there’s nothing else that you can build a good boat from.";
+
+const WITH_BOATMEN =
+  " I’ll take one of your boatmen with me this time. They’ve been going back and forth to that prince for so long that he sends them his daughter’s cakes, and he’s ashamed to ask them for what he asks me.";
+const usual = (item) => CARAVAN_GOODS[item][0] + 1;
+// What it brings home for what it takes along. Wine that a guild has made buys more of anything.
+export const willBring = (item, paidIn) =>
+  Math.round(
+    (item === "cedar" ? cedarFor(usual(item)) : usual(item)) * (paidIn === "wine" ? wineIsWorth() : 1),
+  );
+
+const FOR_GUILD_WINE = {
+  any: "Your winemakers’ jars, Pharaoh? I can find somebody who wants those before I’ve got the donkeys through the gate. They don’t haggle over it any more, and I miss that a little. What would you like me to bring back?",
+  labelled:
+    "The ones with the scribe’s writing on the shoulder, Pharaoh? There’s a man at Tyre who can’t read a word of it, and he pays me more because it’s there, and then he asks me what it says. I’ve never told him that I can’t read either. What would you like me to bring back?",
+};
+const whatFor = (item) =>
+  item === "wine" && winemakersAtWork()
+    ? FOR_GUILD_WINE[scribesLabelJars() ? "labelled" : "any"]
+    : "I can find somebody who wants that. What would you like me to bring back for it?";
+// Cedar comes by sea, and the rest on donkeys.
+const seasonsFor = (item) => (item === "cedar" ? seasonsToByblos() : 2);
+export const homeIn = (item) => ["next season", "in two seasons"][seasonsFor(item) - 1];
+
+// What the prince of Byblos takes for a load of cedar. Wenamun gave him five hundred rolls. The scribes keep what they need.
+export const CEDAR_COSTS = { gold: CARAVAN_GOODS.gold[0], papyrus: 5 };
+export const cedarComing = () => (state.caravan?.k === "cedar" ? state.caravan : null);
+export const cedarFromByblos = () => willBring("cedar");
+export const canSendForCedar = (goods) =>
+  !state.caravan &&
+  (goods === "papyrus"
+    ? papyrusIsFine() && papyrus().n >= CEDAR_COSTS.papyrus + SCRIBES_USE
+    : state[goods] >= CEDAR_COSTS[goods]);
+export function sendForCedar(goods) {
+  if (!canSendForCedar(goods)) {
+    return;
+  }
+  if (goods === "papyrus") {
+    papyrus().n = round(papyrus().n - CEDAR_COSTS.papyrus);
+  } else {
+    state[goods] -= CEDAR_COSTS[goods];
+  }
+  state.caravan = { k: "cedar", n: cedarFromByblos(), t: seasonsToByblos(), from: goods };
+}
+
+const PAPYRUS_FOR_CEDAR =
+  "Is that the guild’s, Pharaoh? Let me feel it. Oh, that’s lovely. He’s got a whole room of our old letters at Byblos, and he runs his thumb down every sheet before he says a word about trees. I’ve seen him turn down gold because it was a hot day. He’s never turned down this.";
+
+const FOR_HORSES =
+  "Horses, Pharaoh? Then it’s Gaza, and a man there who lies about their teeth, so I’ll take my wife’s brother along, who doesn’t say much and looks at their feet. I’ll walk home beside them. The donkeys are going to be offended, and they’ll let me know it for a month.";
 
 function whoBoughtRope(faction) {
   return answer(
@@ -58,7 +119,7 @@ export function visitTrader() {
         text: "Life and health to you, Pharaoh. I’ve got forty donkeys in the yard who’ve done nothing for a month except eat, so I’d like to get them on the road. What have you got more of than you need?",
         opts: [
           ...Object.keys(CARAVAN_GOODS)
-            .filter((item) => item !== "cedar" && state[item] >= CARAVAN_GOODS[item][0])
+            .filter((item) => !["cedar", "horses"].includes(item) && state[item] >= CARAVAN_GOODS[item][0])
             .map((item) => ({
               t:
                 item === "gold"
@@ -67,35 +128,45 @@ export function visitTrader() {
               sub: "Costs " + CARAVAN_GOODS[item][0] + " " + item,
               f: () => ({
                 mood: "calm",
-                text: "I can find somebody who wants that. What would you like me to bring back for it?",
+                text: whatFor(item),
                 opts: Object.keys(CARAVAN_GOODS)
                   .filter((item2) => item2 !== item)
                   .map((item2) => ({
                     t: item2[0].toUpperCase() + item2.slice(1) + ".",
-                    sub:
-                      "About " +
-                      (CARAVAN_GOODS[item2][0] + 1) +
-                      " " +
-                      item2 +
-                      ", in two seasons, if they come back",
+                    sub: `About ${willBring(item2, item)} ${item2}, ${homeIn(item2)}, if they come back`,
                     f: () => {
                       state[item] -= CARAVAN_GOODS[item][0];
                       state.caravan = {
                         k: item2,
-                        n: CARAVAN_GOODS[item2][0] + 1,
-                        t: 2,
+                        n: willBring(item2, item),
+                        t: seasonsFor(item2),
                         from: item,
                       };
                       return answer(
                         "pleased",
                         item2 === "cedar"
-                          ? FOR_CEDAR
-                          : "Then we’ll load tonight and leave while it’s still cool. I’ve told my wife where everything is, as I always do, and she’s told me not to be so gloomy about it.",
+                          ? FOR_CEDAR + (cedarFor(usual(item2)) > usual(item2) ? WITH_BOATMEN : "")
+                          : item2 === "horses"
+                            ? FOR_HORSES
+                            : "Then we’ll load tonight and leave while it’s still cool. I’ve told my wife where everything is, as I always do, and she’s told me not to be so gloomy about it.",
                       );
                     },
                   })),
               }),
             })),
+          ...(papyrusIsFine()
+            ? [
+                {
+                  t: "The guild’s best papyrus. Take it to Byblos, for cedar.",
+                  sub: `Costs ${CEDAR_COSTS.papyrus} papyrus, for about ${cedarFromByblos()} cedar ${homeIn("cedar")}, if they come back`,
+                  ok: () => canSendForCedar("papyrus"),
+                  f: () => {
+                    sendForCedar("papyrus");
+                    return answer("pleased", PAPYRUS_FOR_CEDAR);
+                  },
+                },
+              ]
+            : []),
           {
             t: "Nothing. Has anyone asked you about me?",
             f: () => {
@@ -165,6 +236,7 @@ export function caravansReturn() {
         },
         {
           t: "Then what use are you?",
+          unlike: "very gentle",
           f: () => {
             recordDeed("scorn");
             return answer(
@@ -179,8 +251,12 @@ export function caravansReturn() {
   }
   const trouble = chance > 0.82;
   const brought = caravan.n + (trouble ? Math.ceil(caravan.n * 0.6) : 0);
-  state[caravan.k] = (state[caravan.k] || 0) + brought;
-  note("The caravan came home with " + brought + " " + caravan.k + ".", "good");
+  if (caravan.k === "horses") {
+    horsesBought(addHorses(brought));
+  } else {
+    state[caravan.k] = (state[caravan.k] || 0) + brought;
+    note("The caravan came home with " + brought + " " + caravan.k + ".", "good");
+  }
   if (trouble && !state.know.sieve && random() < 0.5) {
     state.know.sieve = 1;
     queueScene({

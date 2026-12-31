@@ -9,7 +9,11 @@ import { PRIEST_PLEADS } from "../src/text/old-temple.js";
 
 const FOLDER = "src/movement/jobs/";
 const code = readdirSync(FOLDER).map((file) => readFileSync(FOLDER + file, "utf8"));
-const models = ["src/art/job-models.js", "src/art/river-life-models.js"]
+// These people come by themselves.
+const visitors = ["worship", "mourners"].map((name) => readFileSync(`src/movement/${name}.js`, "utf8"));
+const models = ["job", "river-life", "yard", "packed", "carving"]
+  .map((name) => `src/art/${name}-models.js`)
+  .concat("src/art/small-blocks.js", "src/art/craft-models.js")
   .map((file) => readFileSync(file, "utf8"))
   .join("\n");
 
@@ -19,7 +23,7 @@ test("every thing that the jobs put on the map has a model", () => {
   );
   assert.ok(names.size > 40);
   for (const name of names) {
-    assert.ok(models.includes(`  ${name}: {`) || models.includes(`"${name}"`), name);
+    assert.ok(models.includes(`  ${name}: `) || models.includes(`"${name}"`), name);
   }
 });
 
@@ -36,7 +40,7 @@ const VOICES = Object.entries(MAP_VOICES).flatMap(([place, lines]) =>
 test("everybody who calls out from the map is really drawn there", () => {
   for (const { place } of [...VOICES, { place: "old" }]) {
     assert.ok(
-      code.some((text) => text.includes(`speaksFrom("${place}"`)),
+      [...code, ...visitors].some((text) => text.includes(`speaksFrom("${place}"`)),
       place,
     );
   }

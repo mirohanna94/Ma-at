@@ -8,6 +8,7 @@ import { remembers } from "./city-moods.js";
 import { cheerEveryone } from "./moods.js";
 import { pick, random } from "./random.js";
 import { state } from "./state.js";
+import { stillServes } from "./upkeep.js";
 import { godOf } from "./temples.js";
 import { fitWorkers } from "./work.js";
 import { CITIES } from "../text/cities.js";
@@ -397,6 +398,7 @@ function askAboutTheGod(siteId) {
       },
       {
         t: "Everyone who can’t walk.",
+        unlike: "very harsh",
         f: then(
           answer(
             "pleased",
@@ -551,6 +553,7 @@ function abandonCity(how) {
       },
       {
         t: "Hang it in the hall, where I’ll have to see it.",
+        unlike: "very guarded",
         f: () => {
           recordDeed("heard", 1);
           comeBackLater("may-i-borrow-the-key", 9, { city: cityIndex });
@@ -617,6 +620,7 @@ export function visitRuins(cityIndex) {
   const parts = [];
   const comeBack = {
     t: "Come back with me.",
+    unlike: "very harsh",
     f: () => {
       recordDeed("mercy", 1);
       city.empty = 1;
@@ -654,6 +658,7 @@ export function visitRuins(cityIndex) {
   if (!city.picked) {
     parts.push({
       t: "Take the good stone. Nobody’s using it.",
+      unlike: "very devout",
       sub: "Brings 9 stone",
       f: () => {
         city.picked = 1;
@@ -705,5 +710,7 @@ export function visitRuins(cityIndex) {
 }
 
 export function wetQuays() {
-  return state.built.filter((building) => building.type === "quay" && siteHasWater(building.at)).length;
+  return state.built.filter(
+    (building) => building.type === "quay" && siteHasWater(building.at) && stillServes(building),
+  ).length;
 }
