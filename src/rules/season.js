@@ -58,7 +58,7 @@ import { feelingsPassSeason } from "./feelings.js";
 import { grownChildrenPassSeason } from "./grown-children.js";
 import { askWhoGoesHungry } from "./hunger.js";
 import { landPassesSeason } from "./land.js";
-import { changeOfHeart, oathProgress, wineAndVineyards } from "./king.js";
+import { oathProgress, wineAndVineyards } from "./king.js";
 import { stoneWaitsForTheFlood } from "../events/before-the-flood.js";
 import { acaciaIsWantedTwice } from "../events/acacia-wanted.js";
 import { harbourPassSeason } from "./harbour-season.js";
@@ -102,6 +102,7 @@ import { sicknessPasses } from "./sickness.js";
 import { staffPassSeason } from "./staff.js";
 import { state } from "./state.js";
 import { swearInFrontOfTheCourt } from "./swearing.js";
+import { visionInTheNight } from "./visions.js";
 import { tasterDiesInstead, tasterPassesSeason } from "./taster.js";
 import { godsPassSeason } from "./temples.js";
 import { guildsIntroduceThemselves, stoneNeeded, townsPassSeason } from "./towns.js";
@@ -437,7 +438,7 @@ export function passSeason() {
     familiesPassSeason();
     stablePassesSeason(stoneUsed > 0);
   }
-  changeOfHeart();
+  visionInTheNight();
   changeIsNoticed();
   deedsFade();
   guildsIntroduceThemselves();

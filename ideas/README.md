@@ -87,7 +87,7 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
 | [Hidden gods](hidden-gods/) | People at court pray to a god of their own and may hide it, every god has three sides, two gods can quarrel in one city, and you can ban one | Asked for (2026-12-30). Rules, words and the quarrels on the map built on a branch: `src/gods/beliefs.js`, `src/quarrels/` |
 | [People at night](day-and-night/) | At dusk they walk home or sit by a fire, and at dawn they come back | Approved (2026-12-31). In the game: `src/movement/going-home.js` |
 | [Who sees the pharaoh](who-sees-pharaoh/) | People wait at the door as faces in stone instead of popping up, and you see them or leave them to the vizier or the queen | Approved (2026-12-30). In the game: `src/audience/` |
-| [Oaths, and who your pharaoh is](oaths/) | What you do changes your pharaoh's own sliders, the sliders decide what you can say, and one day the oath | Deeds: approved, in the game: `src/rules/nature.js`. Answers: approved, in the game: `src/rules/what-you-would-say.js`. Oaths: a write-up only |
+| [Oaths, and who your pharaoh is](oaths/) | What you do changes your pharaoh's own sliders, the sliders decide what you can say, and one day the oath | Deeds: approved, in the game: `src/rules/nature.js`. Answers: approved, in the game: `src/rules/what-you-would-say.js`. A vision that offers another oath: approved, in the game: `src/rules/visions.js`. More oaths: a write-up only |
 
 ## Decided for the whole game
 

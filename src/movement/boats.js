@@ -1,7 +1,7 @@
 // The river boats, the army's boats and the king's barge.
 import { BLOCK_BUILDERS } from "../art/small-blocks.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { sailPace, underSail } from "../art/sails.js";
+import { underSail } from "../art/sails.js";
 import { CARGO_DECK } from "../art/sailing-boats.js";
 import { addMesh, models, paintedMaterial } from "../art/shapes.js";
 import { citySpot, oldCitySpot } from "../art/spots.js";
@@ -14,7 +14,8 @@ import { createBarge } from "./barge.js";
 import { reachOfView, view, viewGoal } from "./camera.js";
 import { drawOars } from "./metal-boats.js";
 import { mayGoOn } from "./river-shows.js";
-import { bargeSails, headingOf, hullSize, passes, sail } from "./river-traffic.js";
+import { bargeSails, headingOf, hullSize, passes } from "./river-traffic.js";
+import { sailsOn } from "./sail-stops.js";
 import { midStream } from "../map/island.js";
 import { followingBarge } from "./voyage.js";
 import { state } from "../rules/state.js";
@@ -45,8 +46,9 @@ export function animateRiverBoats(seconds, time) {
     const way = Math.sign(userData.v);
     const forStone = !!boatCargo[index] && index < stoneBoats().length;
     const [long, wide] = hullSize(forStone ? "cedarBoat" : "felucca", boat.scale.x);
-    const speed = userData.v * sailPace(index) * mayGoOn(index, userData.x, userData.v);
-    const ship = sail("river" + index, { x: userData.x, speed, long, wide, seconds });
+    const speed = userData.v * mayGoOn(index, userData.x, userData.v);
+    const mayStop = !forStone || way > 0; // she's rowed down to the sea, with her sail stowed
+    const ship = sailsOn("river" + index, { x: userData.x, speed, long, wide, seconds, mayStop });
     userData.x = ship.x;
     boat.position.set(
       userData.x,
@@ -66,12 +68,12 @@ export function animateRiverBoats(seconds, time) {
       const kind = forStone ? "cedarBoat" : "felucca";
       manBoat(kind, "river" + index, index, x, y, z, boat.rotation.y, boat.scale.x);
     }
-    boat.geometry = models[underSail("felucca", index)];
+    boat.geometry = models[underSail("felucca", "river" + index)];
     if (boatCargo[index]) {
       // The quarry's stone goes north on cedar boats, which come back for more under sail.
       const north = userData.v < 0;
       if (forStone) {
-        boat.geometry = north ? models.cedarBoatRowing : models[underSail("cedarBoat", index)];
+        boat.geometry = north ? models.cedarBoatRowing : models[underSail("cedarBoat", "river" + index)];
       }
       boatCargo[index].visible = forStone && north;
     }
@@ -136,6 +138,7 @@ export function animateArmyBoats(seconds, time) {
         riverZ(lag) + midStream(lag) + (index % 2 ? 0.3 : -0.3),
       );
       boat.rotation.y = Math.PI / 2;
+      boat.geometry = models[underSail("felucca", "army" + index)];
       boat.visible = lag < RIVER_END;
       if (boat.visible) {
         noteBoat("felucca", lag, boat.position.z, Math.PI / 2, boat.scale.x);

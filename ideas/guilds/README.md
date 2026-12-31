@@ -364,10 +364,18 @@ idea a lot"). Without one people make papyrus on the bank. With one the reeds go
 
 - **Sails** (`src/art/sails.js`): they depend only on there being a whole guild in a city that stands. Sending the weavers to
   other work for a season changes nothing, and a school isn't enough.
-- **Changing them** (asked for on 2026-12-31: "Have them be taken down and new ones put up"): the crew lower the yard, roll up the
-  old sail and let it down through a hatch, bring up the new one and haul it up. It takes 17 seconds on each boat, in four groups that
-  begin 3.5 seconds apart, and a boat only drifts while her sail is down. The crew are in `src/movement/sail-crews.js`, and sit in
-  the bow the rest of the time. Without the guild it goes the other way.
+- **Changing them** (asked for on 2026-12-31: "Have them be taken down and new ones put up", and then "it'll be better done while boat
+  is docked / One by one they all do it whenever they make a stop at that guild's town"): each boat keeps its old sail, and its old
+  pace, until it comes by the weavers' town. There it crosses to the town's bank and ties up, the crew let the sail down, roll up the
+  old one and let it down through a hatch, bring up the new one and haul it up, and she sails on
+  (`src/movement/sail-stops.js`, `src/movement/sail-crews.js`). It takes 17 seconds at the bank. Only one boat does so at a time, and
+  the others sail past and stop when they come by again. While the pharaoh looks elsewhere, a boat that passes the town has its new
+  sail when it comes into view. Without the guild, the boats go back to patched sails at the same town. The rules don't wait for any
+  of this: loads are faster from the season in which there's a guild. A boat whose load doesn't go past the town gets its new sail
+  before her next voyage.
+- **Every pole of a felucca stays up.** In the first clips the slanted yard came down with the sail, and it looked as if the mast
+  did ("still looks like mast", 2026-12-31). Now only the cloth moves: it slides down the yard to the bow, and the new sail is hauled
+  up the same way. The mast is thicker and darker too. Cedar boats still lower their level upper yard along the mast.
 - **Smooth linen** (asked for the same day: the sails "sometimes look super blocky"): sails were made of a few large flat pieces,
   each with one shade. Now they bend smoothly, and the shader sews the lengths, edges and patches (`src/art/sail-cloth.js`). The
   yards have the same length for both sails, so an old sail looks small on them.

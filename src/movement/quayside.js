@@ -2,6 +2,7 @@
 // their heads. If the pharaoh changes what goes on her (src/rules/loading.js), they carry it off again, or bring something
 // else. When the month is over she leaves (metal-boats.js).
 import { putThing } from "../art/river-life-models.js";
+import { underSail } from "../art/sails.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { CITY_SPOTS, riverZ } from "../map/geography.js";
 import { boatOf, sailIsTorn } from "../rules/boats.js";
@@ -202,8 +203,8 @@ export function animateLoading(boat, seconds, time) {
   const z = riverZ(ship.x) + ship.d;
   const y = waterTop() + Math.sin(time * 1.4 + id * 2) * 0.015 - lowWhenWorn(own);
   const turn = headingOf(ship, quay.way ?? 1);
-  const underSail = own && sailIsTorn(own) ? "cedarBoatTorn" : "cedarBoat";
-  putThing(quay.tying === undefined ? underSail : "cedarBoatTiedUp", ship.x, y, z, turn, CEDAR_SIZE);
+  const comesAs = underSail(own && sailIsTorn(own) ? "cedarBoatTorn" : "cedarBoat", "quay of " + id);
+  putThing(quay.tying === undefined ? comesAs : "cedarBoatTiedUp", ship.x, y, z, turn, CEDAR_SIZE);
   const [sin, cos] = [Math.sin(turn), Math.cos(turn)];
   quay.settling = Math.min(1, (quay.settling ?? 1) + seconds / SETTLES);
   quay.aboard.forEach((thing, index) => {
