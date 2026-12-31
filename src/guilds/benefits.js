@@ -45,16 +45,24 @@ export const acaciaCanBeBoats = () => guildsOf("woodcutters").some(isWholeGuild)
 // Only what the guild makes is fine enough for anybody abroad to want it.
 export const papyrusIsFine = () =>
   guildsOf("papyrusmakers").some((guild) => isWholeGuild(guild) && strengthOf(guild) > 0);
+// For as long as there's a weavers' guild, every boat on the river has a big whole sail, whatever the weavers are sent to do this
+// season. The sails are up already. How they look is in src/art/sails.js.
+export const sailsAreFine = () =>
+  guildsOf("weavers").some(
+    (guild) => isWholeGuild(guild) && !state.cities[guild.city].dead && !state.cities[guild.city].held,
+  );
 // Weavers cut a sail so that nothing is wasted.
 const LESS_CLOTH = 0.5;
-export const linenForSail = (usual) =>
-  guildsOf("weavers").some((guild) => isWholeGuild(guild) && strengthOf(guild) > 0)
-    ? usual * LESS_CLOTH
-    : usual;
+export const linenForSail = (usual) => (sailsAreFine() ? usual * LESS_CLOTH : usual);
+// What a boat with a good sail does in a season, where 1 is what she does with a patched one.
+const MORE_JOURNEYS = 1.25;
+export const journeysWithSails = () => (sailsAreFine() ? MORE_JOURNEYS : 1);
+// The ship from Byblos is home in one season and not in two.
+export const seasonsToByblos = () => (sailsAreFine() ? 1 : 2);
 // They know the people at Byblos too, and get more cedar for the same price.
 const MORE_CEDAR = 0.5;
 export const cedarFor = (usual) => Math.round(usual * (1 + MORE_CEDAR * Math.min(1, guildPower("boatmen"))));
-export const boatsAreFaster = () => guildPower("boatmen") >= 0.5;
+export const boatsAreFaster = () => guildPower("boatmen") >= 0.5 || sailsAreFine();
 
 // Builders look after the canals as well, but not while they're building or cutting stone.
 const canalsKept = () =>

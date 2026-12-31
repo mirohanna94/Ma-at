@@ -657,6 +657,38 @@ const jobs = {
     handA.set(-0.03, 0.44, 0.2 - pull);
     handB.set(0.04, 0.42, 0.13 - pull);
   },
+  // Hauls a yard up, hand over hand, with a rope that comes down from the mast in front.
+  hoist(time) {
+    const pull = (1 + Math.sin(time)) / 2;
+    brace(0.07);
+    pose.fists = true;
+    pose.hip.y = STANDING_HIP - 0.035 * Math.abs(Math.cos(time));
+    pose.bend = 0.04 + 0.16 * Math.abs(Math.cos(time));
+    pose.nod = -0.35;
+    handA.set(-0.02, lerp(0.36, 0.72, pull), lerp(0.17, 0.2, pull));
+    handB.set(0.02, lerp(0.72, 0.36, pull), lerp(0.2, 0.17, pull));
+  },
+  // Lets it down again, leaning back against the weight, and looks up at it.
+  payOut(time) {
+    const pull = (1 + Math.sin(time)) / 2;
+    brace(0.1);
+    pose.fists = true;
+    pose.bend = -0.16 + 0.04 * Math.sin(time * 2);
+    pose.nod = -0.3;
+    handA.set(-0.02, lerp(0.66, 0.42, pull), 0.24);
+    handB.set(0.02, lerp(0.42, 0.66, pull), 0.22);
+  },
+  // Lets something heavy down below the floor, or brings it up. `time` is 0 with it in front of the chest, 100 all the way down.
+  reachDown(time) {
+    const low = smooth(clamp(time / 100, 0, 1));
+    brace(0.05);
+    pose.fists = true;
+    pose.hip.y = STANDING_HIP - low * 0.17;
+    pose.bend = lerp(0.08, 1.05, low);
+    pose.nod = -0.1;
+    handA.set(-0.13, lerp(0.56, 0.05, low), lerp(0.2, 0.27, low));
+    handB.set(0.13, lerp(0.56, 0.05, low), lerp(0.2, 0.27, low));
+  },
   // Kneels in a small boat and paddles, now on one side and now on the other.
   paddle(time) {
     const side = Math.sin(time * 0.25) > 0 ? 1 : -1;

@@ -358,7 +358,11 @@ export function redInk(job, held = null) {
     const whyNot = cannotGo(held, job);
     lines = whyNot
       ? [whyNot]
-      : [`With ${page === WIDE ? groupName(held) : nameOf(held)}:`, ...comesTo(job, held)];
+      : [
+          // Papyrus also says what it buys, and there's no room for more.
+          ...(job === "scrolls" ? [] : [`With ${page === WIDE ? groupName(held) : nameOf(held)}:`]),
+          ...comesTo(job, held),
+        ];
   } else if (crews.length) {
     lines = asWritten(job);
     if (isGuildWork(job)) {

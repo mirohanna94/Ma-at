@@ -15,6 +15,7 @@ import { whatTheySay, whatTheyThink } from "./foremen.js";
 import { BLACK, dab, RED, setSigns, wetness, widthOf, words } from "./ink.js";
 import { Office, STEP } from "./office.js";
 import { makeBrush, NIB, overNib, Reach } from "./reach.js";
+import { papyrusIsFine } from "../guilds/benefits.js";
 import { Patch, Scroll, setPaper } from "./scroll.js";
 import {
   cannotGo,
@@ -437,6 +438,7 @@ function heapDone() {
   patches.heap.mesh.visible = false;
 }
 function write(index, more = {}) {
+  const fine = papyrusIsFine();
   scrolls[index].draw(
     sharp,
     pictures["papyrus.webp"],
@@ -445,8 +447,8 @@ function write(index, more = {}) {
         ? drawCities(ctx, { held, growing: heapOf, ...more })
         : drawWork(ctx, index, { held, ...more }),
     index === CITIES_SCROLL
-      ? {}
-      : { name: (ctx) => drawLabel(ctx, index), crest: (ctx) => drawCrest(ctx, index) },
+      ? { fine }
+      : { fine, name: (ctx) => drawLabel(ctx, index), crest: (ctx) => drawCrest(ctx, index) },
   );
   dirty = true;
 }

@@ -3,7 +3,9 @@ export const PAPYRUS_NOTES = {
   made: "{city} has made {made} papyrus. It’s on its way to the palace by boat.",
   good: "The crew of {city} has made papyrus for long enough to be good at it. The sheets are smooth now, and there are more of them.",
   best: "{city} has become known for its papyrus. Scribes in other cities have begun to ask for it by name.",
-  sold: "The palace had more papyrus than its scribes could use, so {spare} papyrus went abroad on a ship from Byblos. It brought in {gold} gold.",
+  sold: "The palace had more papyrus than its scribes could use, so the temples bought {spare} of it for their schoolboys. It brought in {gold} gold.",
+  soldAbroad:
+    "The palace had more papyrus than its scribes could use, so {spare} papyrus went abroad on a ship from Byblos. It brought in {gold} gold.",
   counting:
     "There’s papyrus again, and your scribes are back at the doors of the stores, writing everything down.",
   nothingGone: "Your scribes have counted the stores again, and hardly anything was missing.",
@@ -21,6 +23,11 @@ export const PAPYRUS_SHOP = {
   ],
   coming: "{things} on the way to the palace, {when}",
   gain: "+{things} a season",
+  // What it will buy. On a phone these have to fit on two short lines beside the signs on a scroll.
+  fewer: "Your scribes need 100 a season",
+  scribes: "Your scribes use 100, the rest is spare",
+  cedar: "Spare rolls buy {cedar} cedar beams",
+  gold: "Too rough to trade for cedar",
 };
 
 export const LOW = {

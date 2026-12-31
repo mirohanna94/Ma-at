@@ -18,7 +18,14 @@ import {
 } from "../rules/boats.js";
 import { withQuestions } from "../rules/questions.js";
 import { state } from "../rules/state.js";
-import { canSendForCedar, CEDAR_COSTS, cedarComing, cedarFromByblos, sendForCedar } from "../rules/trade.js";
+import {
+  canSendForCedar,
+  CEDAR_COSTS,
+  cedarComing,
+  cedarFromByblos,
+  homeIn,
+  sendForCedar,
+} from "../rules/trade.js";
 import { WORN } from "../text/boats.js";
 
 // Returns whether somebody has come to say so.
@@ -89,7 +96,7 @@ function whereToGetWood(who, wait, risk) {
   const unshaped = !canShape("acacia") && (state.acacia || 0) >= TO_MEND.acacia;
   const send = (goods, words) => ({
     t: words,
-    sub: `Costs ${CEDAR_COSTS[goods]} ${goods}, for about ${cedarFromByblos()} cedar in two seasons, if they come back`,
+    sub: `Costs ${CEDAR_COSTS[goods]} ${goods}, for about ${cedarFromByblos()} cedar ${homeIn("cedar")}, if they come back`,
     ok: () => canSendForCedar(goods),
     f: () => {
       sendForCedar(goods);

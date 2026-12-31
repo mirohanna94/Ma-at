@@ -72,3 +72,14 @@ export function roundBoats(x, z, room = 0.3) {
   }
   return inTheScene(place);
 }
+
+let manned = [];
+/** Says where a boat under sail is, so that her crew can be drawn (sail-crews.js). `number` is the one her sail goes by, and
+ * `name` is different for each boat. */
+export const manBoat = (kind, name, number, x, y, z, heading, size) =>
+  manned.push({ kind, name, number, x, y, z, heading, size });
+export function boatsUnderSail() {
+  const boats = manned;
+  manned = [];
+  return boats;
+}

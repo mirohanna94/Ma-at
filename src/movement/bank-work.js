@@ -129,6 +129,17 @@ export function bankWork(shop, along, whose = null) {
   };
 }
 
+// A guild that does its work somewhere else on the bank takes its ground along. With null it's back where it was.
+export function moveBankWork(place, x) {
+  if (x === null) {
+    Object.assign(place, place.before);
+    delete place.before;
+  } else {
+    place.before ??= { x: place.x, z: place.z };
+    Object.assign(place, { x, z: riverZ(x) + place.side * (fieldEdge(x) + BEYOND_THE_FIELDS) });
+  }
+}
+
 // Where wild animals have come into the fields, the ordinary work on that piece of the bank makes way for the people who run.
 let attacked = []; // { x, side, long }
 export const clearBank = (pieces) => (attacked = pieces.length ? [...attacked, ...pieces] : []);
@@ -148,9 +159,12 @@ export const roadUnsafe = (x, side) =>
 export const attackedAt = (x, side) =>
   attacked.some((piece) => piece.side === side && Math.abs(piece.x - x) < piece.long);
 
-export const bankWorkStandsOn = (x, side) =>
+// `except` is a place that may be close by, because the same people work there.
+export const bankWorkStandsOn = (x, side, except) =>
   attackedAt(x, side) ||
-  taken().some((place) => place.side === side && Math.abs(place.x - x) < HALF_WIDTH + 1.2);
+  taken().some(
+    (place) => place.id !== except?.id && place.side === side && Math.abs(place.x - x) < HALF_WIDTH + 1.2,
+  );
 
 // The ground that they need, as far back as the smiths' awnings, for whoever has to walk around it.
 export const bankWorkCovers = (x, z) =>

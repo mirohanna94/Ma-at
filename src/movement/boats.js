@@ -1,13 +1,14 @@
 // The river boats, the army's boats and the king's barge.
 import { BLOCK_BUILDERS } from "../art/small-blocks.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { sailPace, underSail } from "../art/sails.js";
 import { CARGO_DECK } from "../art/sailing-boats.js";
 import { addMesh, models, paintedMaterial } from "../art/shapes.js";
 import { citySpot, oldCitySpot } from "../art/spots.js";
 import { boatHeight, waterSurface } from "../art/water.js";
 import { clamp } from "../lib/maths.js";
 import { PALACE_QUAY_X, RIVER_END, riverZ, VIEW_MAX_X, VIEW_MIN_X } from "../map/geography.js";
-import { noteBoat, noteHull } from "./boats-afloat.js";
+import { manBoat, noteBoat, noteHull } from "./boats-afloat.js";
 import { bargeZ } from "./noticing.js";
 import { createBarge } from "./barge.js";
 import { reachOfView, view, viewGoal } from "./camera.js";
@@ -44,7 +45,7 @@ export function animateRiverBoats(seconds, time) {
     const way = Math.sign(userData.v);
     const forStone = !!boatCargo[index] && index < stoneBoats().length;
     const [long, wide] = hullSize(forStone ? "cedarBoat" : "felucca", boat.scale.x);
-    const speed = userData.v * mayGoOn(index, userData.x, userData.v);
+    const speed = userData.v * sailPace(index) * mayGoOn(index, userData.x, userData.v);
     const ship = sail("river" + index, { x: userData.x, speed, long, wide, seconds });
     userData.x = ship.x;
     boat.position.set(
@@ -60,10 +61,18 @@ export function animateRiverBoats(seconds, time) {
       boat.rotation.y,
       boat.scale.x,
     );
+    if (!forStone || way > 0) {
+      const { x, y, z } = boat.position;
+      const kind = forStone ? "cedarBoat" : "felucca";
+      manBoat(kind, "river" + index, index, x, y, z, boat.rotation.y, boat.scale.x);
+    }
+    boat.geometry = models[underSail("felucca", index)];
     if (boatCargo[index]) {
       // The quarry's stone goes north on cedar boats, which come back for more under sail.
       const north = userData.v < 0;
-      boat.geometry = forStone ? (north ? models.cedarBoatRowing : models.cedarBoat) : models.felucca;
+      if (forStone) {
+        boat.geometry = north ? models.cedarBoatRowing : models[underSail("cedarBoat", index)];
+      }
       boatCargo[index].visible = forStone && north;
     }
   });

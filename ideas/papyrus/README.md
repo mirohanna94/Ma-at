@@ -15,7 +15,8 @@ The first of the other city workshops, after gold and weapons.
 
 - **Making it.** Reeds must be worked while they're green, so a crew does everything beside its own city, and the finished rolls go by boat to the palace. Hermopolis is the best, and the weavers of Sais are good. The others learn.
 - **On the map.** Month 1 the reeds are cut, month 2 strips are laid and pressed, month 3 sheets dry in the sun, month 4 the rolls go down to a boat.
-- **Using it.** The scribes use 100 rolls a season. What the palace has no room for is sold to a ship from Byblos.
+- **Using it.** The scribes use 100 rolls a season. What the palace has no room for is sold. A guild's rolls go abroad, and
+  anybody else's to the temples, because they're too rough for Byblos.
 - **Running out.** Your father left enough for five seasons. The scribe warns you when there are two left. When it's gone, every number in the top corner gets a ~ and is only a guess, and the guess gets worse each season.
 - **Thieves.** While nobody writes, things go missing and nobody says so. Boats that are robbed aren't noticed either. When papyrus is back, the scribe counts again and tells you what's gone. It was the storekeeper, the boat captain, or everybody a little. The answers to three questions tell you which, and you can blame the wrong man. All of it comes back months later.
 - While there is papyrus, the scribes may also notice a high priest who steals, and point your spy at him.
