@@ -78,7 +78,7 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
 | [Canals](canals/) | A builders' guild digs canals that turn a dry city's land green, and mud fills them if nobody clears them | In the game: `src/canals/` |
 | [Orders on papyrus](orders-on-papyrus/) | Five papyrus scrolls round a scribe on an alabaster floor: the cities and their grain beside the orders you’re working on. The vizier writes the plan | Yes (2026-12-30). In the game: `src/scribe/`, in place of the four order stones |
 | [City land](city-land/) | Some cities have green land and some have dry, different in every game, so it matters whose people you take from the fields | Yes, with the scrolls (2026-12-30). In the game: `src/rules/city-land.js` |
-| [Mines that run dry](mines/) | Mines turn up around the desert and run out, and their roads are carried on or torn up | In the game: `src/mines/` |
+| [Mines that run dry](mines/) | Mines turn up around the desert and run out, and their roads are carried on or torn up. The miners’ guild says how long one will last, and may lie | In the game: `src/mines/`. The guild’s word is built and waiting for a yes |
 | [Day and night](day-and-night/) | A day of two and a half minutes on the map, with a gold evening, a short blue night and lamps in the towns | Approved (2026-12-30). In the game: `src/art/daylight.js`, `src/art/hours.js` |
 | [Who sees the pharaoh](who-sees-pharaoh/) | People wait at the door as faces in stone instead of popping up, and you see them or leave them to the vizier or the queen | Approved (2026-12-30). In the game: `src/audience/` |
 

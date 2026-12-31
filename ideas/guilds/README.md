@@ -186,6 +186,8 @@ These were shown and nobody objected, but only the ones marked as agreed were sa
   for them. Smiths make the best weapons. Soldiers win battles, guard the border and raid.
 - Miners from a guild are much better at it than ordinary people, enough that you feel it (Yousef's). Proposed: about twice the
   gold and copper from the same number of people, with about half as many deaths.
+- Only a miners' guild can say how long a mine will last, before a road is laid to it. A greedy master may lie (Yousef liked both):
+  see [Mines that run dry](../mines/README.md).
 - Weavers and stone carvers were missing from the list. Linen is wanted by five guilds, so weavers become a guild of their own.
   They need 5 logs of acacia for their looms, and 5 a year after that. Stone carvers belong to the artisans.
 - The last old master can teach another city. After that the skill is gone from Egypt.
