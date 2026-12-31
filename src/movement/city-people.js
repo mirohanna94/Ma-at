@@ -9,7 +9,7 @@ import { farPeople, farWomen } from "../art/people-models.js";
 import { world } from "../art/stage.js";
 import { TAU } from "../lib/maths.js";
 import { CITIZEN_SIZE } from "../map/city-plan.js";
-import { placeOnWay, waysThrough } from "../map/city-ways.js";
+import { groundOf, placeOnWay, wayRound, waysThrough } from "../map/city-ways.js";
 import { riverZ } from "../map/geography.js";
 import { cityPlans } from "../map/growing-cities.js";
 import { unevenness } from "../map/land-spots.js";
@@ -80,6 +80,22 @@ function gather(plan) {
     }
   });
   return { folk: list, city: grownCities[plan.index] };
+}
+
+// The pharaoh has moved something in the gardens (src/map/moved-gardens.js), so whoever came past there goes round it.
+function goRound(one) {
+  const { city } = one;
+  const { plan } = city;
+  if (one.moves === plan.moves) {
+    return;
+  }
+  one.moves = plan.moves;
+  const ground = groundOf(plan);
+  Object.assign(city, { ground, isFree: ground.isFree });
+  for (const person of one.folk) {
+    person.usual ??= person.way;
+    person.way = wayRound(ground, person.usual);
+  }
 }
 
 function crowdOf({ geometry, material }, most) {
@@ -216,6 +232,7 @@ function whereNow({ way, goal, luck, number, behind, skips = 0 }, time, facing) 
 
 let lastTime;
 export function animateCityPeople(time) {
+  folk.forEach(goRound);
   men.count = women.count = 0;
   if (!state.cities || view.d > TOO_HIGH_TO_SEE) {
     men.visible = women.visible = false;

@@ -30,10 +30,23 @@ import {
   WAYS,
 } from "./fallen-houses.js";
 import { buildCityWall, buildTemple, buildTempleGods } from "./great-temple.js";
+import { showCarvings } from "./temple-carvings.js";
 import { wearDown, WEARS_DOWN } from "./worn.js";
-import { addMesh, box, builtMaterial, copiesMade, material, models, paintedMaterial } from "./shapes.js";
+import {
+  addMesh,
+  box,
+  builtMaterial,
+  copiesMade,
+  material,
+  models,
+  paintedMaterial,
+  stoneMaterial,
+} from "./shapes.js";
 import { world } from "./stage.js";
 import { wallSoFar } from "./wall-rows.js";
+import { GROUND_NAMES, GROUND_WORK, groundPicture } from "./city-ground.js";
+import { buildQuay } from "./stone-quay.js";
+import { buildGardens, showGardens } from "./town-gardens.js";
 import { aged } from "./worn.js";
 import { chance, noise } from "../lib/chance.js";
 import { godsToCome } from "../center-stage/on-the-way.js";
@@ -46,11 +59,14 @@ import {
   LARGEST,
   TEMPLE_SIZE,
 } from "../map/city-plan.js";
+import { BARE_KINDS } from "../map/district-ground.js";
 import { cityPlans, coveredBy } from "../map/growing-cities.js";
+import { putInPlace } from "../map/moved-gardens.js";
 import { CITY_SPOTS, riverZ } from "../map/geography.js";
 import { homeOfGod } from "../gods/faith.js";
 import { view } from "../movement/camera.js";
 import { greatCityGoal } from "../rules/great-cities.js";
+import { movedIn } from "../rules/moved-gardens.js";
 import { state } from "../rules/state.js";
 
 const FLOOR = FLOOR_HEIGHT + 0.03;
@@ -132,7 +148,8 @@ function highest(shape) {
 }
 
 function buildHouses() {
-  kinds = Array.from({ length: KINDS_OF_HOUSE }, (_, kind) => {
+  kinds = Array.from({ length: KINDS_OF_HOUSE + BARE_KINDS }, (_, kind) => {
+    const isBare = kind >= KINDS_OF_HOUSE; // for the streets of a guild, which puts its own things on the roofs
     const dice = chance(kind * 31 + 5);
     const luck = Array.from({ length: 30 }, dice);
     const rich = kind % 3 === 0;
@@ -142,10 +159,11 @@ function buildHouses() {
       z: 0,
       width: wide,
       depth: 0.42,
-      storeys: 1 + Math.floor(dice() * (rich ? 3 : 2.5)),
+      storeys: 1 + Math.floor(dice() * (isBare ? 2 : rich ? 3 : 2.5)),
       wall: WALLS[Math.floor(dice() * WALLS.length)],
       fine: rich ? 0.7 + dice() * 0.3 : dice() * 0.55,
-      luck: (number) => luck[number] ?? 0.5,
+      luck: (number) => (isBare && number === 2 ? 0 : (luck[number] ?? 0.5)),
+      trade: isBare && (() => []),
     });
     const plain = mergeGeometries(parts.filter(isOutline));
     const count = cityPlans.reduce(
@@ -201,7 +219,7 @@ function addEdge(places, colours, u, v, toMap) {
 // The ground of a city is the same sand as around it, only trodden down. It has no edge: it thins out where the city ends, in
 // patches, and goes along as the city grows. `reached` is how big the city is once it gets to each corner.
 const THINS_OUT = 0.1;
-function floorMaterial() {
+function floorMaterial(ground) {
   const look = wearDown(material("#ffffff", { vertexColors: true, side: DoubleSide, transparent: true }), {
     strength: 0.6,
   });
@@ -210,29 +228,38 @@ function floorMaterial() {
   look.onBeforeCompile = (shader) => {
     wear(shader);
     shader.uniforms.citySize = size;
+    if (ground) {
+      Object.assign(shader.uniforms, { groundPicture: { value: ground.picture }, groundPlace: ground.place });
+    }
     shader.vertexShader =
+      (ground ? "attribute vec2 inPlan;\nvarying vec2 planPlace;\n" : "") +
       "attribute float reached;\nvarying float reachedHere;\n" +
       shader.vertexShader.replace(
         "#include <begin_vertex>",
-        "#include <begin_vertex>\nreachedHere = reached;",
+        "#include <begin_vertex>\nreachedHere = reached;" + (ground ? "\nplanPlace = inPlan;" : ""),
       );
     shader.fragmentShader =
       "varying float reachedHere;\nuniform float citySize;\n" +
+      (ground ? GROUND_NAMES : "") +
       shader.fragmentShader.replace(
         WEARS_DOWN,
         `float inTheCity = citySize - reachedHere - 0.015;
   diffuseColor.a *= smoothstep(0.0, ${THINS_OUT}, inTheCity + (cloud + mottle * 0.5) * min(0.08, max(0.0, inTheCity)));
   if (diffuseColor.a < 0.02) discard;
-  ${WEARS_DOWN}`,
+  ${WEARS_DOWN}
+  ${ground ? GROUND_WORK : ""}`,
       );
   };
-  look.customProgramCacheKey = () => "city floor";
+  look.customProgramCacheKey = () => "city floor" + (ground ? " with paving" : "");
   look.size = size;
   return look;
 }
 
-function buildFloor({ floorSquares, reachedAt, toMap, side }) {
-  const squares = floorSquares(STEP);
+function buildFloor(plan) {
+  const { floorSquares, toMap, side } = plan;
+  const reachedAt = plan.groundReached ?? plan.reachedAt;
+  const squares = floorSquares(STEP, reachedAt);
+  const inPlan = [];
   const places = [];
   const colours = [];
   const reached = [];
@@ -250,6 +277,7 @@ function buildFloor({ floorSquares, reachedAt, toMap, side }) {
     if (atRiver) {
       addEdge(places, colours, u, v, toMap);
       [0, 1, 1, 0, 1, 0].forEach((a) => reachedBy(u + a * STEP, v));
+      [0, 1, 1, 0, 1, 0].forEach((a) => inPlan.push(u + a * STEP, v));
       continue;
     }
     colour.set("#e6c08a").offsetHSL(0, 0, (noise(u * 2, v * 2) - 0.5) * 0.02);
@@ -257,6 +285,7 @@ function buildFloor({ floorSquares, reachedAt, toMap, side }) {
       const spot = toMap(u + a * STEP, v + b * STEP);
       places.push(spot.x, FLOOR, spot.z);
       reachedBy(u + a * STEP, v + b * STEP);
+      inPlan.push(u + a * STEP, v + b * STEP);
       colours.push(colour.r, colour.g, colour.b);
     }
   }
@@ -265,7 +294,11 @@ function buildFloor({ floorSquares, reachedAt, toMap, side }) {
   shape.setAttribute("color", new Float32BufferAttribute(colours, 3));
   shape.setAttribute("reached", new Float32BufferAttribute(reached, 1));
   shape.computeVertexNormals();
-  const floor = new Mesh(shape, floorMaterial());
+  const withPaving = plan.yards.length > 0;
+  if (withPaving) {
+    shape.setAttribute("inPlan", new Float32BufferAttribute(inPlan, 2));
+  }
+  const floor = new Mesh(shape, floorMaterial(withPaving && groundPicture(plan, squares)));
   floor.renderOrder = -1; // before the water and everything else that lets something show through
   floor.receiveShadow = true;
   floor.squares = squares;
@@ -324,11 +357,17 @@ export function buildGrowingCities() {
       world.add(group);
       return { mesh: group, from, laid: allInRows(group) };
     });
-    city.sights = [...buildMarkets(plan), ...shrines];
+    const quay = plan.yards.length ? buildQuay(plan, FLOOR) : [];
+    city.sights = [
+      ...buildMarkets(plan),
+      ...shrines,
+      ...quay.map(({ mesh, from }) => ({ mesh, from, laid: allInRows(mesh) })),
+    ];
     city.wall = wall && buildCityWall(plan, FLOOR);
     city.gods = new Group();
     city.templeSize = templeSize;
   }
+  buildGardens(grownCities, FLOOR);
   rememberWhatMakesWay();
 }
 
@@ -354,9 +393,11 @@ function allInRows(group) {
     }
     before = share;
     works ??= meshesIn(group).map((mesh) =>
-      mesh.material === builtMaterial && !mesh.userData.isTree
+      (mesh.material === builtMaterial || mesh.material === stoneMaterial) && !mesh.userData.isTree
         ? buildInRows(mesh, { rows: TEMPLE_ROWS, colour: "#d8bd8c" })
-        : { set: (built) => comesLast(mesh, built) },
+        : mesh.userData.isCarving
+          ? { set: (built) => showCarvings(mesh, clamp((built - 0.9) / 0.1, 0, 1)) }
+          : { set: (built) => comesLast(mesh, built) },
     );
     works.forEach((work) => work.set(share));
   };
@@ -675,7 +716,7 @@ function drawPalms(cities) {
       const up = risen(tree, size);
       if (up) {
         const copies = palms[tree.kind];
-        place.position.set(tree.x, FLOOR - 0.01, tree.z);
+        place.position.set(tree.x, FLOOR - 0.01 + (tree.lift ?? 0), tree.z);
         place.rotation.set(0, tree.turn, 0);
         place.scale.setScalar(tree.size * HOUSE_SIZE * 1.15 * up);
         place.updateMatrix();
@@ -684,6 +725,12 @@ function drawPalms(cities) {
     }
   }
   palms.forEach((copies) => (copies.instanceMatrix.needsUpdate = true));
+}
+
+/** Something in the gardens of a town is being moved. */
+export function drawGardens() {
+  drawPalms(grownCities.filter(inSight));
+  showGardens(() => true);
 }
 
 function drawTheRest({ floor, sights, size, lived }) {
@@ -765,6 +812,9 @@ export function animateGrowingCities(seconds, time) {
   }
   let grew = false;
   for (const city of grownCities) {
+    if (putInPlace(city.plan, movedIn(city.plan.index))) {
+      city.shown = -1;
+    }
     growCity(city, seconds);
     const harmed = followHarm(city, seconds);
     const settled = city.size === city.settledAt;
@@ -794,6 +844,7 @@ export function animateGrowingCities(seconds, time) {
   if (grew || near || which !== seen.cities) {
     if (grew || which !== seen.cities) {
       drawPalms(cities);
+      showGardens((city) => afresh || !inSight(city));
     }
     Object.assign(seen, { x: view.x, z: lookZ, d: view.d, cities: which });
     drawHouses(cities);

@@ -5079,6 +5079,63 @@ canvas.signs {
 #citysigns.flying .citysign {
   opacity: 0;
 }
+/* Memphis, where you go through the town yourself (src/ui/city-stroll.js) */
+.strolls #c {
+  cursor: grab;
+}
+.strolls #c:active {
+  cursor: grabbing;
+}
+.strolls .citysign.far {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.4s,
+    visibility 0s 0.4s;
+}
+.strolls #citysigns.flying .citysign:not(.far) {
+  opacity: 1;
+}
+/* moving its trees and flower beds (src/ui/move-gardens.js) */
+#gardening {
+  position: absolute;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  max-width: 70vw;
+}
+#gardening[hidden],
+#gardening [hidden] {
+  display: none;
+}
+#gardening .wall {
+  padding: 9px 14px;
+  font-size: 16px;
+}
+#gardening button {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.gardening #citysigns {
+  display: none;
+}
+.gardening.overgarden #c {
+  cursor: pointer;
+}
+.setoff :is(#pic, #say, #txt, #card .band) {
+  display: none;
+}
+.setoff #in {
+  display: block;
+  padding: 6px 12px;
+}
+.setoff #card {
+  width: auto;
+}
 #citysigns.flying .citysign span,
 #citysigns.flying .citysign::after,
 .citysign.off::after {

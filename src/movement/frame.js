@@ -20,7 +20,7 @@ import { drawSailors } from "./sail-crews.js";
 import { startThings } from "../art/river-life-models.js";
 import { animateSails } from "../art/sails.js";
 import { animateFlood, colourGrass, growCrops } from "../art/seasons.js";
-import { camera, renderer, stage } from "../art/stage.js";
+import { drawLand } from "../art/soft-shade.js";
 import { lightLamps } from "../art/town-lamps.js";
 import { waterClock } from "../art/water.js";
 import { showWind } from "../art/wind.js";
@@ -33,6 +33,7 @@ import { throughTheDoor } from "./court-flight.js";
 import { animateDockCrowds } from "./barge-watchers.js";
 import { animateDropRing, animateDust } from "./dust.js";
 import { animateGroundLights } from "./ground-light.js";
+import { animateDistricts } from "../districts/draw-districts.js";
 import { animateCityBuilders } from "./city-builders.js";
 import { animateCityPeople } from "./city-people.js";
 import { animateTorchBearers } from "./torch-bearers.js";
@@ -105,10 +106,11 @@ export function drawFrame(seconds) {
   animateWakes(realSeconds);
   animateFading(seconds);
   animateGrowingCities(seconds, time);
+  animateDistricts(buildersSeconds);
   animateOvenSmoke(time);
   blowSand(view.x, riverZ(view.x) * 0.6 + view.z);
   lightLamps(day.dark);
   if (!throughTheDoor()) {
-    renderer.render(stage, camera);
+    drawLand();
   }
 }

@@ -30,6 +30,7 @@ import { animateJobs } from "./jobs/all-jobs.js";
 import { animateMetals } from "./metal-boats.js";
 import { bankWorkStandsOn } from "./bank-work.js";
 import { animateLinen } from "./linen-makers.js";
+import { animateDistrictPeople } from "../districts/district-people.js";
 import { animateGuilds } from "./guild-work.js";
 import { animateCarvers } from "./statue-carvers.js";
 import { woodStandsOn } from "../map/wood-spots.js";
@@ -137,6 +138,7 @@ export function animateRiverLife(seconds, time, realSeconds, realTime, lateTime 
   // Before those who walk to the temples, because they go round the market.
   animateDailyLife(time, keptClear, lateTime);
   animatePapyrusGuilds(time, keptClear);
+  animateDistrictPeople(seconds, time);
   animateWorship(time);
   animateMourners(time);
   awake(() => {

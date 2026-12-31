@@ -102,7 +102,7 @@ async function fillDialog(scene) {
   if (scene.city && !cityIsOpen()) {
     byId("dlg").hidden = true;
     // If the graphics card gives up, the same conversation goes on without the city behind it.
-    await openCityView(scene.city, () => fillDialog(shown));
+    await openCityView(scene.city);
   }
   shown = scene;
   const showRoom = await readyRoom(scene.room);

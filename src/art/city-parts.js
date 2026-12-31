@@ -263,8 +263,8 @@ function strikingPharaoh(x, y, z, size, side) {
   ];
 }
 
-// The two great towers in front of a temple, with the door between them.
-export function pylon({ z, width, height, depth, stone, fine }) {
+// The two great towers in front of a temple, with the door between them. If they are `carved`, temple-carvings.js puts the pictures on.
+export function pylon({ z, width, height, depth, stone, fine, carved = false }) {
   const gap = 0.2 + width * 0.03;
   const tower = (width - gap) / 2;
   const lean = height * 0.045;
@@ -278,7 +278,7 @@ export function pylon({ z, width, height, depth, stone, fine }) {
     const front = z + depth / 2;
     if (fine > 0.35) {
       parts.push(
-        ...strikingPharaoh(x, height * 0.24, front - lean * 0.42, height * 0.56, -side),
+        ...(carved ? [] : strikingPharaoh(x, height * 0.24, front - lean * 0.42, height * 0.56, -side)),
         box(tower * 0.98, height * 0.05, 0.02, RED, x, height * 0.09, front - lean * 0.08),
         box(tower * 0.98, height * 0.04, 0.02, BLUE, x, height * 0.15, front - lean * 0.13),
       );
