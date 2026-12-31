@@ -150,10 +150,7 @@ export function crownsForGrain(price, buyGrain) {
       const minds = hers && mindsLosing();
       const names = crownsLeft().map((crown) => lower(CROWN_NAMES[crown.kind]));
       crownsLeft().forEach((crown) => breakUp(crown, "bread"));
-      note(
-        fill(CROWN_NOTES.melted, { crowns: names.join(", ").replace(/, ([^,]*)$/, " and $1") }),
-        "good",
-      );
+      note(fill(CROWN_NOTES.melted, { crowns: names.join(", ").replace(/, ([^,]*)$/, " and $1") }), "good");
       const answer = buyGrain(price);
       doDeed(
         "You broke up your own crowns to buy bread",

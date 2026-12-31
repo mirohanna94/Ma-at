@@ -9,6 +9,7 @@ import { CITY_SPOTS, riverZ } from "../map/geography.js";
 import { quayEdge, riverHalfWidth } from "../map/river-shape.js";
 import { ordersGiven } from "../rules/changed-orders.js";
 import { bannerSize, MARCHING } from "../rules/city-crews.js";
+import { cityColour, COLOURS } from "../regalia/store.js";
 import { state } from "../rules/state.js";
 import { isGuildTask } from "../guilds/guild-tasks.js";
 import { isShop } from "../rules/workshops.js";
@@ -110,6 +111,8 @@ function clothTexture(emblem, colour) {
 
 function bannerOf(crew) {
   const god = homeOfGod(crew.city);
+  // A town that loves the pharaoh dyes its stripes in the pharaoh's colour.
+  const own = COLOURS[cityColour(crew.city)?.is]?.cloth;
   let banner = banners.get(crew.id);
   if (!banner) {
     const group = new Group();
@@ -126,14 +129,15 @@ function bannerOf(crew) {
     );
     group.scale.setScalar(BANNER_SIZE);
     world.add(group);
-    banner = { group, cloth, god: null, city: null };
+    banner = { group, cloth, god: null, city: null, own: null };
     banners.set(crew.id, banner);
   }
   // It changes when the city turns to another god, and in another game the same number can be another city's crew.
-  if (banner.god !== god || banner.city !== crew.city) {
+  if (banner.god !== god || banner.city !== crew.city || banner.own !== own) {
+    banner.own = own;
     banner.god = god;
     banner.city = crew.city;
-    banner.cloth.material.map = clothTexture(EMBLEMS[CITIES[crew.city].id], CITIES[god].flag);
+    banner.cloth.material.map = clothTexture(EMBLEMS[CITIES[crew.city].id], own ?? CITIES[god].flag);
     banner.cloth.material.needsUpdate = true;
   }
   return banner;

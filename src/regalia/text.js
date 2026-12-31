@@ -146,7 +146,11 @@ export const JEWELLER = {
     double:
       "They hold together. I put them on my nephew and told him to climb a palm tree, and they only came apart when he did. So you’re safe with them, Pharaoh, as long as you stay out of trees.",
   },
-  doneOpts: ["Let everybody see her.", "Put it in the room with the others.", "It’s the finest thing in the house."],
+  doneOpts: [
+    "Let everybody see her.",
+    "Put it in the room with the others.",
+    "It’s the finest thing in the house.",
+  ],
   doneAnswers: [
     "They’ve seen her. The whole kitchen came out to look, Pharaoh, and something is burning.",
     "I’ve put a stand for it there already, and a lamp next to it. If you go in at night, take a moment before you light the lamp. You can see the gold before you can see anything else.",
@@ -168,7 +172,7 @@ export const ROOM = {
   next: "The next one",
   last: "The one before",
   made: "Made in year {year} of {ruler}’s reign.",
-  worn: "{wife} wears it.",
+  worn: "It’s {wife}’s, and she sends for it in the morning.",
   onStand: "Nobody is wearing it.",
   give: "Put it on {wife}’s head",
   given: "{wife} wears it now.",
@@ -203,7 +207,11 @@ export const ATE = {
       text: "She found a small stone and bit on it, and lost a tooth that was loose anyway. She has kept it. She tells everybody that it came from the crown, and I’ve never put her right.",
     },
   ],
-  opts: ["It was only gold. Go home to them.", "Let her see the empty stands.", "Give her bread for the way."],
+  opts: [
+    "It was only gold. Go home to them.",
+    "Let her see the empty stands.",
+    "Give her bread for the way.",
+  ],
   answers: [
     "That’s easily said by somebody who has had some. But I’ll tell them that you said it, Pharaoh, because it’s a good thing to have said.",
     "So that’s where it stood. You’ve left the stand there, and somebody has dusted it. I thought that you’d have put something else on it by now.",

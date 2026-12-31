@@ -18,6 +18,7 @@ import { animateLand } from "../art/living-land.js";
 import { startBoats } from "./boats-afloat.js";
 import { drawSailors } from "./sail-crews.js";
 import { startThings } from "../art/river-life-models.js";
+import { animateRoyalColour } from "../art/royal-colour.js";
 import { animateSails } from "../art/sails.js";
 import { animateFlood, colourGrass, growCrops } from "../art/seasons.js";
 import { camera, renderer, stage } from "../art/stage.js";
@@ -104,6 +105,7 @@ export function drawFrame(seconds) {
   animateLand(seconds, barge.st.x);
   animateWakes(realSeconds);
   animateFading(seconds);
+  animateRoyalColour(seconds, time);
   animateGrowingCities(seconds, time);
   animateOvenSmoke(time);
   blowSand(view.x, riverZ(view.x) * 0.6 + view.z);
