@@ -68,8 +68,8 @@ a second in the trailer, and nobody is seen digging.
 
 Yousef, on the picture of the canal at Karnak: "The canals look better. But the growth around the canal looks really cheap."
 That was the old flat green. Now every canal has the small fields, crops and soft edges made for Edfu
-(`src/art/green-land.js`), with reeds and papyrus at the water, bushes, palms in groups, and the sycamore figs of Memphis
-(`src/art/leafy.js` copies them from `town-gardens.js` on the Memphis branch: keep only one when the two are merged). Not
+(`src/art/green-land.js`), with reeds and papyrus at the water, palms in groups, and the sycamore figs and dom palms of Memphis
+(`src/art/leafy.js` is the same file as on the Memphis branch, redrawn there after tomb gardens). Not
 ruled on. The strip of grass along the whole river has a mottled look and a ragged edge now (`src/art/fields.js`), and yards and
 camps have bare ground round them. Still rough: the mud at the mouth is lighter than further on. How fast it runs hasn't been measured. Only Edfu and
 Karnak were looked at.

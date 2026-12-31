@@ -19,7 +19,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { grassLooks } from "./fields.js";
 import { cityCovers } from "./great-city.js";
 import { landKinds } from "./land-models.js";
-import { bush, leafLook, sycamore } from "./leafy.js";
+import { domPalm, leafLook, sycamore } from "./leafy.js";
 import { papyrusClump, rushClump } from "./pool-plants.js";
 import { paint, stamp } from "./shapes.js";
 import { world } from "./stage.js";
@@ -281,7 +281,6 @@ const TINTS = {
   palmB: ["#ffffff", "#ffffff", "#d9b06a"],
   figA: ["#ffffff", "#ffffff", "#d9b06a"],
   figB: ["#ffffff", "#ffffff", "#d9b06a"],
-  bush: ["#ffffff", "#f4ecc4", "#d9b06a"],
 };
 for (const kind in TINTS) {
   TINTS[kind] = TINTS[kind].map((colour) => new Color(colour));
@@ -415,17 +414,6 @@ function layPlants(land, keepsClear) {
           0.42,
           (chance * 9) % 1,
         );
-      } else if (chance > 0.35) {
-        for (const at of [0, 1, 2]) {
-          const other = unevenness(i + at * 0.37, way * 3);
-          tree(
-            "bush",
-            beside(0.5 + other * 0.16, (at - 1) * 0.14),
-            0.7 + other * 0.7,
-            0.3 + other * 0.2,
-            other,
-          );
-        }
       }
     }
   });
@@ -613,11 +601,10 @@ export function makeGreenLand(id, canal, over, keepsClear) {
     rush: rushClump(),
     papyrus: papyrusClump(1),
     figA: sycamore(1),
-    figB: sycamore(5),
-    bush: bush(),
+    figB: domPalm(5),
   };
   const leafy = leafLook();
-  const looks = { figA: leafy, figB: leafy, bush: leafy };
+  const looks = { figA: leafy, figB: leafy };
   const meshes = {};
   for (const kind in plants) {
     const model = landKinds[kind];
