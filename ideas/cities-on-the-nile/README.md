@@ -227,6 +227,11 @@ scale down to a phone version later". An ordinary laptop or MacBook is the measu
   little less sharp by itself (`src/art/steady-speed.js`).
 - Not done: clouds' shadows over the land, soft shade in every corner, and the same look for the rest of the map.
 - Not tested on a real laptop.
+- To do when Memphis is made properly: real Egyptian carvings on the temple, no block figures. Yousef: "Your temple does not have proper
+  Egyptian drawings on it". Now `strikingPharaoh` in `src/art/city-parts.js` draws them from boxes. A good source is the
+  [relief of a temple of Ptah with Haremhab striking an enemy](https://www.metmuseum.org/art/collection/search/545851) (Met, public
+  domain), and `public/walls/smiting-*.webp` are already ours.
+- The look stays stylized and never aims for photoreal (Yousef, after going through Memphis).
 
 ## The ground under a city (2026-12-31)
 
