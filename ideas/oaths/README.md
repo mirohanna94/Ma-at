@@ -106,8 +106,8 @@ twice.
 
 ### The vision
 
-**Asked for** (2026-12-31): "you get a vision and you can choose to accept or not accept new oath". Built on a branch, waiting
-for a yes.
+**Asked for** (2026-12-31): "you get a vision and you can choose to accept or not accept new oath". Approved, and in
+the game since 2026-12-31.
 
 - It comes once in a reign at most, after five seasons or more, and only when another oath fits the pharaoh's sliders clearly
   better than the one that was sworn. If you've already broken the oath, it takes less. Nobody can ask for it.
