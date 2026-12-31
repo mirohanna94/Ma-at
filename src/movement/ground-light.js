@@ -6,7 +6,7 @@ import { lerp } from "../lib/maths.js";
 import { fromRiver, riverZ } from "../map/geography.js";
 
 const COMES = 7; // how quickly
-const BRIGHT = 0.5;
+const BRIGHT = 0.38;
 const COLOUR = [1, 0.62, 0.2];
 const lights = {};
 
