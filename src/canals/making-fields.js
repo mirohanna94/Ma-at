@@ -8,6 +8,9 @@ const CHOKED = 0.5; // with so much mud in the canal nobody makes a new one
 /** The share of its fields that have been made. In a game from before anybody had to make them, they're all there. */
 export const fieldsOf = (road) => road.fields ?? road.done;
 
+/** The share of the fields that the water reaches by now which somebody has made. */
+export const madeOf = (road) => (road.done > 0 ? Math.min(1, fieldsOf(road) / road.done) : 0);
+
 /** How much of them will be made this season. No field is made where the water hasn't come yet. */
 export const nextFields = (road) =>
   road.sand >= CHOKED ? 0 : clamp(road.done - fieldsOf(road), 0, 1 / SEASONS);

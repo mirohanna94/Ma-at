@@ -79,5 +79,6 @@ itself any more, apart from the grass and reeds at the water. Families make one 
 outward: they turn the earth, carry water to it, sow it, and only then does it come up (`src/canals/making-fields.js`,
 `src/movement/field-makers.js`). All the fields of a canal take twelve seasons, Claude's pick. `fields` on a canal is how far
 they are, and a canal in an older game has them all. The road along the river has a path through the fields and a bridge
-over each canal. The harvest doesn't wait for the fields yet: it goes by how far the canal is dug, as before. Film:
+over each canal. The extra harvest comes in with
+the fields (`madeOf`), and so does the green round the cities on the canal. That was picked without Yousef, who can change it. Film:
 `canal-fields`.
