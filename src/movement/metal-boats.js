@@ -130,7 +130,7 @@ function sailOn(boat, id, seconds, time) {
       }
       hull.x = boat.x;
     }
-    const speed = clamp(left * 1.5, -SPEED, SPEED);
+    const speed = way * clamp(left * way * 1.5, 0, SPEED); // never backwards
     const ship = sailsOn(name, {
       ...{ x: hull.x, d: start, speed, long, wide, seconds, lane: way * LANE },
       mayStop: kind === "felucca" || way > 0, // the others are rowed

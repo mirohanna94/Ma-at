@@ -355,25 +355,25 @@ export function createBarge(options) {
     amount = Math.max(0, Math.min(1, amount));
     return amount * amount * (3 - 2 * amount);
   };
+  // How far from the middle of the river it is at x on this trip.
+  function outAt(x) {
+    const ramp = Math.min(5, Math.abs(trip.x1 - trip.x0) * 0.4);
+    const fromStart = ease(Math.abs(x - trip.x0) / ramp);
+    const toEnd = ease(Math.abs(trip.x1 - x) / ramp);
+    return trip.d0 * (1 - fromStart) + trip.d1 * (1 - toEnd) + midStream(x) * Math.min(fromStart, toEnd);
+  }
   // Where the trip has brought it once this share of the time has gone, from 0 to 1.
   function placeAt(time2) {
     const distance =
       time2 * time2 * time2 * (time2 * (time2 * 6 - 15) + 10) * 0.55 + time2 * time2 * (3 - 2 * time2) * 0.45;
     const x = trip.x0 + (trip.x1 - trip.x0) * distance;
-    const ramp = Math.min(5, Math.abs(trip.x1 - trip.x0) * 0.4);
-    const fromStart = ease(Math.abs(x - trip.x0) / ramp);
-    const toEnd = ease(Math.abs(trip.x1 - x) / ramp);
-    return {
-      x,
-      d: trip.d0 * (1 - fromStart) + trip.d1 * (1 - toEnd) + midStream(x) * Math.min(fromStart, toEnd),
-    };
+    return { x, d: outAt(x) };
   }
   function frame(seconds, waterHeight) {
     time += seconds;
     if (trip) {
       trip.t = Math.min(1, trip.t + seconds / trip.dur);
       const x = status.x;
-      const drift = status.d;
       // Every pull drives her forward, and between two of them she only glides. The camera goes at a steady speed, by `steady`.
       const { strokes, long, rows } = crew.crew.beat();
       const steady = placeAt(trip.t);
@@ -382,7 +382,7 @@ export function createBarge(options) {
       status.steadyV = (steady.x - status.steady) / Math.max(0.001, seconds);
       status.steady = steady.x;
       status.v = (status.x - x) / Math.max(0.001, seconds);
-      status.dz = (status.d - drift) * (0.7 / Math.max(0.02, Math.abs(status.x - x)));
+      status.dz = (outAt(status.x + 0.35) - outAt(status.x - 0.35)) * status.dir;
       if (trip.t >= 1) {
         status.dz = 0;
         status.steadyV = 0;

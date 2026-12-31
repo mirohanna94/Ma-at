@@ -10,6 +10,7 @@ import { CITY_SPOTS, riverZ, workSpot } from "../map/geography.js";
 import { state } from "../rules/state.js";
 import { manLook } from "./looks.js";
 import { turnBetween } from "./noticing.js";
+import { beginLanding, land, smooth, TURNS_IN } from "./landing.js";
 import { mooredAt } from "./moorings.js";
 import { workAt } from "./river-clock.js";
 import { drawAtWork, drawWalking, peopleShow, standingHeight, waterTop } from "./river-people.js";
@@ -20,8 +21,6 @@ const HIM = manLook(8);
 const ROWER = manLook(31);
 const SIZE = 0.55; // of the boat and of those in it, next to the people at the vineyard
 const PACE = 1.5; // on the river
-const COMES_IN = 4.2; // along the river, how far off she begins to turn in to the bank
-const LANDS = 4.6; // seconds that takes, because she slows down
 const TURNS_ROUND = 3.2;
 const STANDS_UP = 0.8;
 const WALKS = 0.42;
@@ -73,8 +72,6 @@ function begins(city) {
 
 const next = (stage) => Object.assign(trip, { stage, age: 0 });
 
-const smooth = (share) => share * share * (3 - 2 * share);
-
 function rowed(from, to, way, seconds) {
   const ship = sail("the scribe's boat", {
     x: from.x,
@@ -85,18 +82,6 @@ function rowed(from, to, way, seconds) {
     seconds,
   });
   return { x: ship.x, d: ship.d, turn: headingOf(ship, way) };
-}
-
-// In one bend from the river to the bank, always bow first, and slower and slower.
-function comesIn(from, to, share) {
-  const at = (part) => ({ x: lerp(from.x, to.x, part), d: lerp(from.d, to.d, smooth(part)) });
-  const part = 1 - (1 - share) ** 1.6;
-  const { x, d } = at(part);
-  const [behind, ahead] = [at(Math.max(0, part - 0.02)), at(Math.min(1, part + 0.02))];
-  const bow = Math.atan2(ahead.x - behind.x, riverZ(ahead.x) + ahead.d - riverZ(behind.x) - behind.d);
-  // She was already steering when she began.
-  const turn = lerp(from.turn, bow, Math.min(1, part * 5));
-  return { x, d, turn };
 }
 
 export function animateScribesBoat(seconds, time) {
@@ -132,16 +117,16 @@ export function animateScribesBoat(seconds, time) {
       boat = { ...from, turn: lerp(lies, (way * Math.PI) / 2, smooth(turned)) };
     } else {
       boat = rowed(from, to, way, seconds);
-      if ((to.x - boat.x) * way < COMES_IN) {
-        trip.from = boat;
+      if ((to.x - boat.x) * way < TURNS_IN) {
+        trip.landing = beginLanding(boat, to, PACE);
         next(trip.stage === "out" ? "landing" : "mooring");
       }
     }
   } else if (trip.stage === "landing" || trip.stage === "mooring") {
-    boat = comesIn(trip.from, boat, clamp(trip.age / LANDS, 0, 1));
+    boat = land(trip.landing, seconds);
     passes("the scribe's boat lands", boat.x, boat.d, HALF, WIDE, seconds);
     trip.lies = boat.turn;
-    if (trip.age >= LANDS) {
+    if (boat.done) {
       next(trip.stage === "landing" ? "walking" : "home");
     }
   } else if (trip.lies) {
