@@ -263,7 +263,7 @@ function tallFeather() {
   return plate;
 }
 
-function vulture() {
+function vulture(accent = CARNELIAN) {
   const crown = new Group();
   const skin = (away) =>
     surfaceOf(
@@ -316,7 +316,7 @@ function vulture() {
   const top = new Group();
   top.position.y = HEAD.high - 0.03;
   crown.add(top);
-  part(top, new CylinderGeometry(0.4, 0.36, 0.2, 48), stone(CARNELIAN), 0, 0.1, 0);
+  part(top, new CylinderGeometry(0.4, 0.36, 0.2, 48), stone(accent), 0, 0.1, 0);
   part(top, new TorusGeometry(0.4, 0.022, 10, 60).rotateX(Math.PI / 2), gold(), 0, 0.2, 0);
   part(top, new TorusGeometry(0.362, 0.018, 10, 60).rotateX(Math.PI / 2), gold(), 0, 0.01, 0);
   for (let i = 0; i < 20; i++) {
@@ -408,20 +408,24 @@ function sewnRings() {
 
 function streamers(parent, colour, z = -HEAD.deep, y = 0.02) {
   for (const side of [-1, 1]) {
-    const ribbon = surfaceOf(
-      (u, v) => [
-        side * (0.07 + v * 0.13) + (u - 0.5) * lerp(0.09, 0.14, v),
-        y - v * 0.95,
-        z - 0.03 - Math.sin(v * 2.6) * 0.1 + Math.sin(v * 9 + side) * 0.012,
-      ],
-      4,
-      40,
+    const ribbon = part(
+      parent,
+      surfaceOf(
+        (u, v) => [
+          side * (0.07 + v * 0.13) + (u - 0.5) * lerp(0.09, 0.14, v),
+          y - v * 0.95,
+          z - 0.03 - Math.sin(v * 2.6) * 0.1 + Math.sin(v * 9 + side) * 0.012,
+        ],
+        4,
+        40,
+      ),
+      colour,
     );
-    part(parent, ribbon, colour);
+    ribbon.name = "streamer";
   }
 }
 
-function blue() {
+function blue(accent = CARNELIAN) {
   const crown = new Group();
   part(
     crown,
@@ -456,13 +460,13 @@ function blue() {
   const snake = cobra(1.15);
   snake.position.set(0, 0, HEAD.deep - 0.02);
   crown.add(snake);
-  streamers(crown, stone(CARNELIAN));
+  streamers(crown, stone(accent));
   return crown;
 }
 
 // ---- The circlet ----
 
-function circlet() {
+function circlet(accent = LAPIS) {
   const crown = new Group();
   const [wide, deep] = [HEAD.wide * 1.06, HEAD.deep * 1.03];
   const at = (turn, away = 0) => [Math.sin(turn) * (wide + away), Math.cos(turn) * (deep + away)];
@@ -495,7 +499,7 @@ function circlet() {
       const leaf = part(
         flower,
         new SphereGeometry(1, 16, 12),
-        stone((petal + i) % 2 ? CARNELIAN : LAPIS),
+        stone((petal + i) % 2 ? CARNELIAN : accent),
         Math.sin(way) * 0.058,
         Math.cos(way) * 0.058,
         0.01,
@@ -510,6 +514,54 @@ function circlet() {
   snake.position.set(0, -0.06, deep - 0.05);
   crown.add(snake);
   streamers(crown, gold(), -deep, -0.03);
+  return crown;
+}
+
+// ---- The oldest crown ----
+
+const oldGold = () =>
+  look(
+    "oldGold",
+    () => new MeshStandardMaterial({ color: "#b98246", metalness: 1, roughness: 0.46, side: DoubleSide }),
+  );
+
+// A plain band that has been dropped, sat on and bent straight again, with some of its stones gone.
+function band() {
+  const crown = new Group();
+  const [wide, deep] = [HEAD.wide * 1.06, HEAD.deep * 1.03];
+  const dent = (turn) =>
+    1 - 0.035 * Math.max(0, Math.cos((turn - 1.1) * 3)) ** 3 + 0.012 * Math.sin(turn * 5 + 1);
+  const at = (turn, y, away = 0) =>
+    new Vector3(
+      Math.sin(turn) * (wide * dent(turn) + away),
+      y + 0.018 * Math.sin(turn * 2 + 0.6),
+      Math.cos(turn) * (deep * dent(turn) + away),
+    );
+  part(
+    crown,
+    surfaceOf((u, v) => at(u * TAU, -0.075 + v * 0.15).toArray(), 160, 4),
+    oldGold(),
+  );
+  for (const y of [-0.075, 0.075]) {
+    const rim = Array.from({ length: 90 }, (_, i) => at((i / 90) * TAU, y));
+    part(crown, new TubeGeometry(new CatmullRomCurve3(rim, true), 260, 0.012, 8, true), oldGold());
+  }
+  for (let i = 1; i < 18; i++) {
+    const turn = (i / 18) * TAU;
+    const setting = part(crown, new TorusGeometry(0.042, 0.009, 8, 24), oldGold());
+    setting.position.copy(at(turn, 0, 0.008));
+    setting.rotation.y = Math.atan2(Math.sin(turn) / wide, Math.cos(turn) / deep);
+    if (i !== 5 && i !== 15) {
+      const gem = part(crown, new SphereGeometry(0.037, 16, 12), stone(i % 2 ? TURQUOISE : CARNELIAN));
+      gem.position.copy(at(turn, 0, 0.004));
+      gem.scale.z = 0.45;
+      gem.rotation.y = setting.rotation.y;
+    }
+  }
+  const snake = cobra(0.66, false);
+  snake.traverse((mesh) => mesh.material === gold() && (mesh.material = oldGold()));
+  snake.position.set(0, -0.06, deep - 0.05);
+  crown.add(snake);
   return crown;
 }
 
@@ -603,12 +655,15 @@ function double() {
   return crown;
 }
 
-const MODELS = { vulture, blue, circlet, double };
+const MODELS = { vulture, blue, circlet, double, band };
 /** How high the middle of each is over the brow, and how far away one stands to see all of it. */
 export const SIZES = {
   vulture: { middle: 0.66, away: 8.8 },
   blue: { middle: 0.42, away: 6.6 },
   circlet: { middle: 0, away: 5 },
+  band: { middle: 0, away: 5 },
   double: { middle: 0.85, away: 7.8 },
 };
-export const crownModel = (kind) => MODELS[kind]();
+const made = {};
+/** `accent` is the colour of the pharaoh that it was made for. Those that are alike share their shapes. */
+export const crownModel = (kind, accent) => (made[kind + accent] ??= MODELS[kind](accent)).clone();

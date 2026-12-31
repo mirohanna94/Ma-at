@@ -18,6 +18,7 @@ import { bargeSails, headingOf, hullSize, passes } from "./river-traffic.js";
 import { sailsOn } from "./sail-stops.js";
 import { midStream } from "../map/island.js";
 import { followingBarge } from "./voyage.js";
+import { pharaohsCrown } from "../regalia/store.js";
 import { state } from "../rules/state.js";
 import { stoneBoats } from "../rules/stone-boats.js";
 
@@ -116,7 +117,7 @@ export function animateBarge(seconds) {
 /** Everybody on board. Has to be called while the crowd is being drawn, and after the barge has moved. */
 export function drawBargeCrew() {
   if (Math.abs(barge.st.x - view.x) < reachOfView() + 3) {
-    barge.crew.draw(Boolean(state.king?.f));
+    barge.crew.draw(Boolean(state.king?.f), pharaohsCrown()?.kind);
   }
 }
 export const drawOarWater = () => barge.crew.drawWater(waterSurface());

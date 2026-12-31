@@ -96,7 +96,7 @@ const clothLook = () => new MeshStandardMaterial({ side: DoubleSide, roughness: 
 
 // ---- What hangs somewhere ----
 
-const everywhere = []; // { wanted(), is, up, takes, wear(colour), rise(share, time) }
+const everywhere = []; // the palace, then the towns, then the soldiers' camps: { wanted(), is, up, takes, wear(colour), rise(share, time) }
 let game = null;
 let waits = false; // the palace keeps its old colour until the pharaoh can watch it change
 
@@ -244,15 +244,53 @@ function buildOnQuay(index) {
   };
 }
 
+// Two tall poles, one at each end of the soldiers' camp of a town that loves the pharaoh.
+let camps = new Map(); // city → where its poles stand
+function buildAtCamp(index) {
+  const group = new Group();
+  world.add(group);
+  const look = clothLook();
+  const [pole, cloth] = [poleShape(), hangingCloth(0.38, 0.98)];
+  const both = [0, 1].map((place) => {
+    const one = new Group();
+    group.add(one);
+    addMesh(pole, paintedMaterial, 0, 0, 0, 0, one);
+    return { one, place, cloth: addMesh(cloth, look, 0, POLE - 0.12, 0.06, 0, one) };
+  });
+  return {
+    takes: QUAY_TAKES,
+    wanted: () => (camps.has(index) ? cityColour(index)?.is : undefined),
+    wear(colour) {
+      look.map = clothOf(colour);
+      look.needsUpdate = true;
+      camps.get(index)?.forEach(([x, y, z], place) => both[place].one.position.set(x, y, z));
+    },
+    rise(up, time) {
+      group.visible = up > 0;
+      for (const { one, place, cloth: hung } of both) {
+        one.scale.y = Math.max(0.001, between(up, place * 0.1, place * 0.1 + 0.4));
+        hung.scale.y = Math.max(0.001, between(up, 0.45 + place * 0.1, 0.9 + place * 0.1));
+        hung.rotation.x = Math.sin(time * 1.5 + place * 2 + index) * 0.06 - 0.03;
+      }
+    },
+  };
+}
+
 export function buildRoyalColour() {
-  everywhere.push(buildInPalace(), ...CITY_SPOTS.map((spot, index) => buildOnQuay(index)));
+  everywhere.push(
+    buildInPalace(),
+    ...CITY_SPOTS.map((spot, index) => buildOnQuay(index)),
+    ...CITY_SPOTS.map((spot, index) => buildAtCamp(index)),
+  );
   for (const place of everywhere) {
     place.up = 0;
     place.rise(0, 0);
   }
 }
 
-export function animateRoyalColour(seconds, time) {
+/** `standing` says where poles can stand beside each camp: city → [[x, y, z], [x, y, z]]. */
+export function animateRoyalColour(seconds, time, standing) {
+  camps = standing;
   const opened = game !== state;
   game = state;
   if (opened) {

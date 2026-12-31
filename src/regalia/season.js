@@ -60,10 +60,13 @@ function newYear() {
   }
 }
 
-/** What the jewellers would like to make next: something that the pharaoh hasn't got. */
+/** What the jewellers would like to make next: something that they haven't made in this reign. */
 export const nextCrown = () =>
   Object.keys(CROWNS).find(
-    (kind) => !crownsLeft().some((crown) => crown.kind === kind) && (kind !== "vulture" || wifeNow()),
+    (kind) =>
+      CROWNS[kind].costs &&
+      !crownsLeft().some((crown) => crown.kind === kind && crown.reign === state.reign) &&
+      (kind !== "vulture" || wifeNow()),
   );
 
 let scenes; // given by scenes.js, so that the guilds don't have to know every scene

@@ -18,16 +18,24 @@ export const COLOURS = {
   purple: { cloth: "#74398a", stone: "#4f2860" },
 };
 
+const OLD_ENOUGH = 4;
+
 /** What each crown costs to make, and the gold that is left of it in the fire. In the order that the jewellers think of them. */
 export const CROWNS = {
   vulture: { costs: 4, melts: 3 },
   blue: { costs: 2, melts: 1 },
   circlet: { costs: 3, melts: 2 },
   double: { costs: 2, melts: 1 },
+  band: { costs: 0, melts: 2 }, // the very old one. Nobody makes it any more.
 };
 
 // Missing in older saves.
-export const regalia = () => (state.regalia ??= { paid: {}, done: {}, crowns: [], id: 0 });
+export const regalia = () => (state.regalia ??= { paid: {}, done: {}, crowns: inherited(), id: 2 });
+// What was in the room before the first pharaoh of the family: a crown that nobody remembers the owner of, and their father's.
+const inherited = () => [
+  { id: 1, kind: "band", reign: 0, from: "nobody" },
+  { id: 2, kind: "double", reign: 0, from: "father", ruler: state.past?.[0]?.n ?? state.king?.n },
+];
 const seen = () => state?.regalia;
 
 export const isPaid = (half) => !!seen()?.paid[half];
@@ -42,7 +50,10 @@ export const cityColour = (index) => {
   return city && !city.dead && !city.held ? city.colour : undefined;
 };
 
-export const crowns = () => seen()?.crowns ?? [];
+/** The oldest first. A child who will be pharaoh hasn't got any yet. */
+export const crowns = () => (state?.king && !state.childhood ? regalia().crowns : []);
+/** Whether somebody else left it to the pharaoh who rules now. */
+export const isInherited = (crown) => crown.reign !== state.reign;
 export const crownsLeft = () => crowns().filter((crown) => !crown.gone);
 export const crownById = (id) => crowns().find((crown) => crown.id === id);
 export const goldInCrowns = () => crownsLeft().reduce((sum, crown) => sum + CROWNS[crown.kind].melts, 0);
@@ -52,4 +63,24 @@ export const wifeNow = () =>
   state.king && !state.king.f && !state.marriage?.alone && state.pers?.queen ? nameOfPost("queen") : null;
 export const wifesCrown = () =>
   crownsLeft().find((crown) => crown.kind === "vulture" && crown.wearer && crown.wearer === wifeNow());
+/** The pharaoh's daughters who are old enough not to eat it. */
+export const daughters = () => (state?.kids ?? []).filter((child) => child.f && child.age >= OLD_ENOUGH);
+/** The circlet stays with the one who got it, also when a brother or a sister of hers is pharaoh. */
+export const wearsCirclet = (name) =>
+  crownsLeft().some((crown) => crown.kind === "circlet" && !!crown.wearer && crown.wearer === name);
+/** The crown that the pharaoh has put on, if there is one. */
+export const PHARAOHS = ["blue", "double", "band"];
+export const pharaohsCrown = () => {
+  const worn = seen()?.worn;
+  return worn?.reign === state.reign ? crownsLeft().find((crown) => crown.id === worn.id) : undefined;
+};
+/** What somebody has on their head whenever they are seen, or nothing. */
+export const crownOn = (who, name) =>
+  who === "king"
+    ? pharaohsCrown()?.kind
+    : wearsCrown(who)
+      ? "vulture"
+      : wearsCirclet(name)
+        ? "circlet"
+        : undefined;
 export const wearsCrown = (who) => who === "queen" && !!wifesCrown();

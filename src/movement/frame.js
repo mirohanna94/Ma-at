@@ -30,6 +30,7 @@ import { riverZ } from "../map/geography.js";
 import { animateArmyBoats, animateBarge, animateRiverBoats, barge, drawBargeCrew } from "./boats.js";
 import { calmDown } from "./calm.js";
 import { downBehindTheBarge, flying, gliding, moveCamera, view } from "./camera.js";
+import { campsStanding } from "./soldiers-camps.js";
 import { throughTheDoor } from "./court-flight.js";
 import { animateDockCrowds } from "./barge-watchers.js";
 import { animateDropRing, animateDust } from "./dust.js";
@@ -105,7 +106,7 @@ export function drawFrame(seconds) {
   animateLand(seconds, barge.st.x);
   animateWakes(realSeconds);
   animateFading(seconds);
-  animateRoyalColour(seconds, time);
+  animateRoyalColour(seconds, time, campsStanding());
   animateGrowingCities(seconds, time);
   animateOvenSmoke(time);
   blowSand(view.x, riverZ(view.x) * 0.6 + view.z);

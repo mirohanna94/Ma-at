@@ -80,7 +80,7 @@ function kindOf(who, look, female) {
   if (female || look.hat === "girl") {
     return "woman";
   }
-  if (look.hat === "nemes") {
+  if (["nemes", "blue", "double", "band"].includes(look.hat)) {
     return "ruler";
   }
   if (look.hat === "bald") {

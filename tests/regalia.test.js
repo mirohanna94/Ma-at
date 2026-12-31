@@ -106,7 +106,7 @@ test("the painter comes after three seasons, and the palace and a city that love
 test("every crown can be asked for, made and paid for", () => {
   start();
   store.regalia();
-  for (const kind of Object.keys(store.CROWNS)) {
+  for (const kind of ["vulture", "blue", "circlet", "double"]) {
     assert.equal(season.nextCrown(), kind);
     const gold = now().gold;
     choose(hear(scenes.jewellerComes(kind)), "Make it");
@@ -129,9 +129,9 @@ test("the crowns can feed people when there isn't enough gold, and their stands 
   const wall = now().q.at(-1);
   assert.ok(!wall.canBuy());
   hear(wall.crowns.f());
-  assert.equal(now().gold, 1);
+  assert.equal(now().gold, 4, "the two that were there before are melted with them");
   assert.equal(store.crownsLeft().length, 0);
-  assert.equal(store.crowns().length, 2);
+  assert.equal(store.crowns().length, 4);
   assert.ok(!store.wearsCrown("queen"));
   now().gold = 30;
   scenes.crownIsMade("blue");
@@ -161,5 +161,47 @@ test("every face that a wife can have is there with the crown", async () => {
     }
   }
   const lady = { n: "Tentamun", look: { hat: "queen" }, f: 1 };
-  assert.equal(crownedFace("queen", lady, "calm"), carvedFace("queen", lady, "calm").replace("faces/", "faces/crowned-"));
+  assert.equal(
+    crownedFace("queen", lady, "calm"),
+    carvedFace("queen", lady, "calm").replace("faces/", "faces/crowned-"),
+  );
+});
+
+test("an old crown can be worn, and somebody knows that it isn't new", () => {
+  start();
+  assert.deepEqual(
+    store.crowns().map(({ from }) => from),
+    ["nobody", "father"],
+  );
+  scenes.putOn(2);
+  assert.equal(store.crownOn("king"), "double");
+  for (const answer of ["Tell them whose", "Tell them that I had", "Don’t"]) {
+    delete store.crownById(2).told;
+    now().q = [];
+    scenes.askAboutOldCrown();
+    choose(hear(now().q.at(-1)), answer);
+    scenes.askAboutOldCrown();
+    assert.equal(now().q.length, 1, "the vizier asks once");
+  }
+  assert.ok(now().later.due.some(({ name }) => name === "knows-the-old-crown"));
+  now().gold = 1;
+  now().q = [];
+  store.crownById(2).told = 0;
+  choose(hear(scenes.jewellerComes("vulture")), "There’s no gold");
+  assert.equal(now().q.length, 1);
+});
+
+test("a daughter keeps her circlet, and the crowns of another reign stay where they are", () => {
+  start();
+  const child = Object.assign(now().kids[0], { n: "Henutmire", f: 1, age: 9 });
+  const crown = scenes.crownIsMade("circlet");
+  scenes.giveToDaughter(crown.id, child);
+  assert.equal(store.crownOn("kid1", "Henutmire"), "circlet");
+  now().reign++;
+  assert.equal(store.crownOn("kin1", "Henutmire"), "circlet");
+  scenes.crownIsMade("circlet");
+  assert.equal(store.crowns().length, 4);
+  scenes.putOn(1);
+  now().reign++;
+  assert.equal(store.crownOn("king"), undefined, "the next pharaoh chooses again");
 });

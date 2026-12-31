@@ -34,7 +34,29 @@ Picture: `crown-room-and-colour-rough.jpg`.
   leaves an empty stand. In a hungry year they can pay for the grain ships, and later somebody comes who ate that bread.
 - Crowns give no bonus. Only people's feelings about them change.
 
+## Second round (rough, 2026-12-31)
+
+Picture: `room-fills-up-rough.jpg`, the room at the start and after four reigns, and the crowns on their wearers.
+
+Decided: no empty niches; the room fills up; a couple of crowns are there from the start, because Egypt is handed down; every crown
+shows on whoever wears it, and tall ones should change the portrait a lot; an old crown can be worn when there's no gold for
+a new one, and some people know while others think it's new.
+
+- **Two inherited crowns**: the double crown of the pharaoh's father, and an old gold band whose owner nobody remembers.
+  Breaking one up is easy gold, and the priests resent it.
+- **The room** shows all of them at once from the door. The oldest stand at the back, later ones along both sides, with stones
+  in the colour of the pharaoh who had them made. Each kind can be made once in every reign. Only a crown that was broken up leaves an
+  empty stand.
+- **Wearing one**: the pharaoh can put on the band, the blue crown or the double one, new or old. The vizier asks what to say
+  about an old one. Honour its owner and an old polisher comes to confess a dent. Claim that it's new and a potter believes
+  it, but the polisher laughs, and he has a grandson who needs work.
+- **Every crown on its wearer**: the pharaoh's on the portrait, in the corner of the screen and on the royal barge; the wife's on
+  hers; the circlet on a daughter from eight years on. `src/art/worn-crowns.js` puts them on the faces, with side views made
+  from the room's own models.
+- **The soldiers' camp** of a town that loves the pharaoh has two poles with the pharaoh's cloth.
+
 The colours, prices, seasons and the four crowns are picks that nobody has approved yet. The blue crown and the two crowns are
 modelled on paintings and statues, because no real one is known to have survived.
 
-Rough: the cloth is the same in every town, a soldiers' yard has no banner of its own yet, and it was only tried in short looks.
+Rough: the cloth is the same in every town, the same four kinds of crowns come back in every reign, the wife
+and the daughters aren't on the map with their crowns, and it was only tried in short looks.

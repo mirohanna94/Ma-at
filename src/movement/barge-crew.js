@@ -8,7 +8,7 @@ import { clamp, lerp } from "../lib/maths.js";
 import { bargeLooks } from "./looks.js";
 import { ownPose } from "./poses.js";
 import { BENCHES, makeCrew, whatToDo } from "./rowing.js";
-import { drawTownsperson } from "./skeleton.js";
+import { crowned, drawTownsperson } from "./skeleton.js";
 
 const WOOD = "#8a4b25";
 const GOLD = "#d9a84a";
@@ -362,14 +362,14 @@ export function createCrew(boat) {
   }
 
   /** Has to be called while the crowd is being drawn, once the barge is where it will be in this picture. */
-  function draw(pharaohIsAWoman) {
+  function draw(pharaohIsAWoman, crown) {
     const looks = bargeLooks();
     crew.men.forEach((man, i) => {
       aboard(benchX(man.bench), DECK, man.side * FROM_THE_MIDDLE, -1, rowerPose(man, clock), looks.rowers[i]);
     });
     aboard(-0.8, 0.045, 0, 1, beatsTime(), looks.caller);
     steers(looks);
-    sitsInState(pharaohIsAWoman ? looks.queen : looks.king);
+    crowned(crown && `${crown}Crown`, () => sitsInState(pharaohIsAWoman ? looks.queen : looks.king));
   }
 
   /** Has to be called while the splashes are being drawn. */

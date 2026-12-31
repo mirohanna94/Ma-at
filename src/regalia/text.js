@@ -82,6 +82,7 @@ export const CROWN_NAMES = {
   blue: "The blue crown",
   circlet: "The circlet of flowers",
   double: "The two crowns",
+  band: "The oldest crown",
 };
 
 export const JEWELLER = {
@@ -146,6 +147,10 @@ export const JEWELLER = {
     double:
       "They hold together. I put them on my nephew and told him to climb a palm tree, and they only came apart when he did. So you’re safe with them, Pharaoh, as long as you stay out of trees.",
   },
+  // The circlet goes to one of the daughters.
+  giveGirl: "Put it on {girl}.",
+  gaveGirl:
+    "It’s a little loose, Pharaoh, and I’ve left it so, because heads grow. She asked me whether the cobra bites. I told her that it only bites people who lose it.",
   doneOpts: [
     "Let everybody see her.",
     "Put it in the room with the others.",
@@ -161,6 +166,7 @@ export const JEWELLER = {
 export const CROWN_NOTES = {
   made: "The jewellers have finished {crown}.",
   given: "The pharaoh has put the crown of the great wife on {wife}’s head.",
+  givenGirl: "The pharaoh has given {girl} the circlet of flowers.",
   melted: "The jewellers’ fire was lit, and {crowns} went into it. The gold bought grain.",
 };
 
@@ -168,17 +174,30 @@ export const CROWN_NOTES = {
 export const ROOM = {
   look: "Go to the room where the crowns are kept.",
   title: "The crowns",
+  about: "Tap one to go up to it.",
+  few: "These two were here before you.",
+  many: "The oldest stand at the back.",
+  back: "Step back",
+  nobodys:
+    "Nobody remembers whose it was. Two of the stones have fallen out, and somebody has polished away the name on the inside.",
+  fathers: "Your father wore it on the day he was crowned, and complained about his neck for a week.",
+  theFathers: "The father of {ruler} wore it.",
+  putOn: "Wear it",
+  takeOff: "Take it off",
+  yours: "You’re wearing it.",
   leave: "Leave the room",
   next: "The next one",
   last: "The one before",
   made: "Made in year {year} of {ruler}’s reign.",
   worn: "It’s {wife}’s, and she sends for it in the morning.",
+  wornGirl: "It’s {girl}’s. She’s told every evening to bring it back.",
   onStand: "Nobody is wearing it.",
   give: "Put it on {wife}’s head",
   given: "{wife} wears it now.",
   melt: "Have it broken up",
   meltSub: "It would give {gold} gold",
   sure: "Break it up for good?",
+  sureInherited: "It isn’t yours alone. The priests will hear of it. Break it up for good?",
   yes: "Yes, put it in the fire",
   no: "No, leave it on its stand",
   goneBread: "The stand is empty. {ruler} had it broken up in a hungry year, and people ate.",
@@ -217,4 +236,64 @@ export const ATE = {
     "So that’s where it stood. You’ve left the stand there, and somebody has dusted it. I thought that you’d have put something else on it by now.",
     "I had thought that it would be ordinary bread, and it is. I’m glad. I don’t know what I would have done with the other kind.",
   ],
+};
+
+// The pharaoh has put on a crown that somebody else had made. Those who know it recognise it, and nobody else does.
+export const OLD_CROWN = {
+  vizier: {
+    text: "That isn’t new, Pharaoh. I’ve walked past it in that room for years, so I’d know it anywhere. But the hall is full this morning, and most of them have never been close enough to a crown to tell one from another. Somebody is going to ask me where it came from, and I’d like to give the same answer that you give.",
+    honour: "Tell them whose it was, and that I wear it to honour them.",
+    honourNobody: "Tell them that it’s the oldest one we have.",
+    honoured:
+      "Then I’ll say it loudly, Pharaoh, so that I only have to say it once. The old ones will like it. Some of them will cry, and they’ll tell you that it’s the incense.",
+    claim: "Tell them that I had it made.",
+    claimSub: "Somebody may know better",
+    claimed:
+      "I’ll say that, Pharaoh. I’ll say it quickly, and then I’ll talk about the harvest. Most of them will go home and tell their children about it. I only hope that nobody is standing near the front who used to polish it.",
+    silent: "Don’t tell them anything.",
+    wasSilent:
+      "Then they’ll tell each other, Pharaoh, and in a month we’ll find out which story they liked best.",
+  },
+  // Somebody who has never been near a crown before.
+  potter: {
+    role: "Potter",
+    text: "I saw you go by at the river, Pharaoh, and I saw the crown. I was so close that I could have touched the man who was in front of me, who was quite close. My wife says that times can’t be as bad as I tell her they are, if the pharaoh is having crowns made. So I’ve come to ask, because I’ve already told my children that there won’t be any new sandals this year.",
+    better: "Times are getting better. Buy the sandals.",
+    betterAnswer:
+      "I’ll tell her that she was right, then. She’ll want to know exactly how you said it, so I’m going to say it to myself all the way home.",
+    wait: "Wait another year with the sandals.",
+    waitAnswer:
+      "That’s what I thought. I won’t tell her about the crown again. I’ll tell her that it was a hat.",
+  },
+  // And somebody who has.
+  polisher: {
+    role: "Old polisher of crowns",
+    text: "I polished the crowns in this house for thirty years, Pharaoh, until my hands began to shake. There’s a dent in that one over the left ear, because I dropped it when I was eleven, and I’ve never told anybody. So when it went by on your head, and the man next to me said that it was new, I laughed so much that I had to sit down. He asked me why, and I haven’t told him. I have a grandson who needs work.",
+    work: "Your grandson can start tomorrow, polishing crowns.",
+    workAnswer:
+      "He’s a careful boy. He’s much more careful than I was. And I’m old, Pharaoh, and I forget things. By tonight I won’t remember what was so funny.",
+    pay: "Take this, and go home.",
+    paid: "This is more than I got for the thirty years. I’ll go home, Pharaoh. But I’d like you to know that I would have settled for the boy.",
+    dare: "Tell whoever you like. It’s an old crown.",
+    dared:
+      "Then I’ll tell the man who stood next to me, because he’s been worrying about it. He has a stall at the landing place, Pharaoh, so I expect that everybody will know by the evening.",
+    // When the pharaoh has said openly whose it was.
+    honest:
+      "I heard your vizier say how old that crown is, Pharaoh, and I came as fast as I can walk now. I polished it for thirty years. There’s a dent in it over the left ear, because I dropped it when I was eleven, and I’ve never told anybody. I thought that I ought to tell somebody before I die, and you’re the only one who can feel it.",
+    forgive: "I can feel it. I’ll leave it there.",
+    forgiven: "Thank you, Pharaoh. I used to lie awake about that. Sixty years, and it was only a dent.",
+    mend: "I’ll have it mended.",
+    mended:
+      "That’s right, that’s what should be done. Only ask them to go gently, Pharaoh. The gold is thin there. I know, because I made it thin.",
+  },
+  noteHonour: "The pharaoh wears an old crown again, and everybody was told how old it is.",
+  noteClaim: "People have seen the pharaoh in a crown, and they’ve been told that it’s new.",
+  noteFound: "Everybody at the landing place knows now that the pharaoh’s new crown is an old one.",
+};
+
+// Said to the jeweller when there isn't enough gold for a new crown.
+export const WEAR_OLD = {
+  t: "There’s no gold for it. I’ll wear one of the old ones.",
+  answer:
+    "Then let me clean it before you do, Pharaoh. Somebody has been polishing the outside of those for a hundred years, and nobody has ever looked inside.",
 };

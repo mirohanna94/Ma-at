@@ -5949,6 +5949,30 @@ canvas.signs {
 #crownsays.quiet {
   opacity: 0;
 }
+/* from the door you see all of them, so the words lie low on the floor in front */
+#crownsays.atdoor {
+  top: auto;
+  right: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  width: min(420px, 90vw);
+  transform: translateX(50%);
+  text-align: center;
+}
+#crownsays.atdoor #crownopts {
+  margin-top: 10px;
+  justify-content: center;
+}
+#crownsays.atdoor #crownname {
+  margin-bottom: 4px;
+}
+#crownsays.atdoor #crownlines p {
+  margin: 0;
+}
+/* a face that a crown was put on (src/art/worn-crowns.js) */
+#pic canvas.face {
+  position: static;
+  height: auto;
+}
 #crownname {
   margin: 0 0 10px;
   font-size: 32px;
