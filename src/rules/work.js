@@ -1,12 +1,14 @@
 // Workers: what each place produces, moving hands about, bread eaten and the harvest forecast.
 import { soldiersEat } from "../army/companies.js";
 import { floodWithCanalsKept } from "../guilds/benefits.js";
+import { guildSkill } from "../guilds/guilds.js";
 import { greatWorkPace } from "../guilds/great-works.js";
 import { stoneComing } from "./stone-boats.js";
 import { clamp } from "../lib/maths.js";
 import {
   crewsAt,
   crewsCount,
+  crewsOf,
   crewsDifference,
   crewsWorking,
   handsInTheFields,
@@ -16,6 +18,7 @@ import {
 import { crewBonus } from "./crews.js";
 import { landYield } from "./farmland.js";
 import { mineGold, mineGrain } from "./mine.js";
+import { medjayEat } from "../medjay/escorts.js";
 import { toolsHelp } from "./copper-goods.js";
 import { mineCopper } from "./metals.js";
 import { state } from "./state.js";
@@ -53,10 +56,16 @@ export function crewCost(place) {
   return CREW_GRAIN[place] + (place === "mine" ? mineGrain(there + CREW_HUNDREDS) - mineGrain(there) : 0);
 }
 
+// A guild is given grain every year for its own work, so its people need less from the store while they're at it.
+const FROM_THE_GUILD = 1 / 2;
+const eatsThere = (crew, place) =>
+  CREW_GRAIN[place] * (guildSkill(crew, place) === null ? 1 : 1 - FROM_THE_GUILD);
+export const eatenAt = (place) => crewsOf(place).reduce((sum, crew) => sum + eatsThere(crew, place), 0);
+
 // Papyrus makers write down who ate what, so less of it goes missing wherever they are.
 export const crewsEat = () =>
   Object.keys(CREW_GRAIN).reduce(
-    (sum, place) => sum + crewsAt(place) * CREW_GRAIN[place] - (crewsCount(place) ? COUNTED : 0),
+    (sum, place) => sum + eatenAt(place) - (crewsCount(place) ? COUNTED : 0),
     0,
   ) + mineGrain(state.at.mine || 0);
 const COUNTED = 2;
@@ -187,7 +196,8 @@ export function grainEaten() {
       Math.max(0, hardWork) * share +
       (state.away ? state.away.n * 2 : 0) +
       (state.at.ovens || 0) * 2 +
-      soldiersEat(),
+      soldiersEat() +
+      medjayEat(),
   );
 }
 

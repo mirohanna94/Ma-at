@@ -4,6 +4,7 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { byId, make } from "../lib/dom.js";
+import { lendForNow } from "../rules/placed-by-pharaoh.js";
 import { planNow, pharaohSent } from "../rules/vizier-plan.js";
 import { state } from "../rules/state.js";
 import { smallPortrait } from "../ui/small-portrait.js";
@@ -876,7 +877,8 @@ async function press(spot, crew) {
   });
   left.goal = thumb(0.036);
 }
-async function giveOrder(crew, job) {
+// `lent` is true if they go back to their own trade when the season is over.
+async function giveOrder(crew, job, lent) {
   const was = jobOf(crew);
   if (job === was) {
     say(fill(HINTS[job === null ? "atHome" : "there"], { people: groupName(crew) }));
@@ -901,6 +903,9 @@ async function giveOrder(crew, job) {
   const places = new Map(groups().map((one) => [one, sealPlace(one)]));
   const helpers = send(crew, job);
   pharaohSent(crew, was, job);
+  if (lent) {
+    lendForNow({ id: crew });
+  }
   for (const one of helpers) {
     const from = places.get(one);
     sliding.add(one);
@@ -1135,7 +1140,7 @@ async function answer(yes) {
   if (!visitor?.answers || busy) {
     return;
   }
-  const { answers, crew, job } = visitor;
+  const { answers, crew, job, lent } = visitor;
   showVisitor(answers[yes ? "yes" : "no"], yes ? "pleased" : "calm");
   visitorLeaves(3200);
   if (!yes) {
@@ -1153,7 +1158,7 @@ async function answer(yes) {
     pickUp(crew);
     await picking;
     if (held === crew && !busy) {
-      giveOrder(crew, job);
+      giveOrder(crew, job, lent);
     }
   }
 }

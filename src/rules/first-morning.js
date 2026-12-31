@@ -13,6 +13,7 @@ import { doDeed } from "./feelings.js";
 import { comeBackSurely, onLater } from "./later.js";
 import { pullKing } from "./nature.js";
 import { followOrdersFrom } from "./orders.js";
+import { isSpecialist } from "./own-trade.js";
 import { nameOfPost } from "./people-names.js";
 import { withQuestions } from "./questions.js";
 import { pick, rollTraits } from "./random.js";
@@ -53,14 +54,14 @@ export function vizierHasSpoken() {
 }
 
 // Who the vizier has put to work.
-export const plannedCrew = () => crewsWorking()[0];
+export const plannedCrew = () => crewsWorking().find((crew) => !isSpecialist(crew));
 
 // What the other one wants: the vizier's people, and one more group, whoever is missed least in the fields.
 export function whatRivalWants() {
   const { rival } = state.opening;
   const planned = plannedCrew();
   const [more] = cityCrews()
-    .filter((crew) => !crew.place && crew !== planned)
+    .filter((crew) => !crew.place && crew !== planned && !isSpecialist(crew))
     .sort((one, other) => missedAtHome(one) - missedAtHome(other));
   return {
     who: rival,

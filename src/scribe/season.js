@@ -27,9 +27,9 @@ import { quarrelAt } from "../rules/quarrels.js";
 import { state } from "../rules/state.js";
 import { stoneComing } from "../rules/stone-boats.js";
 import {
-  CREW_GRAIN,
   crewCost,
   crewsEat,
+  eatenAt,
   handsAt,
   harvestByField,
   shortHandedPlace,
@@ -168,7 +168,7 @@ export const eatenNow = () => inHundreds(crewsEat());
 export const leftNow = () => inHundreds(spareGrain());
 
 // ---------- what comes of the work ----------
-const eats = (job, count) => count * CREW_GRAIN[job] + (job === "mine" ? mineGrain(state.at.mine || 0) : 0);
+const eats = (job) => eatenAt(job) + (job === "mine" ? mineGrain(state.at.mine || 0) : 0);
 export const oneEats = (job) => inHundreds(crewCost(job));
 const good = (text) => ({ text, kind: "gain" });
 const bad = (text) => ({ text, kind: "cost" });
@@ -202,7 +202,7 @@ function resultOf(job) {
 const FITS = 44; // letters, on the two lines beside the signs
 export function comesTo(job, more = null) {
   const look = () => [
-    COMES_TO.eats + ` ${inHundreds(eats(job, crewsAt(job).length))} ${COIL}`,
+    COMES_TO.eats + ` ${inHundreds(eats(job))} ${COIL}`,
     ...resultOf(job)
       .filter(({ text, kind }, index) => (index ? text.length <= FITS : kind || job !== "scrolls"))
       .sort((one, other) => RANK[one.kind] - RANK[other.kind])

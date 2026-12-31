@@ -1,4 +1,5 @@
 // The first season of a new game, from the first morning to the oath that ends it.
+import { isSpecialist } from "../src/rules/own-trade.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
@@ -47,7 +48,9 @@ test("somebody different wants the vizier's plan changed, and there is grain for
     morning(seed);
     assert.ok(vizierWritesPlan());
     assert.deepEqual(
-      crewsWorking().map(({ place }) => place),
+      crewsWorking()
+        .filter((crew) => !isSpecialist(crew))
+        .map(({ place }) => place),
       ["canals"],
       "the vizier talks about the canals and nothing else",
     );
