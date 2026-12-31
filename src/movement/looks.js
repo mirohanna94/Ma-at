@@ -517,4 +517,14 @@ export const LOOKS = {
     build: 0.35,
     wears: [["loincloth", "#ffffff"]],
   }),
+  // Somebody who doesn't want to be known, in a cloak that smells of goat.
+  borrowedCloak: makeLook({
+    body: "man",
+    skin: "#935031",
+    linen: 0.9,
+    wears: [
+      ["longcloth", "#6f5338", PLAIN],
+      ["tunic", "#7a5a3c", PLAIN],
+    ],
+  }),
 };

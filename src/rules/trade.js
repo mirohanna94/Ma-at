@@ -1,5 +1,5 @@
 // Caravans and what they bring home.
-import { cedarFor } from "../guilds/benefits.js";
+import { cedarFor, scribesLabelJars, wineIsWorth, winemakersAtWork } from "../guilds/benefits.js";
 import { addHorses } from "../horses/horses.js";
 import { horsesBought } from "../horses/scenes.js";
 import { comeBackLater } from "./later.js";
@@ -28,7 +28,21 @@ const FOR_CEDAR =
 const WITH_BOATMEN =
   " I’ll take one of your boatmen with me this time. They’ve been going back and forth to that prince for so long that he sends them his daughter’s cakes, and he’s ashamed to ask them for what he asks me.";
 const usual = (item) => CARAVAN_GOODS[item][0] + 1;
-const willBring = (item) => (item === "cedar" ? cedarFor(usual(item)) : usual(item));
+// What it brings home for what it takes along. Wine that a guild has made buys more of anything.
+export const willBring = (item, paidIn) =>
+  Math.round(
+    (item === "cedar" ? cedarFor(usual(item)) : usual(item)) * (paidIn === "wine" ? wineIsWorth() : 1),
+  );
+
+const FOR_GUILD_WINE = {
+  any: "Your winemakers’ jars, Pharaoh? I can find somebody who wants those before I’ve got the donkeys through the gate. They don’t haggle over it any more, and I miss that a little. What would you like me to bring back?",
+  labelled:
+    "The ones with the scribe’s writing on the shoulder, Pharaoh? There’s a man at Byblos who can’t read a word of it, and he runs his thumb along the signs and pays me more because they’re there. What would you like me to bring back?",
+};
+const whatFor = (item) =>
+  item === "wine" && winemakersAtWork()
+    ? FOR_GUILD_WINE[scribesLabelJars() ? "labelled" : "any"]
+    : "I can find somebody who wants that. What would you like me to bring back for it?";
 
 const FOR_HORSES =
   "Horses, Pharaoh? Then it’s Gaza, and a man there who lies about their teeth, so I’ll take my wife’s brother along, who doesn’t say much and looks at their feet. I’ll walk home beside them. The donkeys are going to be offended, and they’ll let me know it for a month.";
@@ -79,24 +93,25 @@ export function visitTrader() {
               sub: "Costs " + CARAVAN_GOODS[item][0] + " " + item,
               f: () => ({
                 mood: "calm",
-                text: "I can find somebody who wants that. What would you like me to bring back for it?",
+                text: whatFor(item),
                 opts: Object.keys(CARAVAN_GOODS)
                   .filter((item2) => item2 !== item)
                   .map((item2) => ({
                     t: item2[0].toUpperCase() + item2.slice(1) + ".",
-                    sub: "About " + willBring(item2) + " " + item2 + ", in two seasons, if they come back",
+                    sub:
+                      "About " + willBring(item2, item) + " " + item2 + ", in two seasons, if they come back",
                     f: () => {
                       state[item] -= CARAVAN_GOODS[item][0];
                       state.caravan = {
                         k: item2,
-                        n: willBring(item2),
+                        n: willBring(item2, item),
                         t: 2,
                         from: item,
                       };
                       return answer(
                         "pleased",
                         item2 === "cedar"
-                          ? FOR_CEDAR + (willBring(item2) > usual(item2) ? WITH_BOATMEN : "")
+                          ? FOR_CEDAR + (cedarFor(usual(item2)) > usual(item2) ? WITH_BOATMEN : "")
                           : item2 === "horses"
                             ? FOR_HORSES
                             : "Then we’ll load tonight and leave while it’s still cool. I’ve told my wife where everything is, as I always do, and she’s told me not to be so gloomy about it.",

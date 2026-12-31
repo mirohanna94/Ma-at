@@ -66,6 +66,20 @@ export const wineLuck = () => BETTER_WINE * Math.min(1, guildPower("winemakers")
 export const wineKeeps = () =>
   (1 + KEEPS_LONGER * Math.min(1, guildPower("winemakers"))) * (state.know.resin ? 2 : 1);
 
+// What strangers give for wine that the guild made, next to anybody else's. Somebody from the scribes' guild goes down to the
+// vineyards when the jars are filled, and a buyer trusts what they wrote. Shedeh is worth more again.
+const GUILD_WINE = 0.5;
+const LABELLED = 0.25;
+const SHEDEH = 0.25;
+export const winemakersAtWork = () => guildPower("winemakers") > 0;
+export const scribesLabelJars = () =>
+  winemakersAtWork() && guildsOf("scribes").some((guild) => isWholeGuild(guild) && strengthOf(guild) > 0);
+export const wineIsWorth = () =>
+  1 +
+  GUILD_WINE * Math.min(1, guildPower("winemakers")) +
+  (scribesLabelJars() ? LABELLED : 0) +
+  (state.know.shedeh && winemakersAtWork() ? SHEDEH : 0);
+
 // The part of the deaths at a mine that still happen, by how many of the crews there are miners.
 export function minersDie(crewsThere) {
   const miners = crewsThere.filter((crew) => guildsOf("miners").some((guild) => guild.id === crew.guild));

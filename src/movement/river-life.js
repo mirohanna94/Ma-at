@@ -1,5 +1,6 @@
 // Everybody who lives along the river and belongs to nobody's plan: what they do in each season, and what it does to
 // the land. The happier people are, the more of them are out. Nothing here changes the numbers of the game.
+import { animateScribesBoat } from "./scribes-boat.js";
 import { animateDailyLife } from "../daily-life/all.js";
 import { inDailyPlace } from "../daily-life/places.js";
 import { animateAttacks } from "./animal-attacks.js";
@@ -92,6 +93,7 @@ export function animateRiverLife(seconds, time, realSeconds, realTime) {
   animateCarvers(time);
   animateGuilds(time);
   animateWoodcutters(time);
+  animateScribesBoat(seconds, time);
   animateJobs(time);
   animatePlots(time, busy);
   drawFieldWork();

@@ -157,7 +157,8 @@ export const GUILDS = {
   winemakers: {
     n: "Winemakers",
     sign: "𓋆",
-    gives: "The vineyards give more, and the wine is better and keeps for longer",
+    gives:
+      "Better wine that keeps longer and buys half as much again from abroad. Scribes can learn its secrets, and it can hold a festival",
     master: "Master of the winemakers",
     teach:
       "They’re all very keen, Pharaoh, and it took me a week to understand what they were keen on. I’ve told them that nobody tastes anything until they can tell me which row it came from. For now they carry water to the vines, and talk to them, because I’ve told them that it helps. It doesn’t. It keeps them near the vines.",
@@ -283,6 +284,11 @@ export const GUILD_STONE = {
   guildOf: "{trade} of {city}",
   weapons: "weapons for {men} men",
   study: "What should the scribes work on?",
+  festival: "Hold a festival of drunkenness",
+  festivalSub: "The goddess came back with the flood, so it’s now or next year",
+  festivalWhen: "They could hold a festival of drunkenness, but only when the river rises",
+  keptSecret:
+    "Every trade keeps its own secrets. There’s more that the scribes could find out if they had a guild of {trades} to ask",
   studyNow: "They’re working on this now",
   scrolls: "What’s been written down",
   scroll: "{what}. The scroll is at {city}",

@@ -23,13 +23,13 @@
 "after the fourth season", a school, "which costs less", gets them to two thirds, and the switch from school to guild costs less than
 a guild would. School and switch together must cost less than starting a guild, "because you've invested time".
 
-| Step                | What they make, next to a guild | How they get there                     | Cost                                       |
-| ------------------- | ------------------------------- | -------------------------------------- | ------------------------------------------ |
-| Beginners           | A fifth, and more each season   | Sent to the work                       | Nothing                                    |
-| Practised           | A third                         | Four seasons of that work              | Nothing                                    |
-| School              | Two thirds                      | Two years, while the parents work on   | A third of a guild's goods, 5 deben        |
-| Guild from a school | All of it                       | One more year                          | A third of a guild's goods, 5 deben        |
-| Guild from nothing  | All of it                       | Two years                              | All the goods, 20 deben (as before)        |
+| Step                | What they make, next to a guild | How they get there                   | Cost                                |
+| ------------------- | ------------------------------- | ------------------------------------ | ----------------------------------- |
+| Beginners           | A fifth, and more each season   | Sent to the work                     | Nothing                             |
+| Practised           | A third                         | Four seasons of that work            | Nothing                             |
+| School              | Two thirds                      | Two years, while the parents work on | A third of a guild's goods, 5 deben |
+| Guild from a school | All of it                       | One more year                        | A third of a guild's goods, 5 deben |
+| Guild from nothing  | All of it                       | Two years                            | All the goods, 20 deben (as before) |
 
 - These are Claude's picks: the fifth for beginners, the prices, the year that the switch takes, and that a school takes half of a
   guild's yearly supplies. The shares are in `src/rules/workshops.js`, the prices in `src/guilds/teaching.js`.
@@ -174,6 +174,7 @@ These were shown and nobody objected, but only the ones marked as agreed were sa
   - Decided: there's no tech tree, only improvements, and they come from training more scribes.
   - One subject at a time, for about a year, using extra papyrus.
     A full guild of scribes takes about a year, a half-empty one about two, and nothing opens or blocks anything else.
+  - A trade's secrets are only told while Egypt has a whole guild of that trade (Yousef's, 2026-12-30: `src/guilds/secrets.js`).
   - Wine: resin in the jars keeps it from turning to vinegar. Smithing: a better furnace burns less acacia. Grain: drier stores
     lose less to mice and damp. Physicians: a book of cures, so fewer people die.
   - Decided: what they find is lost only over a very long time, because anybody who can read can still use a scribe's writing
