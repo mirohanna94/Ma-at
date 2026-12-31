@@ -18,7 +18,7 @@ export const VIZIER = {
       "I’m glad that you’ve come, Pharaoh. The last time you sat here, your father was standing behind you, and I’m sorry that it’s only me today. They’re the same scrolls and the same seals, but from now on none of these people goes anywhere until your own seal is on the season’s work.",
   },
   whatNow: "What have you written on them?",
-  plan: "Not very much, because whoever is sent away has to be fed, and I don’t want to open the season with an empty store. I’d send {people} to clear the canals and leave everybody else at home. Clean canals carry the water further, so we’ll see the good of it at the harvest.",
+  plan: "Not very much, because whoever is sent away has to be fed, and I don’t want to open the season with an empty store. The guilds are at their own work already, and nobody has to tell them to be. Besides those, I’d send {people} to clear the canals and leave everybody else at home. Clean canals carry the water further, so we’ll see the good of it at the harvest.",
   change: "And if I’d like it done differently?",
   howToChange:
     "Then you touch a seal, Pharaoh, and after that the work that you want for those people, and the scribe writes it down. If you’d like to know why I’ve put somebody somewhere, just ask me. I won’t be offended.",

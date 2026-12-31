@@ -6,6 +6,7 @@ import { note, shiftLoyalty } from "./chronicle.js";
 import { crewsOf } from "./city-crews.js";
 import { FACTION_OF } from "./factions.js";
 import { copperFound } from "./metals.js";
+import { wentThemselves } from "./own-trade.js";
 import { nameOfPost } from "./people-names.js";
 import { state } from "./state.js";
 import { AGENDAS, ASKED_BEFORE, STOPPED_ASKING } from "../text/agendas.js";
@@ -21,7 +22,14 @@ const NEVER_HEARD = -5;
 const now = (who, oneIn) => (state.turn + who.length + state.reign) % oneIn === 0;
 
 const WANTS = {
-  general: () => (marching() ? "enemy" : state.training < 0.35 ? "untrained" : now("general", 2) && "ready"),
+  general: () =>
+    marching()
+      ? "enemy"
+      : state.training < 0.35
+        ? "untrained"
+        : now("general", 2)
+          ? "ready"
+          : now("general", 3) && !crewsOf("border").length && "patrol",
   priest: () =>
     state.site?.type === "temple" ? "temple" : now("priest", 2) && (state.stone < 6 ? "stone" : "offering"),
   vizier: () =>
@@ -41,6 +49,9 @@ const WANTS = {
         : now("trader", 3) && !isDry("gold") && "moreGold",
 };
 
+// People who are there because it's their trade would have come anyway, so nobody feels that you listened.
+const cameForThem = (agenda) =>
+  AGENDAS[agenda].places.some((place) => crewsOf(place).some((crew) => !wentThemselves(crew)));
 const crewsThere = (agenda) => AGENDAS[agenda].places.reduce((sum, place) => sum + crewsOf(place).length, 0);
 
 // [{ who, stone, agenda, crews, line }]
@@ -87,11 +98,11 @@ export function agendasPassSeason() {
       unheeded[who]++;
     }
   }
-  for (const { who, crews } of asked) {
+  for (const { who, crews, agenda } of asked) {
     const faction = FACTION_OF[who];
     if (crews) {
       unheeded[who] = 0;
-      if (faction) {
+      if (faction && cameForThem(agenda)) {
         shiftLoyalty(faction, HEARD);
       }
       continue;

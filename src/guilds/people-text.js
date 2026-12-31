@@ -8,7 +8,7 @@ export const GUILD_PEOPLE = {
   },
   builders: {
     n: "builders",
-    note: "Best at building, at the quarry, on the canals and at taking an old wall apart. While they’re at home, you can have them put a high wall round a city, or put it up again after a raid",
+    note: "Best at building, at the quarry, on the canals and at taking an old wall apart. You can also have them put a high wall round a city, or put it up again after a raid",
     homeNote: "At home they look after the ditches, so a bad flood does less harm",
   },
   artists: {

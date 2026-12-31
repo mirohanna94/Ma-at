@@ -20,6 +20,7 @@ import {
   setUpGuilds,
 } from "../guilds/guilds.js";
 import { isGuildTask } from "../guilds/guild-tasks.js";
+import { wentThemselves } from "./own-trade.js";
 import { workFrom } from "../guilds/city-walls.js";
 import { MINERS_WORTH, TRADES } from "../guilds/trades.js";
 import { GUILD_PEOPLE } from "../guilds/people-text.js";
@@ -375,8 +376,8 @@ export function cityCrewsPassSeason() {
       crew.place = crew.place === MARCHING ? MARCHING : null;
     }
     forgetALittle(crew);
-    // Specialists are at home too, although they aren’t in the fields.
-    if (!crew.place || isShop(crew.place)) {
+    // Specialists are at home too, although they aren’t in the fields. Whoever is at their own trade comes and goes as they like.
+    if (!crew.place || isShop(crew.place) || wentThemselves(crew)) {
       crew.out = 0;
       crew.men = Math.max(crew.men, Math.min(growsBackTo(crew), crew.men + 10)); // sons take their fathers' places
       crewsFeel(crew, (state.cities[crew.city].bond - crew.love) * 0.12);
