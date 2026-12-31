@@ -61,10 +61,12 @@ import {
 } from "../map/city-plan.js";
 import { BARE_KINDS } from "../map/district-ground.js";
 import { cityPlans, coveredBy } from "../map/growing-cities.js";
+import { putInPlace } from "../map/moved-gardens.js";
 import { CITY_SPOTS, riverZ } from "../map/geography.js";
 import { homeOfGod } from "../gods/faith.js";
 import { view } from "../movement/camera.js";
 import { greatCityGoal } from "../rules/great-cities.js";
+import { movedIn } from "../rules/moved-gardens.js";
 import { state } from "../rules/state.js";
 
 const FLOOR = FLOOR_HEIGHT + 0.03;
@@ -714,7 +716,7 @@ function drawPalms(cities) {
       const up = risen(tree, size);
       if (up) {
         const copies = palms[tree.kind];
-        place.position.set(tree.x, FLOOR - 0.01, tree.z);
+        place.position.set(tree.x, FLOOR - 0.01 + (tree.lift ?? 0), tree.z);
         place.rotation.set(0, tree.turn, 0);
         place.scale.setScalar(tree.size * HOUSE_SIZE * 1.15 * up);
         place.updateMatrix();
@@ -723,6 +725,12 @@ function drawPalms(cities) {
     }
   }
   palms.forEach((copies) => (copies.instanceMatrix.needsUpdate = true));
+}
+
+/** Something in the gardens of a town is being moved. */
+export function drawGardens() {
+  drawPalms(grownCities.filter(inSight));
+  showGardens(() => true);
 }
 
 function drawTheRest({ floor, sights, size, lived }) {
@@ -804,6 +812,9 @@ export function animateGrowingCities(seconds, time) {
   }
   let grew = false;
   for (const city of grownCities) {
+    if (putInPlace(city.plan, movedIn(city.plan.index))) {
+      city.shown = -1;
+    }
     growCity(city, seconds);
     const harmed = followHarm(city, seconds);
     const settled = city.size === city.settledAt;

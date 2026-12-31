@@ -5,6 +5,7 @@ import { byId } from "../lib/dom.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { panView, turnView, viewGoal } from "../movement/camera.js";
 import { groundAt } from "../movement/picking.js";
+import { carry, holdsSomething, isMovingGardens, letGo, pickUp, pointAt } from "./move-gardens.js";
 
 const NEAREST = 3.4; // how far off the camera is when it's down between the houses
 const LOW = 0.42;
@@ -56,6 +57,7 @@ const held = new Set();
 const fingers = new Map();
 let pressed = null;
 let turnedFrom = null;
+let carrier; // the finger that holds a tree or a flower bed
 let gap = 0;
 
 const spotOf = ({ x, z }) => walk.plan.toPlan(x, z);
@@ -86,6 +88,13 @@ function down(event) {
     turnedFrom = { id: event.pointerId, x: event.clientX };
     return;
   }
+  if (holdsSomething()) {
+    return;
+  }
+  if (!fingers.size && pickUp(event.clientX, event.clientY)) {
+    carrier = event.pointerId;
+    return;
+  }
   fingers.set(event.pointerId, [event.clientX, event.clientY]);
   gap = 0;
   pressed = fingers.size === 1 ? { x: event.clientX, y: event.clientY, far: false } : null;
@@ -99,8 +108,17 @@ function drag(event) {
     stayInTown();
     return;
   }
+  if (holdsSomething()) {
+    if (event.pointerId === carrier) {
+      carry(event.clientX, event.clientY);
+    }
+    return;
+  }
   const last = fingers.get(event.pointerId);
   if (!last) {
+    if (event.pointerType === "mouse") {
+      pointAt(event.clientX, event.clientY);
+    }
     return;
   }
   const now = [event.clientX, event.clientY];
@@ -123,10 +141,16 @@ function drag(event) {
 }
 
 function up(event) {
+  if (holdsSomething()) {
+    if (event.pointerId === carrier) {
+      letGo(event.type === "pointerup");
+    }
+    return;
+  }
   turnedFrom = turnedFrom?.id === event.pointerId ? null : turnedFrom;
   fingers.delete(event.pointerId);
   gap = 0;
-  if (pressed && !pressed.far && event.type === "pointerup") {
+  if (pressed && !pressed.far && !isMovingGardens() && event.type === "pointerup") {
     const ground = groundAt(event.clientX, event.clientY);
     if (ground) {
       const spot = spotOf(ground);

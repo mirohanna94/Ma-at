@@ -145,12 +145,12 @@ export function showGardens(unseen) {
     }
     one.shown = size > 0;
     copies.count = 0;
-    for (const { x, z, size: big, turn, from, until } of mine) {
+    for (const { x, z, size: big, turn, from, until, lift = 0 } of mine) {
       const up = grows ? clamp((size - from) / GROWN_AFTER, 0, 1) : size > from ? 1 : 0;
       if (up <= 0 || until <= size) {
         continue;
       }
-      place.position.set(x, floor - 0.004, z);
+      place.position.set(x, floor - 0.004 + lift, z);
       place.rotation.set(0, turn, 0);
       place.scale.setScalar(big * HOUSE_SIZE * (0.25 + 0.75 * up));
       place.updateMatrix();

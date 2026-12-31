@@ -25,6 +25,7 @@ import { MEMPHIS } from "../rules/masons.js";
 import { state } from "../rules/state.js";
 import { SETTLEMENTS } from "../text/settlements.js";
 import { endStroll, keepInTown, signReach, startStroll, strollOn } from "./city-stroll.js";
+import { offerGardens, stopGardening } from "./move-gardens.js";
 import { spreadSigns } from "./spread-signs.js";
 
 const FLIGHT = 2600;
@@ -218,6 +219,15 @@ function stroll(places) {
     const spot = plan.toMap(...keepInTown(plan.toPlan(x, z + riverZ(x) * 0.6), bounds, gate));
     return { x: spot.x, z: spot.z - riverZ(spot.x) * 0.6 };
   };
+  const moved = () => {
+    open.flight = undefined;
+    if (!open.setOff) {
+      open.setOff = true;
+      document.body.classList.add("setoff");
+      cityMakesRoom();
+    }
+  };
+  offerGardens(open.city, moved);
   startStroll({
     plan,
     inTown,
@@ -231,20 +241,14 @@ function stroll(places) {
       flyTo({ x: spot.x, z: spot.z - riverZ(spot.x) * 0.6 }, GLIDES);
     },
     // As soon as you set off, the camera is yours, and whoever was speaking falls silent.
-    moved() {
-      open.flight = undefined;
-      if (!open.setOff) {
-        open.setOff = true;
-        document.body.classList.add("setoff");
-        cityMakesRoom();
-      }
-    },
+    moved,
   });
 }
 
 function stopStrolling() {
   open.strolls = open.setOff = false;
   document.body.classList.remove("setoff", "strolls");
+  stopGardening();
   endStroll();
 }
 

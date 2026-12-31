@@ -45,6 +45,55 @@ const GROUPS = {
 
 const BUNCHES = [-9.4, -6.5, -4.4, 4.6, 8.7];
 
+/** What is in the way of something that needs so much `room` around it, or nothing. `spot` is in the plan of the town, and
+ * `size` is how far the town has grown, if houses that have made way for the temple no longer count. */
+export function whatIsAt(plan, [u, v], room, gardens, size = -1) {
+  const { x, z } = plan.toMap(u, v);
+  const wide = room * HOUSE_SIZE;
+  const near = (list, far) =>
+    list.some(([a, b]) => Math.abs(u - a) < far + room && Math.abs(v - b) < far + room);
+  if (v <= 0.45) {
+    return "quay";
+  }
+  if (Math.abs(u) <= 0.95 + room || (plan.temples && Math.abs(u) < 3.9 && v > plan.templeFront - 0.2)) {
+    return "temple";
+  }
+  if (inAYard(plan, u, v, room)) {
+    return "yard";
+  }
+  if (atAShrine(plan, u, v, room)) {
+    return "shrine";
+  }
+  if (near(plan.works.buildings, 0.8) || near(plan.works.statues, 0.4)) {
+    return "works";
+  }
+  const atAStall = plan.squares.some((one, number) =>
+    near(
+      plan.stalls[number].map((stall) => [one.u + stall.x, one.v - stall.z]),
+      0.24,
+    ),
+  );
+  if (atAStall) {
+    return "market";
+  }
+  const inAHouse = plan.plots.some((plot) => {
+    const [dx, dz] = [x - plot.x, z - plot.z];
+    const [cos, sin] = [Math.cos(plot.turn), Math.sin(plot.turn)];
+    return (
+      plot.until > size &&
+      Math.abs(dx * cos - dz * sin) < (plot.wide * HOUSE_SIZE) / 2 + wide &&
+      Math.abs(dx * sin + dz * cos) < (HOUSE_DEEP * HOUSE_SIZE) / 2 + wide
+    );
+  });
+  if (inAHouse) {
+    return "house";
+  }
+  const besideAPlant = gardens.some(
+    (one) => Math.hypot(one.x - x, one.z - z) < (ROOM[one.kind] + room + 0.08) * HOUSE_SIZE,
+  );
+  return besideAPlant ? "plant" : null;
+}
+
 /** The gardens of a city: [{ kind, x, z, size, turn, luck, from, until }]. */
 export function gardensOf(id, plan) {
   const groups = GROUPS[id] ?? [];
@@ -53,34 +102,7 @@ export function gardensOf(id, plan) {
   }
   const dice = chance(77);
   const gardens = [];
-  const isOpen = (u, v, room) => {
-    const { x, z } = plan.toMap(u, v);
-    const wide = room * HOUSE_SIZE;
-    return (
-      v > 0.45 &&
-      Math.abs(u) > 0.95 + room &&
-      !inAYard(plan, u, v, room) &&
-      !atAShrine(plan, u, v, room) &&
-      !(plan.temples && Math.abs(u) < 3.9 && v > plan.templeFront - 0.2) &&
-      !plan.works.buildings.some(([a, b]) => Math.abs(u - a) < 0.8 + room && Math.abs(v - b) < 0.8 + room) &&
-      !plan.works.statues.some(([a, b]) => Math.abs(u - a) < 0.4 + room && Math.abs(v - b) < 0.4 + room) &&
-      !plan.squares.some((one, number) =>
-        plan.stalls[number].some(
-          (stall) =>
-            Math.abs(u - one.u - stall.x) < 0.24 + room && Math.abs(v - one.v + stall.z) < 0.24 + room,
-        ),
-      ) &&
-      !plan.plots.some((plot) => {
-        const [dx, dz] = [x - plot.x, z - plot.z];
-        const [cos, sin] = [Math.cos(plot.turn), Math.sin(plot.turn)];
-        return (
-          Math.abs(dx * cos - dz * sin) < (plot.wide * HOUSE_SIZE) / 2 + wide &&
-          Math.abs(dx * sin + dz * cos) < (HOUSE_DEEP * HOUSE_SIZE) / 2 + wide
-        );
-      }) &&
-      !gardens.some((one) => Math.hypot(one.x - x, one.z - z) < (ROOM[one.kind] + room + 0.08) * HOUSE_SIZE)
-    );
-  };
+  const isOpen = (u, v, room) => !whatIsAt(plan, [u, v], room, gardens);
   const put = (kind, u, v, size, turn, from) =>
     gardens.push({ kind, ...plan.toMap(u, v), size, turn, luck: dice(), from, until: Infinity });
 
