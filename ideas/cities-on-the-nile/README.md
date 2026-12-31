@@ -197,6 +197,13 @@ Built, waiting for a verdict. Nothing in the other cities changed.
 
 - **Going in.** The camera comes down low over the river, with the pyramids behind, and then over the town, where there are signs on
   the places (`src/ui/city-view.js`, `src/events/walk-into-city.js`).
+- **Going through it yourself.** Yousef, on a call (2026-12-31, words as the speech recognition heard them): "in the spirit of diegetic
+  menus, it would be really cool if the camera pulled in, and then you just got to like go through the city [...] and you could stop
+  where you wanted to. Spend time there. Spend some time with the art and playing whatever you want." So the town is the menu: you
+  drag or use the arrow keys, tap a place to stop at it, and stay as long as you like. A sign lights up only while you're near its
+  place, and tapping that starts what happens there. Further up you see the whole town and all of its signs (`src/ui/city-stroll.js`).
+  Thebes still has signs for everything at once.
+- **The royal barge** moors beside the town, because it's as long as a street and hid the quarter behind it (`mooringSpot`).
 - **Guild quarters.** Two yards of the town belong to guilds. A yard is empty ground until a guild has one, and then it's that
   trade's: ovens and smoke for the smiths, dyed cloth for the weavers, and so on for all fourteen (`src/districts/`). It rises in
   stages with the guild and empties when the guild goes. This answers the open question above only in part: a young Memphis still

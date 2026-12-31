@@ -21,6 +21,7 @@ globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {} });
 const { BoxGeometry } = await import("three");
 const { models } = await import("../src/art/shapes.js");
 const { FACET_CORNERS } = await import("../src/districts/facet-corner.js");
+const { keepInTown, placeAt, signReach } = await import("../src/ui/city-stroll.js");
 const { quartersNow, shownFacet } = await import("../src/districts/quarters-now.js");
 const { TRADE_BUILDINGS } = await import("../src/districts/trade-buildings.js");
 
@@ -122,4 +123,25 @@ test("a statue can stand in the town, but not in a yard or on the god’s corner
   plan.yards.forEach((yard) => assert.equal(at(yard), "house"));
   assert.ok(at(plan.shrines.corner));
   assert.equal(at({ u: plan.shrines.corner.u, v: plan.shrines.corner.v - 1.2 }), null);
+});
+
+test("whoever goes through the town stays in it, and never ends up inside the temple", () => {
+  const bounds = { u0: -9, v0: 0, u1: 9, v1: 11 };
+  const block = { u0: -4, u1: 4, v0: 4 };
+  assert.deepEqual(keepInTown([20, -3], bounds, block), [9, 0]);
+  assert.deepEqual(keepInTown([0.5, 4.5], bounds, block), [0.5, 4]);
+  assert.deepEqual(keepInTown([-3.8, 9], bounds, block), [-4, 9]);
+  assert.deepEqual(keepInTown([3.8, 9], bounds, block), [4, 9]);
+  assert.deepEqual(keepInTown([6, 3], bounds, block), [6, 3]);
+});
+
+test("a tap means the nearest place, and signs further off show from higher up", () => {
+  const places = [
+    { at: "temple", u: 0, v: 3 },
+    { at: "south", u: 3, v: 2 },
+  ];
+  assert.equal(placeAt([0.4, 2.6], places).at, "temple");
+  assert.equal(placeAt([2.6, 2], places).at, "south");
+  assert.equal(placeAt([-5, 8], places), null);
+  assert.ok(signReach(5) < 3 && signReach(12.5) > 12);
 });

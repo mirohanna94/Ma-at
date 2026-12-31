@@ -11,7 +11,7 @@ import { grownCities, housesBeingBuilt } from "../art/great-city.js";
 import { showLand } from "../art/living-land.js";
 import { byId, make } from "../lib/dom.js";
 import { clamp, lerp, TAU } from "../lib/maths.js";
-import { FLOOR_HEIGHT, LARGEST } from "../map/city-plan.js";
+import { FLOOR_HEIGHT, HOUSE_SIZE, LARGEST } from "../map/city-plan.js";
 import { GREAT_CITY, TEMPLE_FRONT } from "../map/great-city.js";
 import { riverZ } from "../map/geography.js";
 import { cityPlans } from "../map/growing-cities.js";
@@ -24,9 +24,11 @@ import { LANDMARK_AT, MOST_SETTLED } from "../rules/settlements.js";
 import { MEMPHIS } from "../rules/masons.js";
 import { state } from "../rules/state.js";
 import { SETTLEMENTS } from "../text/settlements.js";
+import { endStroll, keepInTown, signReach, startStroll, strollOn } from "./city-stroll.js";
 import { spreadSigns } from "./spread-signs.js";
 
 const FLIGHT = 2600;
+const GLIDES = 1300;
 const BY_ITSELF = 1100; // the city alone for a moment, before anybody speaks
 
 // Where each place is, in houses of the city, and how the camera sees it: how far off, how high (0 is level) and how far to the
@@ -84,10 +86,15 @@ const INSIDES = {
     // first low over the river, with the pyramids behind the town
     arrive: { u: -0.5, v: 3, d: 15, el: 0.175, side: 0.42, all: true },
     views: { all: { u: -0.6, v: 4.6, d: 12.5, el: 0.62, side: 0.12, all: true } },
+    // Then you go through it yourself, from the landing on, and may go this far.
+    stroll: {
+      from: { u: 0.9, v: 2.6, d: 5.4, el: 0.46, side: 0.1 },
+      bounds: { u0: -9.6, v0: 0.2, u1: 9, v1: 11 },
+    },
   },
 };
 
-let open; // { inside, city, signs, tap, before, flight, covered, shift, frame } while the pharaoh is there
+let open; // { inside, city, signs, tap, before, flight, covered, shift, frame, last, strolls } while the pharaoh is there
 
 export const cityIsOpen = () => !!open;
 export const loadCityEarly = () => {}; // it is always there
@@ -117,17 +124,24 @@ function fly(spot) {
     el: spot.el,
     az: around + Math.round((viewGoal.az - around) / TAU) * TAU,
   };
-  open.flight = { from: { ...viewGoal }, goal, began: performance.now() };
+  flyTo(goal);
 }
+
+const flyTo = (goal, takes = FLIGHT) =>
+  (open.flight = { from: { ...viewGoal }, goal, takes, began: performance.now() });
 
 function advance(now) {
   if (!open) {
     return;
   }
-  const { flight, covered, shift } = open;
-  if (flight) {
+  const { flight, covered, shift, strolls } = open;
+  if (strolls) {
+    strollOn(Math.min(0.1, (now - (open.last ?? now)) / 1000));
+  }
+  open.last = now;
+  if (flight && open.flight === flight) {
     const quick = window.__fast || matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const share = quick ? 1 : clamp((now - flight.began) / FLIGHT, 0, 1);
+    const share = quick ? 1 : clamp((now - flight.began) / flight.takes, 0, 1);
     const eased = share * share * (3 - 2 * share);
     for (const key in flight.goal) {
       viewGoal[key] = lerp(flight.from[key], flight.goal[key], eased);
@@ -156,24 +170,82 @@ function putUpSigns(places) {
 }
 
 function placeSigns() {
-  const { signs, covered, flight } = open;
+  const { signs, covered, flight, strolls } = open;
   byId("citysigns").classList.toggle("flying", !!flight);
   const least = covered.top + 54;
   const spots = signs.map(({ at, button }) => {
     const { x: mapX, z } = placeOf(open.inside.spots[at]);
     const [left, top] = screenAt({ x: mapX, y: FLOOR_HEIGHT, z }, 0.35);
     const half = button.offsetWidth / 2 + 4;
+    if (strolls) {
+      // Only the places close by, each over itself, and nothing at the edge of the screen.
+      const away = Math.hypot(
+        ...hereInTown().map((one, i) => one - [open.inside.spots[at].u, open.inside.spots[at].v][i]),
+      );
+      const seen = left > 20 && left < innerWidth - 20 && top > least && top < innerHeight - 20;
+      const near = seen && away < signReach(viewGoal.d / open.closeness);
+      button.classList.toggle("far", !near);
+      return { x: clamp(left, half + 6, innerWidth - half - 6), y: top, half, off: false, near };
+    }
     const x = clamp(left, covered.left + half + 6, innerWidth - half - 6);
     const y = clamp(top, least, innerHeight - covered.bottom - 12);
     return { x, y, half, off: x !== left || y !== top };
   });
-  const ups = spreadSigns(spots, least);
+  const close = spots.filter(({ near }) => near !== false);
+  const up = new Map(spreadSigns(close, least).map((far, i) => [close[i], far]));
   for (const [i, { button }] of signs.entries()) {
     const { x, y, off } = spots[i];
-    button.style.setProperty("--up", ups[i] + "px");
+    button.style.setProperty("--up", (up.get(spots[i]) ?? 0) + "px");
     button.classList.toggle("off", off);
     button.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`;
   }
+}
+
+// Where in the town the view is, in houses.
+function hereInTown() {
+  return open.city.plan.toPlan(viewGoal.x, viewGoal.z + riverZ(viewGoal.x) * 0.6);
+}
+
+// Lets the pharaoh go through the town, and stop where there is one of `places`.
+function stroll(places) {
+  const { plan } = open.city;
+  const { bounds } = open.inside.stroll;
+  const wide = (3.75 * plan.templeSize) / HOUSE_SIZE + 0.2;
+  const gate = { u0: -wide, u1: wide, v0: plan.templeFront - 0.1 };
+  open.strolls = true;
+  open.closeness = upright() ? 1.35 : 1;
+  const inTown = ({ x, z }) => {
+    const spot = plan.toMap(...keepInTown(plan.toPlan(x, z + riverZ(x) * 0.6), bounds, gate));
+    return { x: spot.x, z: spot.z - riverZ(spot.x) * 0.6 };
+  };
+  startStroll({
+    plan,
+    inTown,
+    facing: plan.facing + Math.round((viewGoal.az - plan.facing) / TAU) * TAU,
+    scale: open.closeness,
+    furthest: open.inside.views.all.d * (upright() ? 1.95 : 1),
+    places: places.map(({ at }) => ({ at, ...open.inside.spots[at] })),
+    stopAt: (at) => fly(open.inside.spots[at]),
+    glideTo([u, v]) {
+      const spot = plan.toMap(...keepInTown([u, v], bounds, gate));
+      flyTo({ x: spot.x, z: spot.z - riverZ(spot.x) * 0.6 }, GLIDES);
+    },
+    // As soon as you set off, the camera is yours, and whoever was speaking falls silent.
+    moved() {
+      open.flight = undefined;
+      if (!open.setOff) {
+        open.setOff = true;
+        document.body.classList.add("setoff");
+        cityMakesRoom();
+      }
+    },
+  });
+}
+
+function stopStrolling() {
+  open.strolls = open.setOff = false;
+  document.body.classList.remove("setoff", "strolls");
+  endStroll();
 }
 
 // Comes back once the camera is down there. `name` is one of INSIDES.
@@ -200,7 +272,7 @@ export async function openCityView(name) {
   if (inside.arrive) {
     await wait(FLIGHT + BY_ITSELF);
     if (open) {
-      fly(Object.values(inside.views)[0]);
+      fly(inside.stroll?.from ?? Object.values(inside.views)[0]);
     }
   }
   await wait(FLIGHT + BY_ITSELF);
@@ -212,6 +284,7 @@ export function leaveCity() {
   }
   cancelAnimationFrame(open.frame);
   const { before } = open;
+  stopStrolling();
   open = undefined;
   Object.assign(viewGoal, before);
   camera.clearViewOffset();
@@ -233,6 +306,7 @@ export function cityStepsBack() {
 // Flies to where the pharaoh is going.
 export function goToPlace(at) {
   if (open?.inside.spots[at]) {
+    stopStrolling();
     putUpSigns([]);
     fly(open.inside.spots[at]);
   }
@@ -245,9 +319,15 @@ export function showInCity(signs, options, choose) {
   }
   const places = signs ? options.filter(({ at }) => open.inside.spots[at]) : [];
   document.body.classList.toggle("bysigns", !!places.length);
+  stopStrolling();
   if (places.length) {
-    fly(open.inside.views[signs]);
     putUpSigns(places);
+    if (open.inside.stroll) {
+      document.body.classList.add("strolls");
+      stroll(places);
+    } else {
+      fly(open.inside.views[signs]);
+    }
   }
   open.tap = (at) => {
     const place = places.find((option) => option.at === at);
@@ -265,11 +345,12 @@ export function cityMakesRoom() {
     return;
   }
   const card = byId("card").getBoundingClientRect();
+  const over = !open.setOff;
   const top = Math.max(...["who", "res"].map((name) => byId(name).getBoundingClientRect().bottom));
   open.covered =
     innerWidth > innerHeight
-      ? { top, left: card.right, bottom: 0 }
-      : { top, left: 0, bottom: innerHeight - card.top };
+      ? { top, left: over ? card.right : 0, bottom: 0 }
+      : { top, left: 0, bottom: over ? innerHeight - card.top : 0 };
 }
 
 // Only for a copy of the game that is made for trying out how the city grows (src/rules/great-cities.js).
