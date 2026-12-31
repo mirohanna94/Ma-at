@@ -3,7 +3,15 @@
 import { CITIES } from "../text/cities.js";
 import { GUILD_PEOPLE } from "../guilds/people-text.js";
 import { godOfTown, isHiddenGod, nameOfTownGod } from "./gods.js";
-import { canBecomeCity, growingTown, hasWater, isDigging, isGrownCity, wayOf } from "./store.js";
+import {
+  canBecomeCity,
+  growingTown,
+  hasWater,
+  isDigging,
+  isDiggingCanal,
+  isGrownCity,
+  wayOf,
+} from "./store.js";
 
 const NAMES = {
   "canal:arm": "Zauty",
@@ -81,7 +89,9 @@ const lacksWater = (id) =>
   !canBecomeCity(id) || hasWater(id)
     ? ""
     : isDigging(id)
-      ? " They’re digging for water."
+      ? isDiggingCanal(id)
+        ? " A canal is being dug to them."
+        : " They’re digging for water."
       : " They carry their water from the river, so not many can live here.";
 
 function whomTheyPrayTo(id) {

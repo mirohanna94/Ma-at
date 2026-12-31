@@ -221,6 +221,9 @@ test("everything about the roads can be heard to the end, and nothing that was w
     }
     hear(theyCarvedYourFace({}));
     hear(theyCarvedDogs({}));
+    now().guilds.list = [];
+    now().roads = undefined;
+    hear(askAboutRoads()); // people who dig a canal by hand
   }
   for (const foe of Object.keys(ENEMIES)) {
     comingBy(foe, 3, () =>
@@ -335,7 +338,7 @@ test("the master builder comes once by himself, and older saves have no roads an
 
 test("every road begins in a city and runs over dry land, and sphinxes stand beside the two that have them", () => {
   for (const id of roads.ROAD_IDS) {
-    assert.ok(roadPieces(id).length > (roads.ROADS[id].on ? 7 : 10), id); // a road that is carried on can be short
+    assert.ok(roadPieces(id).length > (roads.ROADS[id].on ? 7 : roads.ROADS[id].town ? 9 : 10), id); // a road that is carried on can be short
     assert.ok(
       // A canal begins in the river, and one of them ends in the water that runs to the Fayum.
       roadPieces(id)

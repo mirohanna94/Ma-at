@@ -38,6 +38,8 @@ import { FARM_SPOTS } from "../../src/map/land-spots.js";
 import { CITY_SPOTS, riverZ, workSpot } from "../../src/map/geography.js";
 import { SEAMS } from "../../src/map/mine-spots.js";
 import { settleMines } from "../../src/mines/mines.js";
+import { roadAt } from "../../src/map/road-lines.js";
+import { canalTo } from "../../src/map/town-canal-lines.js";
 import { GROWING_SPOTS } from "../../src/map/growing-town-spots.js";
 import { TEMPLE_GROWS_AT } from "../../src/growing-towns/gods.js";
 import { SETTLEMENT_SPOTS } from "../../src/map/settlement-spots.js";
@@ -397,6 +399,33 @@ const growing = Object.entries(GROWING).map(([id, more]) => ({
     })),
 }));
 
+// A canal to a village that had no water, half dug and years later. The camera looks along it from the end where the village is.
+const townCanals = ["mine:first", "mine:west", "stop:kush"].map((id) => ({
+  id: "canal-to-" + id.replace(":", "-"),
+  group: "towns",
+  name: "A canal to " + id,
+  forms: [
+    ["Being dug", 6, 0.8, 0.5],
+    ["Years later", 16, 1, 1],
+  ].map(([name, size, done, fields]) => ({
+    name,
+    set: () => {
+      const canal = canalTo(id);
+      state.growingTowns = { used: {}, list: { [id]: { size, most: size, idle: 0, since: 1 } } };
+      state.roads = {
+        list: [{ id: canal, done, fields, sand: 0, begun: 1, reign: 1, king: state.king.n }],
+        now: done < 1 ? canal : null,
+      };
+    },
+    at: () => {
+      const { x, z } = roadAt(canalTo(id), 0.75);
+      return [(x + GROWING_SPOTS[id].x) / 2, (z + GROWING_SPOTS[id].z) / 2];
+    },
+    d: 17,
+    el: 0.75,
+  })),
+}));
+
 const desert = {
   id: "desert",
   group: "towns",
@@ -655,6 +684,7 @@ export const THINGS = [
   farm,
   ...towns,
   ...growing,
+  ...townCanals,
   desert,
   secretMine,
   ...boats,

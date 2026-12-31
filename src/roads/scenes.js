@@ -17,18 +17,26 @@ import {
   buildersGuild,
   buildersAreFree,
   canLay,
+  eachSeason,
+  guildWouldDig,
   isFinished,
+  isReady,
   kindOf,
   layRoad,
   ROAD_IDS,
   ROAD_KINDS,
+  roadBeingLaid,
   roadOf,
   ROADS,
   seasonsOf,
   seasonsToGo,
+  seasonsWith,
   stopLaying,
   takeOldSphinxes,
 } from "./roads.js";
+import { growingTown, hasWater } from "../growing-towns/store.js";
+import { canalCame } from "../growing-towns/water.js";
+import { nameOf } from "../growing-towns/text.js";
 import { roadsWanted } from "../mines/mine-roads.js";
 import { howLongItLasts, minersMayWarn } from "../mines/miners-word.js";
 import { CITY_SPOTS } from "../map/geography.js";
@@ -62,9 +70,11 @@ export const buildersFeel = (change) => {
 // ---- Where to? ----
 
 const AT_A_TIME = 3;
-const isReady = ({ after }) => !after || !!(roadOf(after) && isFinished(roadOf(after)));
+const MEMPHIS = 1; // where people come from who have no guild
+// A town in the desert that has water by now doesn't need a canal.
+const isWanted = ({ town }) => !town || (growingTown(town)?.size > 0 && !hasWater(town));
 // From where the builders live to where a canal begins.
-const howFar = (id, guild) => Math.abs(roadAt(id, 0).x - CITY_SPOTS[guild.city].x);
+const howFar = (id, guild) => Math.abs(roadAt(id, 0).x - CITY_SPOTS[guild?.city ?? MEMPHIS].x);
 const planFor = (id) =>
   ROADS[id].kind === "desert"
     ? {
@@ -72,20 +82,27 @@ const planFor = (id) =>
         pick: `To ${ROAD_NAMES[id].replace(/^the road (on )?to /, "")}`,
         text: ROADS[id].on ? PLANS.onward : PLANS.mine.text,
       }
-    : (CANAL_PLANS[id] ?? PLANS[id]);
+    : ROADS[id].town
+      ? {
+          pick: fill(CANAL_PLANS.town.pick, { town: nameOf(ROADS[id].town) }),
+          text: fill(CANAL_PLANS.town.text, { town: nameOf(ROADS[id].town) }),
+        }
+      : (CANAL_PLANS[id] ?? PLANS[id]);
 
+/** Without builders, or while they're busy with a wall, it's about canals only, and somebody comes who digs them by hand. */
 export function askAboutRoads(first) {
-  const guild = buildersGuild();
-  const who = masterOf(guild);
+  const guild = buildersAreFree() || roadBeingLaid() ? buildersGuild() : null;
+  const who = guild ? masterOf(guild) : newGuest(CANAL_PLANS.byHand.who, { f: 0, old: 1 });
   const leave = { t: TALK.none, f: () => says(who, "calm", TALK.noneAnswer) };
-  const other = { t: TALK.other, f: () => which() };
+  const other = { t: TALK.other, f: () => (guild ? which() : canalsFrom(0)) };
   const open = (kind) =>
     (kind === "desert" ? roadsWanted() : ROAD_IDS).filter(
       (id) =>
         ROADS[id].kind === kind &&
         !(roadOf(id) && isFinished(roadOf(id))) &&
         standing(ROADS[id]) &&
-        isReady(ROADS[id]),
+        isWanted(ROADS[id]) &&
+        (ROADS[id].kind !== "canal" || isReady(id)),
     );
 
   const which = () =>
@@ -115,12 +132,13 @@ export function askAboutRoads(first) {
   const canalsFrom = (start) => {
     const near = open("canal").sort((one, other) => howFar(one, guild) - howFar(other, guild));
     const more = near.length > start + AT_A_TIME;
-    return says(who, "calm", (start ? CANAL_PLANS.elsewhere : CANAL_PLANS.where).text, [
+    const words = start ? CANAL_PLANS.elsewhere : guild ? CANAL_PLANS.where : CANAL_PLANS.byHand;
+    return says(who, "calm", words.text, [
       ...near
         .slice(start, start + AT_A_TIME)
         .map((id) => ({ t: planFor(id).pick + ".", f: () => planOf(id) })),
       ...(more ? [{ t: CANAL_PLANS.elsewhere.pick, f: () => canalsFrom(start + AT_A_TIME) }] : []),
-      other,
+      guild ? other : leave,
     ]);
   };
   const whereTo = (kind) =>
@@ -191,21 +209,30 @@ export function askAboutRoads(first) {
       },
     ]);
 
+  if (!guild) {
+    return canalsFrom(0);
+  }
   return first
     ? says(who, "pleased", TALK.first, [{ t: TALK.ok, f: which }, leave], calmAsks(TALK.asks))
     : which();
 }
 
+const inTime = (seasons) =>
+  seasons * 4 >= 24 ? `${Math.round(seasons / 3)} years` : `${seasons * 4} months`;
 export function costOf(id) {
-  const { first, each } = ROAD_KINDS[ROADS[id].kind];
+  const { kind } = ROADS[id];
+  const { first } = ROAD_KINDS[kind];
   const road = roadOf(id) || { id, done: 0 };
   const things = Object.entries(first);
-  const months = (seasonsToGo(road) ?? Math.ceil(seasonsOf(road))) * 4;
-  return fill(TALK.cost, {
+  const byHand = kind === "canal" && !guildWouldDig(road);
+  const seasons =
+    kind === "canal" ? seasonsWith(road, !byHand) : (seasonsToGo(road) ?? Math.ceil(seasonsOf(road)));
+  const cost = fill(TALK.cost, {
     first: things.length && !roadOf(id) ? fill(TALK.firstCost, { things: inWords(things) }) : "",
-    each: inWords(Object.entries(each)),
-    time: months >= 24 ? `${Math.round(months / 12)} years` : `${months} months`,
+    each: inWords(Object.entries(eachSeason(road, !byHand))),
+    time: inTime(seasons),
   });
+  return byHand ? cost + fill(TALK.byHand, { time: inTime(seasonsWith(road, true)) }) : cost;
 }
 
 export function begin(id) {
@@ -417,6 +444,11 @@ export function roadIsFinished(road) {
   const kind = kindOf(road);
   DONE[kind](road);
   comeBackLater("road-has-a-price", [3, 6], { road: road.id });
+  const { town } = ROADS[road.id];
+  const guest = town && canalCame(town);
+  if (guest) {
+    return guest;
+  }
   return reaction(
     kind === "canal" ? CANAL_SCENES.finished : SCENES.finished[kind === "desert" ? "mine" : kind],
     "pleased",

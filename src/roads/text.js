@@ -2,6 +2,8 @@
 // Sebayt (src/text/sebayt.js) and ideas/roads/README.md.
 
 import { MINE_ROADS } from "../map/mine-road-ids.js";
+import { TOWN_CANALS } from "../map/town-canal-lines.js";
+import { nameOf } from "../growing-towns/text.js";
 import { RUNNER, WHERE } from "../mines/text.js";
 
 export const ROAD_NAMES = {
@@ -24,14 +26,18 @@ export const ROAD_NAMES = {
   memphis: "the canal opposite Memphis",
   karnak: "the canal behind Thebes",
   fayum: "the canal round the back of the Fayum",
+  ...Object.fromEntries(
+    Object.entries(TOWN_CANALS).map(([id, { town }]) => [id, "the canal to " + nameOf(town)]),
+  ),
 };
 
 // On the guilds' stone, under the builders.
 export const ROAD_STONE = {
   title: "Roads and canals",
   about:
-    "Your builders can lay a road or dig a canal, one at a time. A road goes where the river doesn’t, and a canal takes the river to land that has never been green.",
+    "Your builders can lay a road or dig a canal, one at a time. Anybody else can dig a canal too, but it takes them about five times as long. A road goes where the river doesn’t, and a canal takes the river to land that has never been green.",
   ask: "Ask the master builder about a road or a canal",
+  askDiggers: "Ask about a canal that people dig by hand",
   laying: "They’re working on {road}. {time}",
   waiting: "Nobody is working on {road}",
   time: {
@@ -46,7 +52,8 @@ export const ROAD_STONE = {
   finished: "{Road} is finished",
   sandy: "{Road} is finished, and sand is lying on parts of it",
   covered: "{Road} is under the sand",
-  needsBuilders: "Without a builders’ guild nobody can lay a road or dig a canal, or keep them clear.",
+  needsBuilders:
+    "Without a builders’ guild nobody can lay a road or keep one clear. A canal is dug by hand, and mud fills it slowly.",
 };
 
 export const TALK = {
@@ -74,6 +81,7 @@ export const TALK = {
   none: "Not this year.",
   noneAnswer: "Then we’ll go on with what we’re doing, Pharaoh. The desert isn’t going anywhere.",
   cost: "{first}Uses {each} every season, for about {time}",
+  byHand: ", dug by hand. With a builders’ guild: {time}",
   firstCost: "Costs {things} to begin. ",
 };
 

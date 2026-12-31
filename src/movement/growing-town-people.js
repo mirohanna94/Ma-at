@@ -3,7 +3,7 @@
 // walks through a wall.
 import { drawSmall, COUNTRY } from "../art/small-scenes.js";
 import { TAU } from "../lib/maths.js";
-import { growingTown, isDigging, livingGrowingTowns, wayOf } from "../growing-towns/store.js";
+import { growingTown, isDiggingWell, livingGrowingTowns, wayOf } from "../growing-towns/store.js";
 import { GROWING_SPOTS } from "../map/growing-town-spots.js";
 import { facingBarge } from "./barge-watchers.js";
 import { barge } from "./boats.js";
@@ -143,7 +143,7 @@ export function animateGrowingTowns(time) {
         drawPrayers(spot, growingTown(id), time, number);
       }
       if (spot.pool && growingTown(id).water) {
-        drawAtThePool(spot, isDigging(id), time, number);
+        drawAtThePool(spot, isDiggingWell(id), time, number);
       }
       if (size > 4) {
         drawChildren(spot, time, number);

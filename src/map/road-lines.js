@@ -4,6 +4,7 @@ import { alongTrack, MINE_ROAD } from "./desert-spots.js";
 import { MINE_ROAD_LINES } from "./mine-road-ids.js";
 import { CITY_SPOTS, fromRiver, riverZ, stretchX } from "./geography.js";
 import { CANAL_LINES } from "./canal-lines.js";
+import { TOWN_CANAL_LINES } from "./town-canal-lines.js";
 import { toMap } from "./great-city.js";
 
 const plan = (list) => list.map(([u, v]) => toMap(u, v)).map(({ x, z }) => [x, z]);
@@ -80,7 +81,7 @@ function rounded(line) {
   }
   return [...cut, line.at(-1)];
 }
-const lineOf = (id) => (id === "thebes" ? LINES[id] : rounded(rounded(LINES[id])));
+const lineOf = (id) => (id === "thebes" ? LINES[id] : rounded(rounded(LINES[id] ?? TOWN_CANAL_LINES[id])));
 
 const CANAL_PIECE = 0.5;
 const APART = { mine: 0.95, libya: 1, coast: 1, kush: 1, thebes: 0.62, abydos: 0.86 };
@@ -112,7 +113,8 @@ export function roadAt(id, share) {
   return pieces[Math.max(0, Math.min(pieces.length - 1, Math.floor(share * pieces.length)))];
 }
 
-// No rock lies where a road could be laid one day.
+// No rock lies where a road could be laid one day. The canals to towns in the desert aren't counted: whatever is in their way is
+// cleared when they are dug.
 export const roadMayPass = (x, z, room = 1.3) =>
   Object.keys(LINES).some((id) =>
     roadPieces(id).some((piece) => Math.hypot(piece.x - x, piece.z - z) < room),

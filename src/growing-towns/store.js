@@ -1,5 +1,6 @@
 // The towns that grow out of what the pharaoh does, as they are saved, and what each one makes better. The guilds, the mines and
-// the metals ask this file, so it imports nothing but the state. How the towns grow is in towns.js.
+// the metals ask this file, so it imports only the state and which canals there can be. How the towns grow is in towns.js.
+import { canalTo } from "../map/town-canal-lines.js";
 import { state } from "../rules/state.js";
 
 const HELPS_A_GUILD = 0.25; // with a full town beside it
@@ -26,9 +27,15 @@ export const wayOf = (id) => id.split(":")[0];
 /** Houses at which a town far from any city stops growing, as long as every jar of water has to be carried there. */
 export const VILLAGE = 6;
 export const DIGGING_TAKES = 3; // seasons
-/** A canal town has its canal, and the others only what the pharaoh had dug for them (water.js). */
-export const hasWater = (id) => wayOf(id) === "canal" || (growingTown(id)?.water?.dug ?? 0) >= DIGGING_TAKES;
-export const isDigging = (id) => !!growingTown(id)?.water && !hasWater(id);
+const CHOKED = 0.5; // with so much mud in it a canal brings no water this far
+export const wellOf = (id) => (growingTown(id)?.water?.dug ?? 0) >= DIGGING_TAKES;
+const canalRunsTo = (id) =>
+  !!state?.roads?.list.some((road) => road.id === canalTo(id) && road.done >= 1 && road.sand < CHOKED);
+/** A canal town has its canal, and the others only what the pharaoh had dug for them, a well or a canal (water.js). */
+export const hasWater = (id) => wayOf(id) === "canal" || wellOf(id) || canalRunsTo(id);
+export const isDiggingWell = (id) => !!growingTown(id)?.water && !wellOf(id);
+export const isDiggingCanal = (id) => state?.roads?.now === canalTo(id);
+export const isDigging = (id) => !hasWater(id) && (isDiggingWell(id) || isDiggingCanal(id));
 
 /** What kind of governor it has: how much the town then brings, how fast it grows, and how many houses stay lived in once the reason
  * for the town is gone. */

@@ -28,6 +28,7 @@ import {
 } from "../map/mouth-lines.js";
 import { freeLand, unevenness } from "../map/land-spots.js";
 import { DITCH_CANAL, DITCH_LINES, nearDitch } from "../map/ditch-lines.js";
+import { TOWN_CANAL_LINES, TOWN_CANALS } from "../map/town-canal-lines.js";
 import { alongTrack } from "../map/desert-spots.js";
 import { riverZ } from "../map/geography.js";
 import { fieldEdge } from "../map/river-shape.js";
@@ -35,13 +36,17 @@ import { roadPieces } from "../map/road-lines.js";
 import { isDry, PLACE_OF, seamOf } from "../mines/mines.js";
 import { roadZ } from "../movement/road.js";
 import { endsAt, fieldsNow, shownOf } from "../roads/road-progress.js";
-import { roadOf } from "../roads/roads.js";
+import { allRoads, kindOf, roadOf } from "../roads/roads.js";
 import { craftSize } from "../rules/land.js";
 import { state } from "../rules/state.js";
 
-const IDS = Object.keys(CANAL_LINES);
+const IDS = [...Object.keys(CANAL_LINES), ...Object.keys(TOWN_CANAL_LINES)];
 const GREEN = 2.35; // how far the fields reach on each side
-const POND = { edfu: 7, wadi: 8, sais: 6, karnak: 7, fayum: 7 }; // how many pieces at its end widen into a pond
+// How many pieces at its end widen into a pond. A town in the desert lives around its own.
+const POND = {
+  ...{ edfu: 7, wadi: 8, sais: 6, karnak: 7, fayum: 7 },
+  ...Object.fromEntries(Object.keys(TOWN_CANAL_LINES).map((id) => [id, 6])),
+};
 const BEHIND = 0.07; // the fields are a little way behind the water
 const GROWS = 0.16; // of its length, in a second
 const canals = {}; // { green, land, mud, water, dug, wet }: `dug` and `wet` are what is shown now
@@ -343,10 +348,16 @@ function somethingStands(id) {
   const { pieces } = canals[id];
   const last = pieces.length - 1;
   const houses = housesAlong(id);
+  // Where one canal branches off another, no crop of either stands in the water of the other.
+  const branches = Object.keys(TOWN_CANALS)
+    .filter((one) => one !== id && (TOWN_CANALS[one].after === id || TOWN_CANALS[id]?.after === one))
+    .concat(TOWN_CANALS[id]?.after in CANAL_LINES ? [TOWN_CANALS[id].after] : []);
+  const joined = branches.flatMap((one) => roadPieces(one));
   const wide = pieces.map(({ x, z }, i) => mouthReach(x, z, CANAL_HALF) + pondAt(id, i, last));
   return (x, z, margin) =>
     byRiverEdge(x, z) ||
     houses.some(([atX, atZ]) => Math.abs(atX - x) < 0.36 + margin && Math.abs(atZ - z) < 0.36 + margin) ||
+    joined.some((piece) => Math.hypot(piece.x - x, piece.z - z) < CANAL_HALF + 0.2) ||
     pieces.some((piece, i) => Math.hypot(piece.x - x, piece.z - z) < wide[i]);
 }
 
@@ -405,6 +416,15 @@ export function markCanals(mark) {
     if (canalIsDug(x, z, 0.5)) {
       mark(`canalRoad${id}`, "roadBridge", x, z, 0.95, 0, 0.07);
     }
+  }
+  // So do the roads that the pharaoh has laid.
+  for (const { id: road, done } of allRoads().filter((one) => ["desert", "army"].includes(kindOf(one)))) {
+    const pieces = roadPieces(road);
+    pieces.slice(0, Math.floor(done * pieces.length)).forEach(({ x, z, turn }, i) => {
+      if (canalIsDug(x, z, 0.5)) {
+        mark(`canalUnder${road}.${i}`, "roadBridge", x, z, 0.95, turn, 0.07);
+      }
+    });
   }
   // The donkeys from the mines still have to get to the river.
   for (const [metal, place] of Object.entries(PLACE_OF)) {

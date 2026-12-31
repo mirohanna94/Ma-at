@@ -8,7 +8,7 @@ import {
   FULL_TOWN,
   growingTown,
   growingTowns,
-  hasWater,
+  wellOf,
   isGrownCity,
   livingGrowingTowns,
   wayOf,
@@ -116,7 +116,7 @@ function markPool(mark, name, id, { water, size }) {
   const put = (part, kind, along, away, big, turn = 0) =>
     mark(name + part, kind, pool.x + along, pool.z + away, big, turn);
   put("poolEdge", "lakeEdge", 0, 0, 0.62);
-  if (!hasWater(id)) {
+  if (!wellOf(id)) {
     for (let i = 0; i <= water.dug; i++) {
       put("dug" + i, "spoil", -1.15 + i * 0.12, -0.4 + i * 0.55, 0.7 + i * 0.1, i);
     }

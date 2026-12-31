@@ -61,12 +61,43 @@ export const WATER = {
   digSub: "Costs {grain} grain and {gold} gold. It takes {seasons} seasons",
   digAnswer:
     "I’ll show them where to start, Pharaoh. I’ll walk home in front of them, and I don’t think that I’ll feel my feet at all.",
+  canal: "I’ll have a canal dug to you.",
+  canalAgain: "I’ll have your canal finished.",
+  canalAfter: "It would branch off {road}, and there’s no water in that yet",
+  canalWaits: "Everybody who could dig is working on {road}",
+  canalAnswer:
+    "A canal, Pharaoh? All the way out to us? I came to ask you for a jar and you’ve given me the river. We’ll start digging from our end as soon as I’m home, and my neighbours can laugh at me until they see the others coming the other way.",
   food: "I’ll send you food for now.",
   foodSub: "Costs {grain} grain",
   foodAnswer:
     "Thank you, Pharaoh. It’ll be eaten slowly, and the children will have theirs first. May I come back, if we’re still carrying water next year?",
   no: "You’ll have to manage.",
   noAnswer: "Then we’ll manage, Pharaoh. I only thought that you’d want to know what it’s like.",
+};
+
+// Where there's rock between the town and the river.
+export const NO_CANAL = {
+  t: "Could we dig a canal to you?",
+  text: "People have tried, Pharaoh. There’s rock between us and the river, all the way, and it broke every hoe that they took up there. My uncle still has the handle of his. Whatever water we’ll ever have is underneath us.",
+};
+
+/** The canal has got there, and the same person comes back. */
+export const CANAL_CAME = {
+  text: "It came in the evening, Pharaoh. We’d dug the last of it ourselves, and we stood there and nothing happened, and then somebody’s dog barked at something brown that was coming along the bottom. The children ran beside it the whole way to {town}. There are people sowing barley now where I used to rest the donkeys, and a boat came yesterday, a very small one. I’d never seen a boat from my own door.",
+  options: [
+    {
+      t: "Then you’ll never have to carry a jar again.",
+      text: "I went down with one the next morning all the same, Pharaoh. I stood there with it on my shoulder, and it took me a while to think of what else I could do with a morning.",
+      deed: "You had a canal dug to {town}, so that nobody has to carry water there",
+      tags: { mercy: 1 },
+    },
+    {
+      t: "Keep the mud out of it, and it’ll last longer than we will.",
+      text: "We’ve shared it out already, Pharaoh, so many steps for each house, and there’s been one fight about it. I think that means that we’re a real town now.",
+      deed: "You told the people of {town} to look after their canal",
+      tags: { justice: 1 },
+    },
+  ],
 };
 
 /** Months of digging later, the same person comes back. */
@@ -83,6 +114,7 @@ export const WATER_CAME = {
 };
 export const WATER_DEEDS = {
   dig: "You had people dig for water at {town}",
+  canal: "You had a canal begun to {town}",
   food: "You sent food to {town}",
   no: "You told {town} to manage without water",
   mine: "You gave your own name to the well at {town}",

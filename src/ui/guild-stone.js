@@ -331,14 +331,12 @@ function buttonsFor(guild, index, count) {
 // The roads that the builders have laid, and asking them for another.
 function roadsNow() {
   const roads = allRoads();
-  if (!buildersGuild() && !roads.length) {
-    return [];
-  }
   const parts = [make("h4", "", ROAD_STONE.title), line(ROAD_STONE.about), ...roads.map(roadRow)];
   if (!buildersGuild()) {
     parts.push(line(ROAD_STONE.needsBuilders, "cost"));
-  } else if (buildersAreFree()) {
-    const ask = make("button", "", ROAD_STONE.ask);
+  }
+  if (buildersAreFree() || !roadBeingLaid()) {
+    const ask = make("button", "", buildersAreFree() ? ROAD_STONE.ask : ROAD_STONE.askDiggers);
     ask.type = "button";
     ask.onclick = () => leaveAndAsk(askAboutRoads());
     parts.push(ask);

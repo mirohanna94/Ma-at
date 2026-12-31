@@ -1,5 +1,5 @@
 // Water for the towns that grew far from any city. A canal town lives on its canal. Any other has to carry its water from the river,
-// so it stays as small as a village until the pharaoh has people dig a well and a pool there. Now and then somebody comes to say
+// so it stays as small as a village until the pharaoh has a well and a pool dug there, or a canal, where the land lets one run. Now and then somebody comes to say
 // so. The words are in water-text.js, and how much a dry town can grow is asked in ways.js.
 import { calmAsks, fill, says } from "../guilds/scenes.js";
 import { queueScene } from "../rules/chronicle.js";
@@ -7,6 +7,9 @@ import { doDeed } from "../rules/feelings.js";
 import { guestAgain, guestPerson, newGuest } from "../rules/later.js";
 import { withQuestions } from "../rules/questions.js";
 import { state } from "../rules/state.js";
+import { canalTo } from "../map/town-canal-lines.js";
+import { canLay, isReady, roadBeingLaid, roadOf, ROADS } from "../roads/roads.js";
+import { begin, costOf, roadFacts } from "../roads/scenes.js";
 import {
   canBecomeCity,
   DIGGING_TAKES,
@@ -14,12 +17,13 @@ import {
   growingTown,
   hasWater,
   isDigging,
+  isDiggingWell,
   livingGrowingTowns,
   VILLAGE,
   wayOf,
 } from "./store.js";
 import { nameOf } from "./text.js";
-import { ASKED_BEFORE, THIRST, WATER, WATER_CAME, WATER_DEEDS } from "./water-text.js";
+import { ASKED_BEFORE, CANAL_CAME, NO_CANAL, THIRST, WATER, WATER_CAME, WATER_DEEDS } from "./water-text.js";
 import { isKeptAlive } from "./ways.js";
 
 const DIGGING = { grain: 10, gold: 2 };
@@ -36,6 +40,29 @@ export const longsForWater = (id) =>
   !isDigging(id) &&
   isKeptAlive(id) &&
   growingTown(id).size >= VILLAGE - 0.5;
+
+// What stands under the canal on the list: what it takes, or why it can't be dug now.
+function aboutTheCanal(canal) {
+  const { after } = ROADS[canal];
+  return !isReady(canal)
+    ? fill(WATER.canalAfter, roadFacts(after))
+    : roadBeingLaid()
+      ? fill(WATER.canalWaits, roadFacts(roadBeingLaid().id))
+      : costOf(canal);
+}
+const canalChoice = (id, answer) => {
+  const canal = canalTo(id);
+  return !ROADS[canal] || roadOf(canal)?.done >= 1
+    ? []
+    : [
+        {
+          t: roadOf(canal) ? WATER.canalAgain : WATER.canal,
+          sub: aboutTheCanal(canal),
+          ok: () => canLay(canal),
+          f: answer("canal", "pleased", { mercy: 2, bread: 1 }, () => begin(canal)),
+        },
+      ];
+};
 
 export function waterScene(id) {
   const town = growingTown(id);
@@ -67,6 +94,7 @@ export function waterScene(id) {
             town.water = { dug: 0 };
           }),
         },
+        ...canalChoice(id, answer),
         {
           t: WATER.food,
           sub: fill(WATER.foodSub, { grain: FOOD }),
@@ -75,7 +103,7 @@ export function waterScene(id) {
         },
         { t: WATER.no, f: answer("no", "hurt", { mercy: -1 }) },
       ],
-      calmAsks(words.asks),
+      calmAsks(ROADS[canalTo(id)] ? words.asks : [...words.asks, NO_CANAL]),
     ),
   );
 }
@@ -97,14 +125,35 @@ function waterCame(id) {
   ]);
 }
 
+/** Whoever asked for water comes back when the canal has reached them. Nobody does if nobody had asked. */
+export function canalCame(id) {
+  const person = growingTown(id)?.thirst?.person;
+  if (!person) {
+    return null;
+  }
+  const who = guestAgain(person);
+  return says(
+    who,
+    "pleased",
+    say(id, CANAL_CAME.text),
+    CANAL_CAME.options.map(({ t, text, deed, tags }) => ({
+      t,
+      f: () => {
+        doDeed(say(id, deed), tags);
+        return says(who, "pleased", text);
+      },
+    })),
+  );
+}
+
 /** A season of digging. Gives back "growingWater" when they have reached it. */
 export function diggingGoesOn(id) {
-  if (!isDigging(id)) {
+  if (!isDiggingWell(id)) {
     return null;
   }
   const { water } = growingTown(id);
   water.dug++;
-  if (!hasWater(id)) {
+  if (isDiggingWell(id)) {
     return null;
   }
   water.since = state.turn;
