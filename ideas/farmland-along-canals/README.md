@@ -22,6 +22,11 @@ a mouth: the banks curve out into the river's own, and the two waters run into e
 `src/art/river-mouths.js`). Film: `node tools/art-review/film.mjs --stills <folder> canal-mouths`. Field
 workers opposite Memphis and near Abydos stood in the water once a canal was dug. Now they work beside it.
 
+Yousef then saw "a clear demarcation in water rather than flow from one area into another". So a canal now starts with the
+river's own colour and depth and gets shallower over some distance, its waves turn in from the river and run along it, and no
+foam crosses where two arms part (`currentAt` in `src/map/mouth-lines.js`, `runs` in `src/art/water-look.js`). Not ruled on.
+Film: `canal-flow`.
+
 Left if it's liked: ordering a ditch, the season's step, trees in the way, how a shaduf is put up, houses built as the green
 grows, and what it brings in grain. Film: `node tools/art-review/film.mjs <folder> side-ditches`.
 

@@ -53,6 +53,20 @@ export const DITCH_THINGS = [
     ],
   },
   {
+    id: "canal-flow",
+    group: "land",
+    name: "The river running into a canal",
+    forms: [
+      ["edfu", 74.7, -6.5, 7],
+      ["karnak", 71.7, 8, 7],
+      ["karnak", 71.7, 9, 16],
+    ].map(([id, x, z, d]) => ({
+      name: `${id}, ${d}`,
+      set: () => roadStore().list.push({ id, done: 1, sand: 0, begun: 1, reign: 1, king: "Pinedjem" }),
+      ...{ at: [x, z], d, el: 0.8, az: z < 0 ? 3.14 : 0, seconds: 8, rate: 15 },
+    })),
+  },
+  {
     id: "canal-mouths",
     group: "land",
     name: "Where canals leave the river",

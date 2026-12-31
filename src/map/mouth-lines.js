@@ -18,7 +18,8 @@ export const pastEdge = ([x, z]) => Math.abs(z - riverZ(x)) - riverHalfWidth(x);
 export const AT_RIVER = {
   past: pastEdge,
   join: 1.3,
-  out: 1.5,
+  out: 2.3,
+  bends: 0.3, // the water comes from up the river and turns in
   curves: [
     [0.32, 0.42],
     [0.42, 0.1],
@@ -58,6 +59,26 @@ export function axisOf(line, { past: pastOf, join }) {
     };
   };
 }
+
+const STILL_RIVER = 8;
+const SHALLOWS = 0.24;
+/** What the water of a canal or an arm is like this far along it: like the river's at first, and shallower the further it has come.
+ * `wide` is how far its bank is, `out` which side of its middle this is and how far, both for the look (water-look.js). */
+export function currentAt(along, out, wide, fromRiver) {
+  const river = fromRiver ? 1 - smooth(0, STILL_RIVER, along) : 0;
+  return [along, out, river, lerp(SHALLOWS, Math.min(0.5, wide * 0.4), river)];
+}
+/** How far along a line each of its points is, counted from the edge of the river if it begins there. */
+export function lengthsOf(line, begins = 0) {
+  let sum = begins;
+  return line.map(([x, z], i) => (sum += i ? Math.hypot(x - line[i - 1][0], z - line[i - 1][1]) : 0));
+}
+
+/** The same for the mouth at the first (0) or the last (1) end of a line, whose water goes on in the same direction. */
+export const alongFrom = (line, end) => {
+  const all = lengthsOf(line).at(-1);
+  return (past) => (end ? all - past : past);
+};
 
 /** How wide the water and its mud are to each side, this far from the river. */
 export const mouthReach = (x, z, half) => {

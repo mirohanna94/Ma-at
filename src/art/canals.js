@@ -13,11 +13,15 @@ import { wearDown } from "./worn.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { CANAL_HALF, CANAL_LINES, insideCanal } from "../map/canal-lines.js";
 import {
+  AT_RIVER,
   byRiverEdge,
+  currentAt,
   fadesFrom,
   joinsArms,
+  alongFrom,
   atArm,
   leavesRiver,
+  lengthsOf,
   mouthReach,
   withoutMouth,
 } from "../map/mouth-lines.js";
@@ -66,6 +70,12 @@ function strip(pieces, height, look, wide, mouth) {
   const line = (mouth ? withoutMouth(points) : points).map(([x, z]) => ({ x, z }));
   const clear = fadesFrom(line.map(({ x, z }) => [x, z]));
   const solid = [];
+  const currents = [];
+  const fromRiver = leavesRiver(points);
+  const along = lengthsOf(
+    line.map(({ x, z }) => [x, z]),
+    fromRiver ? AT_RIVER.join : 0,
+  );
   const more = line.length - pieces.length;
   line.forEach(({ x, z }, i) => {
     const piece = Math.max(0, i - more);
@@ -80,6 +90,7 @@ function strip(pieces, height, look, wide, mouth) {
       places.push(atX, i || more ? height : -0.13, atZ);
       solid.push(1, 1, 1, clear[i]);
       shores.push(way * far, far, 0);
+      currents.push(...currentAt(along[i], way * far, far, fromRiver));
     }
     if (i) {
       const at = i * 2;
@@ -89,6 +100,7 @@ function strip(pieces, height, look, wide, mouth) {
   const shape = new BufferGeometry();
   shape.setAttribute("position", new Float32BufferAttribute(places, 3));
   shape.setAttribute("shore", new Float32BufferAttribute(shores, 3));
+  shape.setAttribute("current", new Float32BufferAttribute(currents, 4));
   shape.setAttribute(
     "normal",
     new Float32BufferAttribute(
@@ -166,7 +178,7 @@ export function buildCanals() {
   for (const id of IDS) {
     const pieces = roadPieces(id);
     const grass = wearDown(material("#5d7a35", { side: DoubleSide, transparent: true }), { strength: 1.3 });
-    const water = waterMaterial({ shores: true, shallows: 0.3, foam: 0.06, narrow: true });
+    const water = waterMaterial({ shores: true, shallows: 0.3, foam: 0.035, narrow: true, runs: true });
     water.vertexColors = true; // it fades into the river
     water.transparent = true;
     water.depthWrite = false;
@@ -217,8 +229,16 @@ export function buildCanals() {
       ? makeMouth(points, { half: CANAL_HALF, edge: 0.14, look: water })
       : [];
     // At either end it may open into an arm of the river.
-    canals[id].joins = joinsArms(points).map((one) =>
-      one ? makeMouth(one, { half: CANAL_HALF, edge: 0.14, look: water, at: atArm() }) : [],
+    canals[id].joins = joinsArms(points).map((one, end) =>
+      one
+        ? makeMouth(one, {
+            half: CANAL_HALF,
+            edge: 0.14,
+            look: water,
+            at: atArm(),
+            along: alongFrom(points, end),
+          })
+        : [],
     );
   }
 }
