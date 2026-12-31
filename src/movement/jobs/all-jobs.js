@@ -10,6 +10,9 @@ import { animateOldTemple } from "./old-temple.js";
 import { animateBakery } from "./ovens.js";
 import { animateQuarry } from "./quarry.js";
 import { animateSoldiers } from "./soldiers.js";
+import { animatePropSetters } from "../prop-setters.js";
+import { animateSecretMiners } from "../secret-miners.js";
+import { animateWaitingStone } from "../waiting-stone.js";
 import { animateVineyard } from "./vineyard.js";
 
 export function animateJobs(time) {
@@ -18,7 +21,10 @@ export function animateJobs(time) {
   animateCanal(time);
   animateOldTemple(time);
   animateQuarry(time);
+  animateWaitingStone(time);
   animateMines(time);
+  animatePropSetters(time);
+  animateSecretMiners(time);
   animateSoldiers(time);
   animateBorder(time);
   animateBakery(time);

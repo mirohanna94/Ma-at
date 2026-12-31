@@ -31,6 +31,9 @@ import { march, marching } from "../invasion/enemies.js";
 import { craftSize, craftSizeOf, farmDecay, farmSize, landMemory, templeAt, VILLAGE } from "../rules/land.js";
 import { stonesOnTheMap } from "../rules/enemy-stones.js";
 import { isDry, leftBehind, PLACE_OF, seamOf } from "../mines/mines.js";
+import { signsOnTheMap } from "../mines/shut-mines.js";
+import { SHAFTS } from "../map/mine-spots.js";
+import { secretWay } from "../map/secret-way.js";
 import { lostStones } from "../rules/lost-temples.js";
 import { memorials } from "../rules/memorials.js";
 import { beforeFire, beforeGodFalls, isFallingNow } from "../movement/raid-clock.js";
@@ -547,15 +550,7 @@ function markQuarry() {
   }
 }
 
-const SHAFTS = [
-  [2.4, -0.7],
-  [-2.5, -0.5],
-  [4.1, 0.5],
-  [-4.2, 0.7],
-  [2.7, 2.1],
-  [-2.6, 2.3],
-];
-
+const TRACKS_EVERY = 5; // spots of the way
 const DESERTED = 20; // seasons that nobody has been to a mine
 
 function markMine(land, metal) {
@@ -596,6 +591,18 @@ function markCamp(metal, seam, size, idle) {
     markMineTrack(seam, name, size, idle > 5);
   } else {
     markCopperTrack(seam, name, size, idle > 5);
+  }
+}
+
+// Fresh tracks from a mine where nobody should be, a longer line of them the longer it goes on.
+function markSecretWays() {
+  for (const seam of signsOnTheMap()) {
+    secretWay(seam)
+      .filter((spot, i) => i % TRACKS_EVERY === 0)
+      .slice(0, 4 + seam.seasons * 4)
+      .forEach(({ x, z, dx, dz }, i) =>
+        mark("secretTracks" + seam.id + i, "freshTracks", x, z, 1, -Math.atan2(dz, dx), 0.03),
+      );
   }
 }
 
@@ -895,6 +902,7 @@ export function landMarks() {
   for (const seam of leftBehind()) {
     markCamp(seam.metal, seam, craftSizeOf(seam.work), DESERTED);
   }
+  markSecretWays();
   markDesert(mark);
   markRoads(mark);
   markWoods(mark);

@@ -36,6 +36,7 @@ import { allRoads } from "../roads/roads.js";
 import { isCheering, livingSettlements, settlements } from "../rules/settlements.js";
 import { stonesOnTheMap } from "../rules/enemy-stones.js";
 import { isDry, minesNow } from "../mines/mines.js";
+import { signsOnTheMap } from "../mines/shut-mines.js";
 import { memorials } from "../rules/memorials.js";
 import { state } from "../rules/state.js";
 import { howWorn } from "../rules/upkeep.js";
@@ -257,6 +258,9 @@ export function showLand() {
     state.at.quarry,
     state.built.length,
     Object.values(minesNow().at).join("+") + isDry("gold") + isDry("copper"),
+    signsOnTheMap()
+      .map(({ id, seasons }) => id + seasons)
+      .join(),
     allRoads()
       .map(({ id, done, sand, face }) => [id, done, sand, face].join())
       .join("+"),

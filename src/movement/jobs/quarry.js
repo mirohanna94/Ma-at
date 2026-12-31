@@ -50,7 +50,7 @@ const APART = 0.78; // between the teams, once the pieces have been levered away
 const GAP = 0.03;
 const SLEDGE_AWAY = 1.22;
 const SLEDGE = [0.8, 0.9, 0.67];
-const ON_SLEDGE = 0.1;
+export const ON_SLEDGE = 0.1;
 const LANE = 0.56;
 const ROAD = 2.5; // along the river from the middle of the rock
 const RAFT = 1.65; // clear of the city's own dock
@@ -149,25 +149,25 @@ function walk(from, to, share, number, { holding, ...more } = {}) {
 }
 
 // Where block number i lies in a stack that points any way.
-function spotInStack(i, x, y, z, turn = 0) {
+export function spotInStack(i, x, y, z, turn = 0) {
   const [along, up, across] = blockInStack(i);
   const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
   return { x: x + along * cos + across * sin, y: y + up, z: z - along * sin + across * cos, turn };
 }
 
 // The first so many blocks of a stack.
-function drawStack(many, x, y, z, turn = 0) {
+export function drawStack(many, x, y, z, turn = 0, size = 1) {
   if (many === A_LOAD) {
-    putThing("blockStack", x, y, z, turn);
+    putThing("blockStack", x, y, z, turn, size);
     return;
   }
   for (let i = 0; i < many; i++) {
-    const spot = spotInStack(i, x, y, z, turn);
-    putThing("smallBlock", spot.x, spot.y, spot.z, turn);
+    const spot = spotInStack(i, 0, 0, 0, turn);
+    putThing("smallBlock", x + spot.x * size, y + spot.y * size, z + spot.z * size, turn, size);
   }
 }
 
-function drawSledge(many, x, z, turn, roped) {
+export function drawSledge(many, x, z, turn, roped) {
   const y = groundHeight(x, z) + 0.02;
   putThing("stoneSledge", x, y, z, turn + Math.PI / 2, SLEDGE);
   drawStack(many, x, y + ON_SLEDGE, z, turn);
@@ -660,7 +660,7 @@ function crewGathers({ x, z, time }, team, seconds, starts) {
 }
 
 // A road through these points, with its corners rounded off. It goes on in a straight line before its beginning.
-function roadAlong(points) {
+export function roadAlong(points) {
   const legs = points.slice(1).map((to, i) => Math.hypot(to[0] - points[i][0], to[1] - points[i][1]));
   const spotAt = (far) => {
     let leg = 0;
@@ -770,7 +770,7 @@ function haulToTheRaft({ x, z, spot, time }, seconds) {
   }
 }
 
-function drawRope([fromX, fromZ], [toX, toZ], taut) {
+export function drawRope([fromX, fromZ], [toX, toZ], taut) {
   const long = Math.hypot(toX - fromX, toZ - fromZ);
   const [x, z] = [(fromX + toX) / 2, (fromZ + toZ) / 2];
   putThing(

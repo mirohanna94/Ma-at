@@ -27,6 +27,7 @@ import { calmDown } from "./calm.js";
 import { downBehindTheBarge, flying, gliding, moveCamera, view } from "./camera.js";
 import { animateDockCrowds } from "./barge-watchers.js";
 import { animateDropRing, animateDust } from "./dust.js";
+import { animateGroundLights } from "./ground-light.js";
 import { animateCityBuilders } from "./city-builders.js";
 import { animateCityPeople } from "./city-people.js";
 import { animateTorchBearers } from "./torch-bearers.js";
@@ -58,6 +59,7 @@ export function drawFrame(seconds) {
   animateDockCrowds(theirSeconds, theirTime);
   animateDropRing(seconds, time);
   animateDust(seconds);
+  animateGroundLights(realSeconds, time);
   animateChannels(seconds);
   animateCanals(seconds);
   animateSite(seconds);

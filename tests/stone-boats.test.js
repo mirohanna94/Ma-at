@@ -9,12 +9,22 @@ const { newGame } = await import("../src/rules/new-game.js");
 const game = await import("../src/rules/state.js");
 const { fleet, loadOf } = await import("../src/rules/boats.js");
 const { sendLoad } = await import("../src/rules/metals.js");
-const { BLOCKS_A_TRIP, BLOCKS_IN_ONE, fetchStone, stoneComing, TRIPS, waitingAtQuarry } =
-  await import("../src/rules/stone-boats.js");
+const {
+  AT_THE_BANK,
+  BLOCKS_A_TRIP,
+  BLOCKS_IN_ONE,
+  dragToTheBank,
+  fetchStone,
+  stoneComing,
+  TRIPS,
+  waitingAtQuarry,
+} = await import("../src/rules/stone-boats.js");
 const { boatHasSunk } = await import("../src/events/boats.js");
 const { inUnits } = await import("../src/text/amounts.js");
 
-const ONE_BOAT = (TRIPS * BLOCKS_A_TRIP) / BLOCKS_IN_ONE;
+const [FLOOD, PLANTING, HARVEST] = [0, 1, 2];
+const aBoatBrings = (trips) => Math.round(trips * BLOCKS_A_TRIP) / BLOCKS_IN_ONE;
+const ONE_BOAT = aBoatBrings(TRIPS.dry);
 
 function withDice(value, does) {
   dice = () => value;
@@ -26,6 +36,7 @@ function withDice(value, does) {
 }
 function begin(boats = 1) {
   newGame();
+  game.state.season = PLANTING;
   const ours = fleet();
   ours.boats = Array.from({ length: boats }, (_, id) => ({
     id: id + 1,
@@ -91,4 +102,18 @@ test("a boat can go down with one trip’s blocks, and divers can bring some of 
   const scene = boatHasSunk(news);
   assert.match(inUnits(scene.text), /She was carrying 36 blocks of stone/);
   assert.ok(scene.opts.some(({ t }) => /divers/.test(t)));
+});
+
+test("a boat brings far more in the flood, and most of all if the stone lies on the bank", () => {
+  begin();
+  game.state.season = FLOOD;
+  assert.equal(stoneComing(30).comes, aBoatBrings(TRIPS.flood));
+  assert.ok(TRIPS.flood > 2 * TRIPS.dry);
+  game.state.season = HARVEST;
+  dragToTheBank("guild");
+  assert.equal(stoneComing(30).comes, ONE_BOAT, "it only helps once the water has come");
+  Object.assign(game.state, { season: FLOOD, turn: game.state.turn + 1 });
+  assert.equal(stoneComing(30).comes, aBoatBrings(TRIPS.flood * AT_THE_BANK.guild));
+  game.state.turn += 3;
+  assert.equal(stoneComing(30).comes, aBoatBrings(TRIPS.flood), "and only for one flood");
 });

@@ -1,7 +1,7 @@
 // Starting a new game or carrying on with a saved one.
 import { mournLand } from "../art/daylight.js";
 import { byId, make } from "../lib/dom.js";
-import { followOrdersFrom } from "../rules/orders.js";
+import { beginOpening } from "../rules/first-morning.js";
 import { LAST_LESSON_AT, newGame } from "../rules/new-game.js";
 import { startRandomReign } from "../rules/random-reign.js";
 import { state } from "../rules/state.js";
@@ -11,6 +11,7 @@ import { accession, yearsGoBy } from "../text/childhood.js";
 import { alreadyPharaoh } from "../text/random-reign.js";
 import { forgetChanges } from "./center-stage.js";
 import { playChildhood } from "./childhood.js";
+import { chooseSign, startLooking } from "./first-morning.js";
 import { refreshHud } from "./hud.js";
 import { setNewsSeen } from "./news.js";
 import { loadGame, loadRandomGame, saveGame } from "./saves.js";
@@ -29,6 +30,9 @@ function resumeGame(saved) {
   byId("hud").hidden = false;
   byId("tags").hidden = false;
   setBusy(false);
+  if (state.opening) {
+    startLooking();
+  }
   refreshHud();
 }
 
@@ -39,7 +43,7 @@ export async function startGame(childhood) {
   forgetChanges();
   newGame(null, childhood);
   beginTowns();
-  followOrdersFrom("vizier");
+  beginOpening();
   setNewsSeen(0);
   byId("news").replaceChildren();
   mournLand(false);
@@ -50,7 +54,12 @@ export async function startGame(childhood) {
     byId("news").replaceChildren();
   }
   const { title, text } = accession(state, !!childhood);
-  await showPage(title, text, "Take the crown", null, "abydos-fresh");
+  if (childhood) {
+    await showPage(title, text, "Take the crown", null, "abydos-fresh");
+  } else {
+    await chooseSign(title, text);
+  }
+  startLooking();
   byId("hud").hidden = false;
   byId("tags").hidden = false;
   refreshHud();

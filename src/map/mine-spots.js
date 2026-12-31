@@ -274,6 +274,16 @@ const oldPlace = (id, place, track, well, farWell, depot) => {
   return { id, x, z, track, well, farWell, depot };
 };
 
+// Where a mine opens into the hill, next to its middle. The more people have dug there, the more of these there are.
+export const SHAFTS = [
+  [2.4, -0.7],
+  [-2.5, -0.5],
+  [4.1, 0.5],
+  [-4.2, 0.7],
+  [2.7, 2.1],
+  [-2.6, 2.3],
+];
+
 // The first two are where every game had its mines before this, so saved games keep them. Never rename any of them.
 export const SEAMS = {
   first: oldPlace("first", "mine", MINE_TRACK, MINE_WELL, MINE_FAR_WELL, MINE_DEPOT),
