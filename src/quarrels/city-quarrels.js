@@ -16,7 +16,7 @@ import { drawStage } from "./draw.js";
 import { marketPush } from "./market-push.js";
 import { procession } from "./procession.js";
 import { streetFight } from "./street-fight.js";
-import { streetWays } from "./street-ways.js";
+import { openGroundWays } from "./open-ground.js";
 
 const MARKET = { halfWide: 1.25, halfDeep: 0.85 };
 const STREET = { halfWide: 1.6, halfDeep: 1.05 };
@@ -25,8 +25,6 @@ const BESIDE_THE_MARKET = { x: 2.6, z: 1.2 };
 const BEFORE_THE_HOUSES = { x: 0, z: 2 };
 const NEAR = 32; // how close somebody has to look for it to begin
 const WAITS = 2.5; // seconds, once it could begin
-const RESTS = 70; // before they are at it again
-const IN_A_SEASON = 2;
 
 const quarrels = new Map();
 
@@ -119,22 +117,19 @@ const sellerFor = (index) => womanLook(Math.floor(unevenness(index + 1, state.tu
 function quarrelOf(index, place, time, fights) {
   let quarrel = quarrels.get(index);
   if (!quarrel || quarrel.turn !== state.turn || quarrel.place !== place) {
-    quarrel = { turn: state.turn, place, played: 0, was: time, waits: 0, second: 0, clock: time, speed: 1 };
+    quarrel = { turn: state.turn, place, was: time, waits: 0, second: 0, clock: time, speed: 1 };
     quarrels.set(index, quarrel);
   }
   if (!quarrel.stage) {
-    const seed = Math.floor(unevenness(index + 1, state.turn + quarrel.played) * 200);
-    const ways = streetWays(place, "quarrel" + index);
+    const seed = Math.floor(unevenness(index + 1, state.turn) * 200);
+    const ways = openGroundWays(place, "quarrel" + index);
     if (fights) {
       quarrel.stage = streetFight({ looks: fightersFor(seed), ways });
     } else {
-      // Two stories, one after the other, and not always the same one first.
-      const [story, looks] =
-        (state.turn + index + quarrel.played) % 2 ? [procession, bearersFor] : [marketPush, looksFor];
+      // Two stories, and in the next season it's the other one.
+      const [story, looks] = (state.turn + index) % 2 ? [procession, bearersFor] : [marketPush, looksFor];
       quarrel.stage = story({ looks: { ...looks(seed), seller: sellerFor(index) }, ways });
     }
-    quarrel.stage.toLand = ways.toLand;
-    quarrel.stays = fights || ways.fromOpenGround;
     quarrel.second = 0;
     quarrel.going = false;
   }
@@ -143,19 +138,13 @@ function quarrelOf(index, place, time, fights) {
   quarrel.clock += passed;
   const { stage } = quarrel;
   if (quarrel.going) {
-    quarrel.second += passed * quarrel.speed;
-    if (quarrel.stays) {
-      // Once is enough. What burned stands there for the rest of the season, and so do people who have no street to go back to.
-      quarrel.second = Math.min(quarrel.second, stage.lasts + 60);
-    } else if (quarrel.second > stage.lasts) {
-      Object.assign(quarrel, { stage: null, played: quarrel.played + 1, waits: -RESTS });
-      return quarrelOf(index, place, time, fights);
-    }
+    // Once a season is enough. What burned stands there for the rest of it, and so do the people.
+    quarrel.second = Math.min(quarrel.second + passed * quarrel.speed, stage.lasts + 60);
   } else {
     // Nobody comes too late for it: it waits until somebody looks.
     const seen = view.d < NEAR && Math.abs(place.x - view.x) < Math.max(3, reachOfView() * 0.9);
-    const may = seen && calm.value < 0.1 && quarrel.played < IN_A_SEASON;
-    quarrel.waits += may || quarrel.waits < 0 ? passed : 0;
+    const may = seen && calm.value < 0.1;
+    quarrel.waits += may ? passed : 0;
     quarrel.going = may && quarrel.waits > WAITS;
   }
   return quarrel;
@@ -185,9 +174,7 @@ export function animateQuarrels(index, time, keptClear) {
     return;
   }
   const quarrel = quarrelOf(index, place, time, fights);
-  drawScene({ ...place, openCity: true, ownSizes: true }, () =>
-    drawStage(quarrel.stage, place, quarrel.second, quarrel.clock),
-  );
+  drawScene(place, () => drawStage(quarrel.stage, place, quarrel.second, quarrel.clock));
 }
 
 /** For films and test copies: the quarrel in a city, whose `second` and `speed` may be changed. */

@@ -61,7 +61,6 @@ export function makeActor({ name, look, scale = 1, seed = 0, at = [0, 0], turn =
     knocks,
     eyes,
     reaches,
-    seen: [0, Infinity],
     /** Where they are then. */
     where(second) {
       const { x, z } = read(second);
@@ -512,21 +511,3 @@ export function drops(
   });
   return prop;
 }
-
-/** Where people wait if they don't come out of a street (`fromOpenGround` in street-ways.js), one place for each of them. */
-const WAITING = [
-  [0, 0],
-  [0.3, 0.22],
-  [0.34, -0.24],
-  [0.66, 0.02],
-  [0.95, 0.24],
-];
-export const waitingSpot = ([x, z], number) => [
-  x + Math.sign(x) * WAITING[number][0],
-  z + WAITING[number][1],
-];
-export const alwaysThere = (actors) => {
-  for (const actor of Object.values(actors)) {
-    actor.seen = [-1, Infinity];
-  }
-};

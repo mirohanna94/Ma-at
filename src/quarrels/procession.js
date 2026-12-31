@@ -1,7 +1,7 @@
 // Two gods' people in one market, another time. Four people carry their god past in his shrine, with the curtain closed. The
 // woman with the onions prays to the other one. She whispers something to her grandson, and a fig flies. The shrine nearly
 // falls. She pulls the boy out by his ear and both of them bow very low, until nobody is looking any more.
-import { alwaysThere, drops, makeActor, makeProp, makeStage, smooth } from "./acting.js";
+import { drops, makeActor, makeProp, makeStage, smooth } from "./acting.js";
 
 const HANGS = { strongBusy: 0, otherBusy: 0 };
 const BOTH = { strongBusy: 1, otherBusy: 1 };
@@ -10,7 +10,6 @@ const SHE_STANDS = [MAT[0], MAT[1] - 0.3];
 const FRUIT = [MAT[0] - 0.36, MAT[1] - 0.05];
 const LEFT = Math.PI / 2; // those who come from the left look this way
 const SINGS_BEHIND = 0.75; // and she comes so far after the last of them
-const FOLLOW = 2.6; // seconds between the priest and those who carry, because people in the streets take smaller steps
 const APART = 0.84; // between the two who carry it
 const PACE = 0.42;
 const STREET = 0.24;
@@ -30,57 +29,19 @@ function from(points, gone) {
   const share = gone / longOf([at, rest[0]]);
   return [[at[0] + (rest[0][0] - at[0]) * share, at[1] + (rest[0][1] - at[1]) * share], ...rest];
 }
-/** Their way home. If the houses are on the side they came from, they go round in front, so that nobody has to turn on the spot
- * with a god on his shoulders. */
-function wayOn({ right, left, blocked = () => false }) {
-  const homeFrom = (way) => [...way].reverse().slice(1);
-  const straight = [[1.05, STREET], ...homeFrom(right)];
-  if (straight[1][0] > 1) {
-    return { points: straight, side: "right" };
-  }
-  const isOpen = (round) => round.every(([x, z]) => !blocked(x, z));
-  for (const wide of [1, 0.75, 0.55]) {
-    const round = [
-      [1.2, STREET],
-      [1.2 + 0.55 * wide, STREET + 0.26 * wide],
-      [1.2 + 0.7 * wide, STREET + 0.76 * wide],
-      [1.2 + 0.35 * wide, STREET + 1.21 * wide],
-      [1.2 - 0.4 * wide, STREET + 1.36 * wide],
-    ];
-    if (isOpen(round)) {
-      // Whichever street is on that side.
-      const side = right[0][1] > 0.5 || left[0][1] <= 0.5 ? "right" : "left";
-      const rest = homeFrom({ right, left }[side]).filter(([x, z]) => Math.hypot(x, z) > 1.3);
-      return { points: [...round, ...rest], side };
-    }
-  }
-  return { points: straight, side: "right" };
-}
-// So long after they go on, the shrine is in the middle, where one way ends and the next begins. The priest is there already.
-const PASSES = 4;
-const halfway = (one, other) => [(one[0] + other[0]) / 2, (one[1] + other[1]) / 2];
 const upTo = (points, less) => from([...points].reverse(), less).reverse();
 
 export function procession({ looks, ways }) {
   const comes = [...ways.left.slice(0, -1), [-1.05, STREET], [STOPS, STREET]];
   const person = (name, scale, seed, at, turn) =>
     makeActor({ name, look: looks[name], scale, seed, at, turn });
-  // Where no street is near, all of them stand there and wait, in the order they walk in.
-  const isWaiting = ways.fromOpenGround;
-  const boysWay = isWaiting
-    ? [[ways.right[0][0], ways.right[0][1] - 0.55], ...ways.right.slice(1)]
-    : ways.right;
+  // Until it begins they all stand there, in the order they walk in.
+  const boysWay = [[ways.right[0][0], ways.right[0][1] - 0.55], ...ways.right.slice(1)];
   const inFront = from(comes, APART);
   const front = person("front", 1.03, 2, inFront[0], LEFT);
   const behind = person("behind", 1.02, 6, comes[0], LEFT);
-  const priest = person("priest", 0.99, 9, isWaiting ? from(comes, APART + 0.6)[0] : comes[0], LEFT);
-  const singer = person(
-    "singer",
-    0.93,
-    13,
-    isWaiting ? [comes[0][0] - SINGS_BEHIND, comes[0][1]] : comes[0],
-    LEFT,
-  );
+  const priest = person("priest", 0.99, 9, from(comes, APART + 0.6)[0], LEFT);
+  const singer = person("singer", 0.93, 13, [comes[0][0] - SINGS_BEHIND, comes[0][1]], LEFT);
   const seller = person("seller", 0.93, 14, SHE_STANDS, 0);
   const boy = person("boy", 0.66, 17, boysWay[0], TURNED);
   const actors = { front, behind, priest, singer, seller, boy };
@@ -95,7 +56,6 @@ export function procession({ looks, ways }) {
 
   // ---- Her grandson comes running, and gets a fig ----
   const BOY_STANDS = [0.4, -0.52];
-  boy.seen = [0.1, Infinity];
   const there = boy.walks(0.1, [...boysWay.slice(1), [0.62, -0.3], BOY_STANDS], 0.72);
   boy.faces(there - 0.1, SHE_STANDS, 0.3);
   boy.looks(there - 1, "seller");
@@ -146,10 +106,8 @@ export function procession({ looks, ways }) {
   front.walks(T0, inFront.slice(1), PACE);
   behind.walks(T0, upTo(comes, APART).slice(1), PACE);
   const LEADS = [STOPS + LEAD, STREET];
-  isWaiting
-    ? priest.walks(T0 - (LEAD - 0.6) / PACE, [...from(comes, APART + 0.6).slice(1), LEADS], PACE)
-    : priest.walks(T0 - (APART + LEAD) / PACE, [...comes.slice(1), LEADS], PACE);
-  singer.walks(isWaiting ? T0 : T0 + SINGS_BEHIND / PACE, upTo(comes, APART + SINGS_BEHIND).slice(1), PACE);
+  priest.walks(T0 - (LEAD - 0.6) / PACE, [...from(comes, APART + 0.6).slice(1), LEADS], PACE);
+  singer.walks(T0, upTo(comes, APART + SINGS_BEHIND).slice(1), PACE);
   const UNDER = { ...BOTH, strong: [0.07, -0.005, 0.115], other: [0.07, -0.005, 0.115], fist: 1, bend: 0.06 };
   front.do(0, 0.01, UNDER);
   behind.do(0, 0.01, UNDER);
@@ -389,20 +347,13 @@ export function procession({ looks, ways }) {
   for (const actor of [front, behind, priest, singer]) {
     actor.looks(GOES, null);
   }
-  const { points: home, side: homeSide } = wayOn(ways);
-  if (isWaiting) {
-    home.push([home.at(-1)[0] + 1.6, home.at(-1)[1]]);
-  }
+  const home = [[1.05, STREET], ways.right[0], ways.beyond];
   const ends = {
     priest: priest.walks(GOES, home, PACE),
-    front: front.walks(GOES + FOLLOW, [LEADS, ...upTo(home, APART)], PACE),
-    behind: behind.walks(GOES + FOLLOW, [[STOPS, STREET], ...upTo(home, APART * 2)], PACE),
+    front: front.walks(GOES, [LEADS, ...upTo(home, APART)], PACE),
+    behind: behind.walks(GOES, [[STOPS, STREET], ...upTo(home, APART * 2)], PACE),
   };
-  ends.singer = singer.walks(
-    GOES + FOLLOW + 0.9,
-    [[STOPS, STREET], ...(isWaiting ? upTo(home, APART * 2 + SINGS_BEHIND) : home)],
-    PACE,
-  );
+  ends.singer = singer.walks(GOES + 0.9, [[STOPS, STREET], ...upTo(home, APART * 2 + SINGS_BEHIND)], PACE);
   let sings = GOES + 1.2;
   while (sings < ends.singer - 0.6) {
     sings = singer.moves(
@@ -413,9 +364,9 @@ export function procession({ looks, ways }) {
   }
 
   // ---- She stays down until they have gone by ----
-  const PEEKS = GOES + FOLLOW + 3.2;
+  const PEEKS = GOES + 3.2;
   seller.looks(PEEKS, "singer");
-  const RISES = GOES + FOLLOW + 4.3;
+  const RISES = GOES + 4.3;
   seller.do(RISES, 0.6, { bend: 0.0, hip: [0, 0.37, 0], ...HANGS });
   boy.do(RISES + 0.5, 0.4, { bend: 0.03, hip: [0, 0.37, 0], ...HANGS });
   boy.looks(RISES + 0.7, "seller");
@@ -467,16 +418,6 @@ export function procession({ looks, ways }) {
   seller.looks(shakes, null);
 
   const lasts = Math.max(...Object.values(ends), shakes) + 0.4;
-  priest.seen = [T0 - (APART + LEAD) / PACE, ends.priest];
-  front.seen = [T0, ends.front];
-  behind.seen = [T0, ends.behind];
-  singer.seen = [T0 + SINGS_BEHIND / PACE, ends.singer];
-  boy.seen = [0.1, ends.boy];
-  seller.seen = [-1, lasts + 1];
-
-  if (isWaiting) {
-    alwaysThere(actors);
-  }
   const stage = makeStage(actors, lasts);
   /** The shrine rests on four shoulders, so it leans when one of the men goes down. */
   const shrine = () => {
@@ -495,21 +436,9 @@ export function procession({ looks, ways }) {
     now,
     shrine,
     holds: {},
-    together(name, second) {
-      return ["front", "behind", "singer", "more"].includes(name)
-        ? halfway(front.where(second), behind.where(second))
-        : null;
-    },
-    // The figs are with the boy, and "more" is the shrine.
-    sideOf: (name, second) =>
-      !name || name === "boy"
-        ? "right"
-        : second < GOES + (name === "priest" ? 0 : PASSES)
-          ? "left"
-          : homeSide,
     props: [
-      { prop: fig, seen: [there + 0.2, isWaiting ? Infinity : ends.boy - 0.3] },
-      { prop: fallen, seen: [RISES + 0.9, isWaiting ? Infinity : ends.boy - 0.3] },
+      { prop: fig, seen: [-1, Infinity] },
+      { prop: fallen, seen: [-1, Infinity] },
     ],
     still: [
       { model: "greensOnMat", at: [MAT[0], MAT[1]], size: 1 },
@@ -517,14 +446,9 @@ export function procession({ looks, ways }) {
       { model: "grainBasket", at: [MAT[0] - 0.33, MAT[1] - 0.27], size: 0.8 },
     ],
     dust: [[DEEP - 0.05, "front", 0.6]],
-    more(put, second) {
-      const size = isWaiting
-        ? 1
-        : smooth(Math.min(second - T0, Math.min(ends.front, ends.behind) - second) / 0.5);
-      if (size > 0.01) {
-        const { x, y, z, turn, tilt } = shrine();
-        put("carriedShrine", x, y * size, z, turn, size, tilt);
-      }
+    more(put) {
+      const { x, y, z, turn, tilt } = shrine();
+      put("carriedShrine", x, y, z, turn, 1, tilt);
     },
     beats: {
       has: HAS,

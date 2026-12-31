@@ -60,8 +60,6 @@ export function asHigh(x, z, height) {
 export const sceneSize = () => frame?.size ?? 1;
 /** Whether the scene stands on the open ground of a city that has grown over the place, such as its quay. */
 export const inOpenCity = () => !!frame?.openCity;
-/** Whether the scene makes people smaller by itself where they walk among the houses. */
-export const hasOwnSizes = () => !!frame?.ownSizes;
 
 /** How long people's steps are now. In a scene that shrinks around its middle the way they go shrinks too. */
 export const stepSize = () => (frame && frame.x === undefined ? frame.size : 1);
@@ -80,11 +78,11 @@ function within(next, draw) {
 export const drawSmall = (draw, size = COUNTRY) => within({ size }, draw);
 
 /** The whole scene shrinks around its own middle. `copies` says how far along the river and away from it each more of them lies. */
-export function drawScene({ x, z, side = 1, openCity, ownSizes }, draw, copies = [[0, 0]], size = COUNTRY) {
+export function drawScene({ x, z, side = 1, openCity }, draw, copies = [[0, 0]], size = COUNTRY) {
   copies.forEach(([along, away], number) => {
     const toX = x + along;
     const toZ = z + riverZ(toX) - riverZ(x) + side * away;
-    within({ x, z, toX, toZ, size, openCity, ownSizes }, () => draw(number));
+    within({ x, z, toX, toZ, size, openCity }, () => draw(number));
   });
 }
 

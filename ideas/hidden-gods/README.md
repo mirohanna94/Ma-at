@@ -40,7 +40,7 @@ Each city has its own god, but people lean their own way, and some of them hide 
 ## The quarrel on the map
 
 `quarrelStep(city)` in `src/gods/followings.js` says how far it has gone, from 0 to 3. Nobody tells the player about these
-scenes. They wait until somebody looks at that city from nearby. The two for the market take turns, at most two a season.
+scenes. They wait until somebody looks at that city from nearby. The two for the market take turns, one a season.
 
 - **Pushing in the market** (steps 1 and 2, about 47 seconds). A man on his way to the temple with bread is bumped into by a
   buyer. Two loaves fall. There are words, a finger on a chest, a slap and a shove, and he sits down in the dust on his own
@@ -59,9 +59,9 @@ scenes. They wait until somebody looks at that city from nearby. The two for the
 
 It is all invented. The scenes are placed by hand in `src/quarrels/`: `acting.js` is the stage, where feet step by themselves
 and a shove goes through a back, `market-push.js`, `procession.js` and `street-fight.js` are the stories, `city-quarrels.js` says where and
-when. `street-ways.js` brings people in from a real street, round the houses, and they grow a little with every step, because
-people in the streets are drawn smaller than those outside. Yousef noticed that they first came straight out of a wall
-(2026-12-31). Where no street is near enough, they stand on the open ground beforehand and stay there afterwards.
+when. `open-ground.js` says where they wait. Yousef noticed that they first came straight out of a wall, and then, when they came
+through the streets, that they changed size, because people in the streets are drawn smaller (both 2026-12-31). So they stay on
+the open ground beside the city: they stand there before it begins, and stay when it's over.
 `tests/quarrels.test.js` measures that hands and sticks meet and that nobody walks through anybody.
 
 ## Not built yet

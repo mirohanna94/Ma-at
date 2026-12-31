@@ -25,24 +25,22 @@ const looks = new Proxy(
     }),
   },
 );
-const ways = {
+// Where they wait, on both sides, depends on where there's room beside the city.
+const waysAt = (far, z) => ({
   left: [
-    [-3, -1.1],
+    [-far, z],
     [-1.05, 0.12],
   ],
   right: [
-    [3, -1.1],
+    [far, z],
     [1.05, 0.12],
   ],
-};
+  beyond: [far + 0.7, z < 0 ? z - 1.4 : z + 1.4],
+});
+const ways = waysAt(3, 0.2);
 const push = marketPush({ looks, ways });
 const fight = streetFight({ looks, ways });
-// Here the houses are only on the left, so they have to go round to get home.
-const houses = [
-  [-3.75, 2.29],
-  [1.05, 0.12],
-];
-const carried = procession({ looks, ways: { left: ways.left, right: houses } });
+const carried = procession({ looks, ways });
 
 const at = (stage, second) => {
   stage.now.second = second;
@@ -55,27 +53,13 @@ const throughTheScene = (stage, look, step = 0.05) => {
     look(second);
   }
 };
-const here = (actor, second) => second > actor.seen[0] + 0.6 && second < actor.seen[1] - 0.6;
-// And here nobody has a street to come from, so they all wait there.
-const outside = {
-  left: [
-    [-3, 0.2],
-    [-1.05, 0.12],
-  ],
-  right: [
-    [3, 0.2],
-    [1.05, 0.12],
-  ],
-  fromOpenGround: true,
-};
-const stages = {
-  push,
-  fight,
-  carried,
-  "push without streets": marketPush({ looks, ways: outside }),
-  "fight without streets": streetFight({ looks, ways: outside }),
-  "carried without streets": procession({ looks, ways: outside }),
-};
+const stages = { push, fight, carried };
+for (const z of [-1.1, 1.4]) {
+  const others = waysAt(3.5, z);
+  stages[`push from ${z}`] = marketPush({ looks, ways: others });
+  stages[`fight from ${z}`] = streetFight({ looks, ways: others });
+  stages[`carried from ${z}`] = procession({ looks, ways: others });
+}
 
 for (const [name, stage] of Object.entries(stages)) {
   test(`${name}: nobody jumps from one place to another`, () => {
@@ -99,7 +83,7 @@ for (const [name, stage] of Object.entries(stages)) {
   test(`${name}: nobody stands inside anybody else`, () => {
     let worst = { far: 9 };
     throughTheScene(stage, (second) => {
-      const all = Object.values(stage.actors).filter((actor) => here(actor, second));
+      const all = Object.values(stage.actors);
       all.forEach((one, i) => {
         for (const other of all.slice(0, i)) {
           const far = one.person.belly.distanceTo(other.person.belly);
@@ -168,9 +152,9 @@ test("the last blow never comes: his mother stands between them", () => {
 });
 
 test("everybody walks home, and nobody is left lying there", () => {
-  for (const { name, seen } of Object.values(fight.actors)) {
-    assert.ok(seen[1] <= fight.lasts, name);
-    at(fight, seen[1] - 0.2);
+  at(fight, fight.lasts);
+  for (const { name } of Object.values(fight.actors)) {
+    assert.ok(Math.abs(fight.actors[name].where(fight.lasts)[0]) > 2.5, `${name} is home`);
     assert.ok(person(fight, name).head.y > 0.5, `${name} is on their feet`);
   }
 });
@@ -186,7 +170,7 @@ test("the shrine rests on their shoulders, leans when one of them goes down, and
   }
   assert.ok(most > 0.12);
   // The poles are made for two people this far from each other, also when they go round a corner.
-  for (let second = hit; second < carried.actors.front.seen[1] - 1; second += 0.1) {
+  for (let second = hit; second < carried.lasts; second += 0.1) {
     at(carried, second);
     const far = person(carried, "front").belly.distanceTo(person(carried, "behind").belly);
     assert.ok(far > 0.62 && far < 1, `${far} at ${second}`);

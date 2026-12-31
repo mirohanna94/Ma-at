@@ -1,7 +1,7 @@
 // Two gods' people in one market. A man carries bread to his god's temple and walks into one who prays to the other. Words,
 // a finger, a shove, and he sits in the dust among his loaves. Their friends hold them back, and then the woman whose onions
 // they're trampling has had enough of both of them.
-import { alwaysThere, drops, makeActor, makeProp, makeStage } from "./acting.js";
+import { drops, makeActor, makeProp, makeStage } from "./acting.js";
 
 const HANGS = { strongBusy: 0, otherBusy: 0 };
 const BOTH = { strongBusy: 1, otherBusy: 1 };
@@ -13,7 +13,7 @@ const besideThem = (way, aside) => way.map(([x, z]) => [x, z + aside]);
 
 /** `ways` says from where each of them comes, and where they go: lists of places, the last of them next to the market. */
 export function marketPush({ looks, ways }) {
-  const beside = ways.fromOpenGround ? -0.3 : -0.18;
+  const beside = -0.3;
   const [friendsWay, brothersWay] = [besideThem(ways.left, beside), besideThem(ways.right, beside)];
   const baker = makeActor({
     name: "baker",
@@ -716,19 +716,10 @@ export function marketPush({ looks, ways }) {
   seller.looks(wipes, null);
 
   const lasts = Math.max(gone, goneToo, away, awayToo, wipes) + 0.3;
-  baker.seen = [Math.max(0, comes - 0.1), gone];
-  friend.seen = [comes + 1.2, goneToo];
-  buyer.seen = [0.1, awayToo];
-  brother.seen = [0.8, away];
-  seller.seen = [-1, lasts + 1];
-  if (ways.fromOpenGround) {
-    alwaysThere(actors);
-  }
   const stage = makeStage(actors, lasts);
   Object.assign(stage, {
     now: stageNow,
-    sideOf: (name) => (name === "buyer" || name === "brother" ? "right" : "left"),
-    props: [basket, ...loaves].map((prop) => ({ prop, seen: [baker.seen[0] + 0.3, baker.seen[1] - 0.2] })),
+    props: [basket, ...loaves].map((prop) => ({ prop, seen: [-1, Infinity] })),
     holds: { seller: (second) => (second > ANGRY - 0.55 && second < LAYS ? "bunchOfOnions" : null) },
     still: [
       { model: "greensOnMat", at: [MAT[0], MAT[1]], size: 1 },
