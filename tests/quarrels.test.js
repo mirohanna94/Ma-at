@@ -11,7 +11,7 @@ const { loadRecordings } = await import("../src/movement/recordings.js");
 const { marketPush } = await import("../src/quarrels/market-push.js");
 const { procession } = await import("../src/quarrels/procession.js");
 const { streetFight } = await import("../src/quarrels/street-fight.js");
-const { stageAt } = await import("../src/quarrels/acting.js");
+const { makeActor, stageAt } = await import("../src/quarrels/acting.js");
 
 const file = (name) => readFileSync(new URL(`../src/assets/people/${name}`, import.meta.url));
 Object.assign(bodies, JSON.parse(file("shapes.json")).bodies);
@@ -105,6 +105,38 @@ test("the shove lands on his chest, and he ends up sitting in the dust", () => {
   }
   at(push, sits + 0.5);
   assert.ok(person(push, "baker").belly.y < 0.2);
+});
+
+// Yousef: "The guy helps the other guy up off the ground while his back is facing him".
+test("whoever helps somebody up looks at him, face to face, and has him by the hands", () => {
+  const facing = (stage, one, other, second) => {
+    const [from, to] = [one, other].map((name) => stage.actors[name].where(second));
+    const turn = stage.actors[one].turnAt(second);
+    const long = Math.hypot(to[0] - from[0], to[1] - from[1]);
+    return (Math.sin(turn) * (to[0] - from[0]) + Math.cos(turn) * (to[1] - from[1])) / long;
+  };
+  const { up } = push.beats;
+  for (let second = up; second < up + 0.6; second += 0.1) {
+    at(push, second);
+    assert.ok(facing(push, "friend", "baker", second) > 0.85, `the friend at ${second}`);
+    assert.ok(facing(push, "baker", "friend", second) > 0.85, `the baker at ${second}`);
+    const [one, other] = ["friend", "baker"].map((name) => push.actors[name].hands);
+    assert.ok(one[1].distanceTo(other[0]) < 0.1 && one[0].distanceTo(other[1]) < 0.12, `hands at ${second}`);
+  }
+  const { off } = fight.beats;
+  for (const name of ["loser", "mother"]) {
+    assert.ok(facing(fight, name, "slim", off - 1.4) > 0.8, name);
+  }
+});
+
+test("nobody goes backwards at the end of a walk", () => {
+  const actor = makeActor({ name: "walker", look: looks.baker });
+  const ends = actor.walks(0, [[1, 0]], 0.6);
+  for (let second = 0, before = 0; second < ends; second += 0.05) {
+    const [x] = actor.where(second);
+    assert.ok(x > before - 1e-6 && x - before < 0.04, `${before} to ${x} at ${second}`);
+    before = x;
+  }
 });
 
 test("all the bread goes home in the basket", () => {

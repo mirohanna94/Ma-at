@@ -796,8 +796,9 @@ export function streetFight({ looks, ways }) {
   slim.do(DOWN + 2.6, 0.7, { strong: [0.12, -0.18, 0.04], bend: 0.22 });
   slim.do(KNEELS + 1.4, 0.4, { nod: 0.15 });
   const RISES = KNEELS + 2.45;
-  loser.walks(RISES - 1.9, [[0.7, -0.12]], 0.5);
-  loser.faces(RISES - 0.7, slim.where(RISES), 0.3);
+  // He comes round to his side, turns to him, and takes him under the arm.
+  const besideHim = loser.walks(RISES - 2.6, [[0.52, -0.13]], 0.5);
+  loser.faces(besideHim, slim.where(RISES), 0.4);
   loser.looks(RISES - 1.6, "slim");
   loser.takes("other", RISES, RISES + 1.3, body("slim", "chest", 0.02), { before: 0.35, skin: 0.062 });
   loser.do(RISES - 0.4, 0.4, { bend: 0.35, hip: [-0.04, 0.32, 0] });

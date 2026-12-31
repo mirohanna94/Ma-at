@@ -106,10 +106,7 @@ export function makeActor({ name, look, scale = 1, seed = 0, at = [0, 0], turn =
       const goneAt = (since) => {
         const starts = Math.min(since, eases);
         const stops = clamp(since - (lasts - eases), 0, eases);
-        return (
-          (pace * (starts * starts - stops * stops)) / (2 * eases) +
-          pace * Math.max(0, since - starts - stops)
-        );
+        return (pace * (starts * starts - stops * stops)) / (2 * eases) + pace * Math.max(0, since - starts);
       };
       const placeAt = (gone) => {
         let i = 1;

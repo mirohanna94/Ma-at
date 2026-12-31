@@ -273,21 +273,51 @@ export function marketPush({ looks, ways }) {
   );
 
   // ---- He gets up, and he isn't laughing ----
-  baker.do(SITS + 0.85, 0.3, { otherBusy: 1, other: [0.16, -0.12, 0.02], bend: 0.12 });
-  baker.looks(SITS + 0.8, () => baker.hands[0]);
-  baker.looks(SITS + 1.45, "buyer");
-  friend.walks(SITS + 0.1, [[-0.72, 0.13]], 0.7);
-  const UP = SITS + 1.7;
-  friend.do(UP - 0.35, 0.3, { bend: 0.4, hip: [-0.05, 0.33, 0], strongBusy: 1, strong: [0.18, -0.2, 0.05] });
-  friend.takes("strong", UP, UP + 0.65, () => baker.hands[0], { before: 0.25, skin: 0.02 });
+  // His friend gets out of the way of his fall.
+  friend.walks(SHOVE + 0.05, [[-0.57, -0.09]], 0.6, 1.2);
+  // His friend comes round in front of him, so that they face each other, and pulls him up by both hands.
+  const helper = [-0.17, -0.06];
+  const inFront = friend.walks(SITS + 0.05, [[-0.4, -0.16], helper], 0.72);
+  friend.faces(inFront - 0.3, baker.where(SITS + 1), 0.35);
+  friend.looks(SITS + 0.1, "baker");
+  buyer.walks(SITS + 0.75, [[0.3, -0.02]], 0.4, -Math.PI / 2);
+  baker.looks(inFront - 0.7, "friend");
+  baker.faces(inFront - 0.3, helper, 0.35);
+  const UP = inFront + 0.4;
+  baker.do(UP - 0.45, 0.35, {
+    ...BOTH,
+    strong: [0.2, -0.02, 0.07],
+    other: [0.2, -0.02, 0.07],
+    bend: 0.2,
+  });
+  baker.looks(UP + 0.7, "buyer");
+  friend.do(UP - 0.4, 0.35, {
+    bend: 0.5,
+    hip: [-0.06, 0.31, 0],
+    ...BOTH,
+    strong: [0.2, -0.16, 0.07],
+    other: [0.2, -0.16, 0.07],
+    stance: [0.06, -0.06],
+  });
+  for (const [hand, held] of [
+    ["strong", 0],
+    ["other", 1],
+  ]) {
+    friend.takes(hand, UP - 0.05, UP + 0.6, () => baker.hands[held], {
+      before: 0.25,
+      after: 0.25,
+      skin: 0.02,
+    });
+  }
   baker.moves(
     UP - 0.05,
-    [0.2, { other: [0.05, -0.05, 0.24], bend: 0.35, stance: [0.02, 0.02] }],
+    [0.2, { bend: 0.4, stance: [0.02, 0.02] }],
     [0.45, { hip: [0, 0.33, 0], bend: 0.45 }],
     [0.25, { hip: [0, 0.37, 0], bend: 0.12, ...HANGS, stance: [0, 0] }],
   );
-  friend.do(UP + 0.3, 0.4, { bend: -0.02, hip: [-0.05, 0.36, 0] });
-  friend.do(UP + 0.8, 0.3, { ...HANGS, hip: [0, 0.37, 0] });
+  // He leans back to pull.
+  friend.do(UP + 0.1, 0.45, { bend: -0.08, hip: [-0.09, 0.35, 0] });
+  friend.do(UP + 0.75, 0.3, { ...HANGS, hip: [0, 0.37, 0], bend: 0.03, stance: [0, 0] });
 
   // His friend catches him round the chest. The brother gets in between.
   const GOES = UP + 1.0;
@@ -299,7 +329,7 @@ export function marketPush({ looks, ways }) {
     fist: 1,
     bend: 0.2,
   });
-  friend.walks(GOES + 0.02, [[-0.38, 0.13]], 0.95, Math.PI / 2);
+  friend.walks(GOES + 0.16, [[-0.38, 0.13]], 1.1, Math.PI / 2);
   const HELD = GOES + 0.62;
   for (const hand of ["strong", "other"]) {
     friend.takes(hand, HELD, HELD + 2.7, body("baker", hand === "strong" ? "belly" : "chest"), {
@@ -311,7 +341,8 @@ export function marketPush({ looks, ways }) {
   brother.walks(
     SITS + 1.9,
     [
-      [0.3, 0.09],
+      [0.34, 0.2],
+      [0.16, 0.17],
       [0.0, 0.07],
     ],
     0.65,
