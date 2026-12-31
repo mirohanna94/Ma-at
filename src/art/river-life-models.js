@@ -20,6 +20,7 @@ import { PACKED_BUILDERS } from "./packed-models.js";
 import { PAPYRUS_BUILDERS } from "./papyrus-models.js";
 import { toolShapes } from "./people-models.js";
 import { cone, dome } from "./round-shapes.js";
+import { merchantBoat } from "./merchant-boat.js";
 import { goodsBoat, oar } from "./sailing-boats.js";
 import { BLOCK_BUILDERS } from "./small-blocks.js";
 import { SAILING_SHAPES } from "./sails.js";
@@ -341,6 +342,7 @@ const BUILDERS = {
   stoneOnRaft: {
     parts: () => [box(0.3, 0.27, 0.42, "#e2cda3"), box(0.32, 0.012, 0.44, "#f0e0ba", 0, 0.27, 0)],
   },
+  merchantBoat: { parts: merchantBoat },
   gangplank: { parts: () => [box(0.14, 0.025, 0.72, PALE_WOOD)] },
   marketMat: {
     parts: () => [

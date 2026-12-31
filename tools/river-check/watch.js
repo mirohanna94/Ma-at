@@ -38,6 +38,7 @@ const BOATS = [
   "cedarBoatTiedUp",
   "cedarBoatRowing",
   "canoe",
+  "merchantBoat",
   "raft",
   "shrineBoat",
 ];
@@ -52,6 +53,7 @@ const DECKS = {
   cedarBoatTiedUp: CARGO_DECK,
   cedarBoatRowing: CARGO_DECK,
   canoe: 0.065,
+  merchantBoat: 0.13,
   raft: 0.025,
 };
 const DRY = 0.015; // over the water at least
