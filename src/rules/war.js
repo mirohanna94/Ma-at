@@ -25,6 +25,7 @@ import { oathProgress } from "./king.js";
 import { commanderOnWeapons } from "./metals.js";
 import { putUpMemorial } from "./memorials.js";
 import { cheerEveryone } from "./moods.js";
+import { deedPullsKing } from "./nature.js";
 import { inTheirNames, nameOfPost } from "./people-names.js";
 import { plottersOnTheNight } from "./plotters.js";
 import { withQuestions } from "./questions.js";
@@ -82,6 +83,7 @@ export function warCouncil() {
         t: "You do, Yuput.",
         sub: "They will be gone two seasons",
         f: () => {
+          deedPullsKing("letsOthersGo");
           marchOut(false);
           return {
             mood: "pleased",
@@ -102,6 +104,7 @@ export function warCouncil() {
         f: () => {
           state.levy = null;
           state.conquest = null;
+          deedPullsKing("waits");
           shiftLoyalty("army", -3);
           return {
             mood: "angry",
@@ -134,6 +137,7 @@ function marchOut(kingLeads, regent) {
   state.at.barracks = 0;
   crewsOf("barracks").forEach((crew) => (crew.place = MARCHING));
   if (kingLeads) {
+    deedPullsKing("leads");
     spendWholeSeason();
   }
   const way = WARS[state.away.take]?.marched ?? "south";

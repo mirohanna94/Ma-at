@@ -5,7 +5,7 @@ import { clamp } from "../lib/maths.js";
 import { shiftBond, shiftLoyalty } from "./chronicle.js";
 import { FACTION_LEADER, FACTIONS } from "./factions.js";
 import { cheerEveryone } from "./moods.js";
-import { pullFaith } from "./nature.js";
+import { deedPullsKing, tagsPullKing } from "./nature.js";
 import { random, randInt } from "./random.js";
 import { caresFrom, slidersOf } from "./sliders.js";
 import { state } from "./state.js";
@@ -171,9 +171,7 @@ function remember(key, text, change, why, lie) {
 //   lie    if it was a lie: { witnesses: ["priests"], tags: what those who know feel, found: how it is remembered later }
 export function doDeed(did, tags, { to = {}, lie, why: reason } = {}) {
   const id = lie ? feelings().lies.length + 1 : 0;
-  if (tags.gods) {
-    pullFaith((lie ? lie.tags.gods || 0 : tags.gods) * -0.5);
-  }
+  tagsPullKing(lie ? lie.tags : tags); // he knows that it's a lie, whoever else believes it
   for (const key of everyone()) {
     const knows = lie && lie.witnesses.includes(key);
     const { change, why } = reactionTo(caresOf(key), knows ? lie.tags : tags, weightFor(key));
@@ -287,6 +285,7 @@ export function placeOnScale(loyalty) {
 
 // The spy follows one person and comes back with roughly how loyal they are. A dishonest spy may make it up.
 export function followPerson(key) {
+  deedPullsKing("spied");
   const loyalty = loyaltyOf(key);
   const spy = state.pers.eyes || { honest: 1 };
   const madeUp = spy.honest < 0.4 && random() < 0.5;

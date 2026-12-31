@@ -3,6 +3,7 @@ import { note, recordDeed, shiftLoyalty } from "../rules/chronicle.js";
 import { peopleJoin } from "../rules/deaths.js";
 import { doDeed } from "../rules/feelings.js";
 import { comeBackLater, guestPerson, newGuest } from "../rules/later.js";
+import { deedPullsKing } from "../rules/nature.js";
 import { pick, random } from "../rules/random.js";
 import { is } from "../rules/sliders.js";
 import { state } from "../rules/state.js";
@@ -66,6 +67,8 @@ export function pay(kind) {
   shiftLoyalty("army", kind === "gold" ? -6 : -2);
   if (march().why === "hunger") {
     doDeed(fill("You fed {foe} before anybody was hurt"), { bread: 1, mercy: 2 });
+  } else {
+    deedPullsKing("paysThemOff");
   }
   if (honest || march().why === "grudge") {
     goneHome(march().why === "gold" ? kind : "");
