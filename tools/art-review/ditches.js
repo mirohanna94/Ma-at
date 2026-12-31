@@ -59,7 +59,7 @@ export const DITCH_THINGS = [
     forms: [
       ["edfu", 74.7, -6.5, 7],
       ["karnak", 71.7, 8, 7],
-      ["karnak", 71.7, 9, 16],
+      ["karnak", 71.7, 10, 12],
     ].map(([id, x, z, d]) => ({
       name: `${id}, ${d}`,
       set: () => roadStore().list.push({ id, done: 1, sand: 0, begun: 1, reign: 1, king: "Pinedjem" }),

@@ -1,4 +1,4 @@
-// The living land around the canal behind Edfu and its side ditches. Damp first, then the first shoots, then small fields with
+// The living land around the canals, and around the side ditches of the one behind Edfu. Damp first, then the first shoots, then small fields with
 // a low wall of earth round each. Every place has its own growth, which only ever changes slowly, so whatever happens to the
 // canal, the green creeps out over the sand and is taken back from its edge.
 import {
@@ -19,6 +19,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { grassLooks } from "./fields.js";
 import { cityCovers } from "./great-city.js";
 import { landKinds } from "./land-models.js";
+import { bush, leafLook, sycamore } from "./leafy.js";
 import { papyrusClump, rushClump } from "./pool-plants.js";
 import { paint, stamp } from "./shapes.js";
 import { world } from "./stage.js";
@@ -26,9 +27,9 @@ import { waterClock } from "./water-look.js";
 import { grainPicture } from "./worn.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { insideCanal } from "../map/canal-lines.js";
-import { besideDitch, DITCH_LINES, nearDitch } from "../map/ditch-lines.js";
-import { byRiverEdge } from "../map/mouth-lines.js";
-import { unevenness } from "../map/land-spots.js";
+import { besideDitch, DITCH_CANAL, DITCH_LINES, nearDitch } from "../map/ditch-lines.js";
+import { pastEdge } from "../map/mouth-lines.js";
+import { freeLand, unevenness } from "../map/land-spots.js";
 
 const CELL = 0.15;
 const CANAL_REACH = 2.2; // how far the green goes from the canal
@@ -65,7 +66,7 @@ function plotAt(x, z) {
     Math.min(shifted - i, i + 1 - shifted) * PLOT_LONG,
     Math.min(across - j, j + 1 - across) * PLOT_WIDE,
   );
-  return { crop: cropIn(wrap(i), wrap(j)), edge };
+  return { crop: cropIn(wrap(i), wrap(j)), edge, sown: unevenness(i + 0.4, j * 1.7) };
 }
 function plotPicture() {
   const numbers = new Uint8Array(PLOTS * PLOTS * 4);
@@ -122,15 +123,19 @@ const COLOUR = `#include <color_fragment>
   float mottle = texture2D(grainPicture, landAt * 0.83 + 0.31).g - 0.5;
   float fine = texture2D(grainPicture, landAt * 3.1).g - 0.5;
   float speck = texture2D(grainPicture, landAt * 4.7).b - 0.5;
-  float growth = landLife.x, damp = landLife.y, wilt = landLife.z, worked = landLife.w;
+  float growth = landLife.x, damp = landLife.y, wilt = landLife.z, water = landLife.w;
+  float worked = smoothstep(0.45, 0.6, water);
   // The first shoots come up in patches, and the patches join.
   float patchy = growth + (cloud * 0.7 + mottle * 0.8 + fine * 0.5 + speck * 0.12) * 1.1 * (1.0 - growth * 0.75);
   float cover = smoothstep(0.24, 0.52, patchy) * smoothstep(0.02, 0.16, growth);
+  // Bare wet mud at the edge of the water, which the grass reaches in some places and not in others.
+  float shore = water + (mottle * 0.9 + fine * 0.5) * 0.22;
+  cover *= smoothstep(0.17, 0.25, shore);
   float lush = smoothstep(0.45, 0.95, growth + mottle * 0.4);
   float wall = smoothstep(0.078, 0.03, edge + fine * 0.02) * worked;
   float soaked = damp + (mottle * 0.8 + fine * 0.5) * 0.7 * step(0.01, damp) * (1.0 - damp);
   vec3 dry = vec3(0.50, 0.335, 0.17), wet = vec3(0.175, 0.105, 0.055);
-  vec3 soil = mix(dry, wet, clamp(max(soaked, growth * 0.72) , 0.0, 1.0)) * (1.0 + fine * 0.5 + mottle * 0.35);
+  vec3 soil = mix(dry, wet, clamp(max(soaked, growth * 0.72) , 0.0, 1.0)) * (1.0 + fine * 0.5 + mottle * 0.35) * (0.62 + 0.38 * smoothstep(0.1, 0.4, shore));
   // Each crop has its own green, and the grass between them its own again.
   vec3 young = vec3(0.34, 0.40, 0.09);
   vec3 grass = grassColour * vec3(1.0, 1.06, 0.85);
@@ -267,12 +272,18 @@ const TINTS = {
   papyrus: ["#ffffff", "#f4ecc4", "#d9b878"],
   palmA: ["#ffffff", "#ffffff", "#d9b06a"],
   palmB: ["#ffffff", "#ffffff", "#d9b06a"],
+  figA: ["#ffffff", "#ffffff", "#d9b06a"],
+  figB: ["#ffffff", "#ffffff", "#d9b06a"],
+  bush: ["#ffffff", "#f4ecc4", "#d9b06a"],
 };
 for (const kind in TINTS) {
   TINTS[kind] = TINTS[kind].map((colour) => new Color(colour));
 }
+TINTS.papyrus[0].setRGB(0.8, 1.35, 0.75); // its heads are green until they ripen
 
 // Every plant there could ever be: { x, z, turn, size, from }, where it shows once its place has grown so far.
+const FULL = 2.1; // so far from the water every field is sown, and further out only some
+const CLUMPS = 4; // of reeds, along one piece of a canal
 function layPlants(land, keepsClear) {
   const plants = Object.fromEntries(Object.keys(TINTS).map((kind) => [kind, []]));
   const add = (kind, x, z, size, from, chance, ditch) => {
@@ -295,7 +306,11 @@ function layPlants(land, keepsClear) {
       if (cell < 0 || land.toWater(cell) < 0.2) {
         continue;
       }
-      const { crop, edge } = plotAt(x, z);
+      const { crop, edge, sown } = plotAt(x, z);
+      const outside = land.toWater(cell) - FULL;
+      if (outside > 0 && (sown > 0.5 - outside * 0.06 || !freeLand(x, z, 0.25))) {
+        continue;
+      }
       const field = land.isField(cell) && edge > 0.08;
       const size = 0.8 + one * 0.45;
       if (field && crop === CROPS.wheat) {
@@ -316,17 +331,24 @@ function layPlants(land, keepsClear) {
     for (const way of [-1, 1]) {
       const chance = unevenness(i * 1.3 + seed, way * 2.1 + seed);
       const clump = unevenness(Math.floor(i / 6) + seed, way + 7);
-      if (clump > 0.45 && chance < 0.75) {
+      if (clump > 0.35 && chance < 0.85) {
         const off = way * (half + 0.03 + chance * 0.09);
-        const kind = clump > 0.8 ? "papyrus" : "rush";
-        const size = (kind === "rush" ? 0.75 : 0.55) + chance * 0.4;
+        const kind = clump > 0.72 ? "papyrus" : "rush";
+        const size = (kind === "rush" ? 0.95 : 0.62) + chance * 0.5;
         const from = 0.3 + chance * 0.4;
         add(kind, point.x + point.side[0] * off, point.z + point.side[1] * off, size, from, chance, ditch);
       }
     }
   };
-  land.canal.forEach((piece, i) => i > 3 && alongWater(piece, i * 2, 31, 0.4));
-  DITCH_LINES.forEach((line, index) => {
+  land.canal.forEach((piece, i) => {
+    const next = land.canal[i + 1];
+    for (let part = 0; next && i > 3 && part < CLUMPS; part++) {
+      const share = part / CLUMPS;
+      const point = { ...piece, x: lerp(piece.x, next.x, share), z: lerp(piece.z, next.z, share) };
+      alongWater(point, i * CLUMPS + part, 31, 0.35 + piece.pond);
+    }
+  });
+  land.lines.forEach((line, index) => {
     line.forEach((point, i) => i > 3 && alongWater(point, i, 50 + index * 9, 0.2, index));
     for (const [share, off] of PALMS) {
       const lean = unevenness(share * 40, index + off) - 0.5;
@@ -338,10 +360,48 @@ function layPlants(land, keepsClear) {
   land.canal.forEach((piece, i) => {
     for (const way of [-1, 1]) {
       const chance = unevenness(i * 1.7, way + 4);
-      if (i > 7 && chance > 0.72) {
-        const off = way * (0.72 + chance * 0.4);
-        const place = [piece.x + piece.side[0] * off, piece.z + piece.side[1] * off];
-        add(chance > 0.86 ? "palmA" : "palmB", ...place, 0.35 + chance * 0.25, 0.4, chance);
+      const beside = (off, along = 0) => [
+        piece.x + way * piece.side[0] * (off + piece.pond) - piece.side[1] * along,
+        piece.z + way * piece.side[1] * (off + piece.pond) + piece.side[0] * along,
+      ];
+      const tree = (kind, [x, z], ...rest) => keepsClear(x, z, 0.3) || add(kind, x, z, ...rest);
+      if (i <= 5) {
+        continue;
+      }
+      if (chance > 0.86) {
+        // A few palms together, each its own height.
+        for (const [out, along, size] of [
+          [0.7, 0, 0.6],
+          [1.0, 0.3, 0.47],
+          [0.82, -0.36, 0.52],
+        ]) {
+          tree(
+            out > 0.9 ? "palmB" : "palmA",
+            beside(out + chance * 0.2, along),
+            size,
+            0.4,
+            (chance * 7 + out * 3) % 1,
+          );
+        }
+      } else if (chance > 0.7) {
+        tree(
+          chance > 0.78 ? "figA" : "figB",
+          beside(0.95 + (chance - 0.7) * 5),
+          0.52 + (chance - 0.7) * 1.6,
+          0.42,
+          (chance * 9) % 1,
+        );
+      } else if (chance > 0.35) {
+        for (const at of [0, 1, 2]) {
+          const other = unevenness(i + at * 0.37, way * 3);
+          tree(
+            "bush",
+            beside(0.5 + other * 0.16, (at - 1) * 0.14),
+            0.7 + other * 0.7,
+            0.3 + other * 0.2,
+            other,
+          );
+        }
       }
     }
   });
@@ -358,36 +418,40 @@ export const PALMS = [
   [0.99, 0.5],
 ];
 
-/** `canal` is the pieces of the canal, and `over(x, z)` how high the land lies. `keepsClear(x, z, margin)` says where something
+/** `id` is which canal, `canal` its pieces, each with how much wider the water is there (`pond`), and `over(x, z)` how high the land lies. `keepsClear(x, z, margin)` says where something
  * else stands. */
-export function makeGreenLand(canal, over, keepsClear) {
-  const every = [...canal, ...DITCH_LINES.flat()];
+export function makeGreenLand(id, canal, over, keepsClear) {
+  const lines = id === DITCH_CANAL ? DITCH_LINES : [];
+  const every = [...canal, ...lines.flat()];
   const xs = every.map(({ x }) => x);
   const zs = every.map(({ z }) => z);
   const startX = Math.min(...xs) - 3;
   const startZ = Math.min(...zs) - 3;
   const endX = Math.max(...xs) + 3;
-  const endZ = Math.max(...zs);
+  const endZ = Math.max(...zs) + 3;
   const across = Math.ceil((endX - startX) / CELL);
   const deep = Math.ceil((endZ - startZ) / CELL);
   const cells = []; // what each corner is near to
   const numbers = new Int32Array((across + 1) * (deep + 1)).fill(-1);
-  const ditchCount = DITCH_LINES.length;
+  const ditchCount = lines.length;
   for (let j = 0; j <= deep; j++) {
     for (let i = 0; i <= across; i++) {
       const [x, z] = [startX + i * CELL, startZ + j * CELL];
       let far = Infinity;
       let nearest = 0;
       canal.forEach((piece, at) => {
-        const away = Math.hypot(piece.x - x, piece.z - z);
+        const away = Math.hypot(piece.x - x, piece.z - z) - piece.pond;
         if (away < far) {
           [far, nearest] = [away, at];
         }
       });
-      const ditches = DITCH_LINES.map((_, index) => nearDitch(index, x, z));
-      const inside = insideCanal("edfu", x, z);
+      const ditches = lines.map((_, index) => nearDitch(index, x, z));
+      const inside = insideCanal(id, x, z);
       const nearestDitch = Math.min(...ditches.map((one) => one.far));
-      if (byRiverEdge(x, z) || (!inside && far > CANAL_REACH + 1.2 && nearestDitch > DITCH_REACH + 1.2)) {
+      if (
+        pastEdge([x, z]) < 0.26 ||
+        (!inside && far > CANAL_REACH + 1.2 && nearestDitch > DITCH_REACH + 1.2)
+      ) {
         continue;
       }
       // The edge wanders, in long bays and small ones.
@@ -398,6 +462,7 @@ export function makeGreenLand(canal, over, keepsClear) {
       numbers[j * (across + 1) + i] = cells.length;
       cells.push({
         ...{ x, z, far, share: nearest / (canal.length - 1), ditches, inside, wanders },
+        bank: smooth(0.28, 0.6, pastEdge([x, z])),
         water: Math.min(far - 0.2, nearestDitch),
         ditch: nearestDitch,
       });
@@ -408,7 +473,7 @@ export function makeGreenLand(canal, over, keepsClear) {
   const places = new Float32Array(count * 3);
   cells.forEach(({ x, z, water }, at) => {
     places.set([x, over(x, z), z], at * 3);
-    life[at * 4 + 3] = smooth(0.45, 0.6, water); // fields begin behind the bank
+    life[at * 4 + 3] = Math.min(9, water); // fields begin behind the bank
   });
   const order = [];
   for (let j = 0; j < deep; j++) {
@@ -436,6 +501,7 @@ export function makeGreenLand(canal, over, keepsClear) {
 
   const land = {
     canal,
+    lines,
     box: [startX, startZ, endX, endZ],
     cellAt(x, z) {
       const [i, j] = [Math.round((x - startX) / CELL), Math.round((z - startZ) / CELL)];
@@ -460,13 +526,18 @@ export function makeGreenLand(canal, over, keepsClear) {
     clover: grassTuft("#e9efc6").scale(1.5, 0.75, 1.5),
     rush: rushClump(),
     papyrus: papyrusClump(1),
+    figA: sycamore(1),
+    figB: sycamore(5),
+    bush: bush(),
   };
+  const leafy = leafLook();
+  const looks = { figA: leafy, figB: leafy, bush: leafy };
   const meshes = {};
   for (const kind in plants) {
     const model = landKinds[kind];
     const crowd = new InstancedMesh(
       shapes[kind] ?? model.shape,
-      shapes[kind] ? soft : model.look,
+      looks[kind] ?? (shapes[kind] ? soft : model.look),
       Math.max(1, plants[kind].length),
     );
     crowd.count = 0;
@@ -478,7 +549,7 @@ export function makeGreenLand(canal, over, keepsClear) {
     meshes[kind] = crowd;
   }
 
-  const goalAt = ({ far, share, ditches, inside, wanders }, shown) => {
+  const goalAt = ({ far, share, ditches, inside, wanders, bank }, shown) => {
     const { canal: dug, wet } = shown;
     // The canal's own land, as soon as the water has come past.
     const came = smooth(0, 0.05, dug >= 1 ? 1 : dug - share - 0.05) * wet;
@@ -496,7 +567,7 @@ export function makeGreenLand(canal, over, keepsClear) {
       growth = Math.max(growth, arrived * smooth(0, SOFT, wide - away));
       damp = Math.max(damp, arrived * (1 - smooth(DAMP * 0.5, DAMP * 1.3 + wanders * 0.4, away)));
     }
-    return [growth, damp];
+    return [growth * bank, damp * bank];
   };
 
   const colour = new Color();
@@ -545,7 +616,7 @@ export function makeGreenLand(canal, over, keepsClear) {
   function drawPlants(kind, list, crowd, { canal: dug, ditches }) {
     const [green, gold, straw] = TINTS[kind];
     let shownNow = 0;
-    const isTree = kind.startsWith("palm");
+    const isTree = /^(palm|fig)/.test(kind);
     if (dug > 0) {
       for (const plant of list) {
         const i = plant.cell * 4;

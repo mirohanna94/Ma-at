@@ -406,7 +406,14 @@ function buildLake() {
 // The arms of the river in the Delta, and the channel to the Fayum: water on a bed of mud, laid on the flat green land.
 export function buildStreams() {
   const mud = material("#8f7546", { side: DoubleSide, flatShading: false });
-  const water = waterMaterial({ shores: true, shallows: 0.3, foam: 0.035, narrow: true, runs: true });
+  const water = waterMaterial({
+    shores: true,
+    shallows: 0.3,
+    foam: 0.035,
+    narrow: true,
+    runs: true,
+    sand: "#8f7b52",
+  });
   water.vertexColors = true; // it fades into the river
   water.depthWrite = false; // what has faded doesn't hide the water below it
   for (const { line, half } of STREAMS) {

@@ -63,3 +63,13 @@ To build first: the canal behind Edfu with three side ditches. Then the appetite
 Its canal goes from cracked ground to a trench to grass to water, with an antelope beside it. Worth taking: the dry ground
 before, plants of different heights, animals that come for the water. Theirs is a strip along the ditch, it appears in under
 a second in the trailer, and nobody is seen digging.
+
+## The green along every canal
+
+Yousef, on the picture of the canal at Karnak: "The canals look better. But the growth around the canal looks really cheap."
+That was the old flat green. Now every canal has the small fields, crops and soft edges made for Edfu
+(`src/art/green-land.js`), with reeds and papyrus at the water, bushes, palms in groups, and the sycamore figs of Memphis
+(`src/art/leafy.js` copies them from `town-gardens.js` on the Memphis branch: keep only one when the two are merged). Not
+ruled on. Still rough: the mud at the mouth is lighter than further on, the strip of grass by the river itself is still the
+old one, and yards of potters stand in the middle of the crops. How fast it runs hasn't been measured. Only Edfu and
+Karnak were looked at.

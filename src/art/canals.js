@@ -29,6 +29,7 @@ import { freeLand, unevenness } from "../map/land-spots.js";
 import { DITCH_CANAL, DITCH_LINES, nearDitch } from "../map/ditch-lines.js";
 import { alongTrack } from "../map/desert-spots.js";
 import { riverZ } from "../map/geography.js";
+import { fieldEdge } from "../map/river-shape.js";
 import { roadPieces } from "../map/road-lines.js";
 import { isDry, PLACE_OF, seamOf } from "../mines/mines.js";
 import { endsAt, shownOf } from "../roads/road-progress.js";
@@ -59,6 +60,10 @@ function over(x, z) {
   }
   return Math.max(0.071, known.get(key));
 }
+
+// The strips of grass along the river lie a little higher.
+const overGrass = (x, z) =>
+  Math.abs(z - riverZ(x)) < fieldEdge(x) + 0.12 ? Math.max(0.0875, over(x, z)) : over(x, z);
 
 // A strip along the canal. `wide(i, way)` is how far it reaches on each side.
 function strip(pieces, height, look, wide, mouth) {
@@ -178,7 +183,14 @@ export function buildCanals() {
   for (const id of IDS) {
     const pieces = roadPieces(id);
     const grass = wearDown(material("#5d7a35", { side: DoubleSide, transparent: true }), { strength: 1.3 });
-    const water = waterMaterial({ shores: true, shallows: 0.3, foam: 0.035, narrow: true, runs: true });
+    const water = waterMaterial({
+      shores: true,
+      shallows: 0.3,
+      foam: 0.035,
+      narrow: true,
+      runs: true,
+      sand: "#8f7b52",
+    });
     water.vertexColors = true; // it fades into the river
     water.transparent = true;
     water.depthWrite = false;
@@ -209,8 +221,8 @@ export function buildCanals() {
       mud: strip(
         pieces,
         0.094,
-        material("#8f7546", { side: DoubleSide }),
-        (i) => CANAL_HALF + 0.14 + pondAt(id, i, last),
+        wearDown(material("#6b5136", { side: DoubleSide }), { strength: 1.2 }),
+        (i) => CANAL_HALF + 0.07 + pondAt(id, i, last),
         true,
       ),
       water: strip(
@@ -226,14 +238,14 @@ export function buildCanals() {
     canals[id].water.renderOrder = 0.5; // the flood comes over it
     const points = pieces.map(({ x, z }) => [x, z]);
     canals[id].mouth = leavesRiver(points)
-      ? makeMouth(points, { half: CANAL_HALF, edge: 0.14, look: water })
+      ? makeMouth(points, { half: CANAL_HALF, edge: 0.07, look: water })
       : [];
     // At either end it may open into an arm of the river.
     canals[id].joins = joinsArms(points).map((one, end) =>
       one
         ? makeMouth(one, {
             half: CANAL_HALF,
-            edge: 0.14,
+            edge: 0.07,
             look: water,
             at: atArm(),
             along: alongFrom(points, end),
@@ -278,11 +290,17 @@ export function animateCanals(seconds) {
     ]) {
       meshes.forEach((mesh, i) => (mesh.visible = there && (i > 0 || canal.wet > 0.02)));
     }
-    if (id === DITCH_CANAL && (canal.richer || dug > 0)) {
+    if (canal.richer || dug > 0) {
       green.visible = land.visible = false;
-      animateSideDitches(road, seconds, { over });
-      canal.richer ??= makeGreenLand(pieces, over, somethingStands(id));
-      const shown = { canal: dug, wet: canal.wet, ditches: shownDitches(), season: state.season };
+      const hasDitches = id === DITCH_CANAL;
+      if (hasDitches) {
+        animateSideDitches(road, seconds, { over });
+      }
+      const last = pieces.length - 1;
+      const withPonds = () => pieces.map((piece, i) => ({ ...piece, pond: pondAt(id, i, last) }));
+      canal.richer ??= makeGreenLand(id, withPonds(), overGrass, somethingStands(id));
+      const ditches = hasDitches ? shownDitches() : [];
+      const shown = { canal: dug, wet: canal.wet, ditches, season: state.season };
       canal.richer.animate(seconds, shown);
     }
   }
@@ -400,22 +418,7 @@ export function markCanals(mark) {
             0.62,
             (chance - 0.5) * 0.4,
           );
-        } else if (id === DITCH_CANAL) {
-          continue; // green-land.js grows everything there
-        } else if (chance > 0.74 && !dry) {
-          mark(
-            name,
-            chance > 0.87 ? "palmA" : "palmB",
-            x + side[0] * way * 0.72,
-            z + side[1] * way * 0.72,
-            0.62,
-            chance * 6,
-          );
-        } else if (dry) {
-          mark(name, "weeds", atX, atZ, 0.6, chance * 6);
-        } else if (state.season) {
-          mark(name, state.season === 1 ? "wheatGreen" : "wheatRipe", atX, atZ, 0.75, chance * 6);
-        }
+        } // green-land.js grows everything else there
       }
     });
   }
