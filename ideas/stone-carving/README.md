@@ -26,7 +26,7 @@
 
 ## Placing statues yourself
 
-Built 2026-12-31, **not published yet**. Asked for by the owner after Dynasty of the Sands, where "you could pick exactly where to
+Built and approved 2026-12-31. Asked for by the owner after Dynasty of the Sands, where "you could pick exactly where to
 place them and where they'd face and you could put two or four in a square together".
 
 - **Decided:** small statues are quick, so there can be many, and giants are few. Giants need the artisans' guild. Small ones are
