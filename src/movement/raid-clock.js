@@ -35,8 +35,8 @@ export function endRaid() {
 // the land all that time, so that each of them comes back to the place and the work they ran away from.
 export const landHoldsStill = () => raid.scene >= 0 && raid.age >= SEEN;
 let heldStill = 0;
-export function landTime(seconds, time) {
-  if (landHoldsStill()) {
+export function landTime(seconds, time, isNight = false) {
+  if (landHoldsStill() && !isNight) {
     heldStill += seconds;
   }
   return time - heldStill;

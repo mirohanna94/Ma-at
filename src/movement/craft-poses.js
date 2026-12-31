@@ -165,6 +165,7 @@ export const CRAFT_JOBS = (body) => {
     handA.set(...hand);
     pose.elbows[0].set(-1, -0.35, -0.15);
     hold(name, ...hand, ...way).size = TONGS_SIZE;
+    pose.apart = true; // the piece in them is drawn by smiths.js
   }
 
   function hammer(time) {

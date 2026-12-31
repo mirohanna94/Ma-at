@@ -16,6 +16,7 @@ const pose = {
   hipTurn: 0, // how far the hips turn, without the head
   look: 0, // how far the head turns by itself
   seated: false,
+  apart: false, // carries something in both hands that somebody else draws
   hands: [new Vector3(), new Vector3()],
   elbows: [new Vector3(), new Vector3()], // which way each elbow points, or all zero for the usual way
   feet: [new Vector3(), new Vector3()],
@@ -108,6 +109,7 @@ function stand() {
   pose.seated = false;
   pose.held = 0;
   pose.fists = false;
+  pose.apart = false;
   pose.elbowsOut = 0;
   pose.elbows.forEach((elbow) => elbow.set(0, 0, 0));
   pose.walk.amount = 0;
@@ -1583,6 +1585,8 @@ export function ownPose(time, fill) {
   return pose;
 }
 
+const DRAWN_APART = ["inHands", "onHead", "lowInHands", "blockOnShoulder"];
+
 export function walkPose(phase, amount, tool, time = 0, running = false) {
   stand();
   pose.time = time;
@@ -1592,6 +1596,7 @@ export function walkPose(phase, amount, tool, time = 0, running = false) {
   step(phase, amount);
   pose.bend = 0.03 + 0.09 * amount;
   rememberLimbs();
+  pose.apart = DRAWN_APART.includes(tool);
   if (onShoulder.includes(tool)) {
     carry(tool);
   } else if (tool === "seedBag") {
@@ -1658,6 +1663,39 @@ export function groundThing(current) {
 }
 
 const onTheGround = ["workedStone", "grindstone"];
+export const staysOnTheGround = ({ name }) => onTheGround.includes(name);
+
+const LIES_LONG =
+  /^(hoe|maul|axe|adze|spear|stick|mallet|chisel|sickle|saw|plank|sheaf|flail|bow|pole|rope|tiedRoll|papyrusRolls|tongs)$|Bundle$/;
+const AHEAD = 0.27;
+/** Bends down in the middle of whatever somebody is doing, with what they hold: 0 is not at all, and 1 with it on the ground. */
+export function bendDown(current, share) {
+  const down = smooth(share);
+  current.hip.y = lerp(current.hip.y, Math.min(current.hip.y, STANDING_HIP - 0.15), down);
+  current.bend = lerp(current.bend, current.seated ? 0.5 : 0.88, down);
+  current.twist *= 1 - down;
+  current.hands.forEach((hand, side) => {
+    hand.lerp(target.set(side ? 0.095 : -0.095, 0.12, AHEAD), down);
+    current.fromRecording.arms[side] *= 1 - down;
+  });
+  current.elbowsOut *= 1 - down;
+  current.things.slice(0, current.held).forEach((thing, index) => {
+    if (staysOnTheGround(thing)) {
+      return;
+    }
+    const isLong = LIES_LONG.test(thing.name);
+    const high = thing.name === "waterYoke" ? 0.315 : isLong || thing.name === "shield" ? 0.03 : 0.065;
+    thing.at.lerp(target.set((index % 2 ? -0.1 : 0.1) * Math.min(1, current.held - 1), high, AHEAD), down);
+    if (isLong) {
+      thing.direction.lerp(target.set(1, 0, 0.25 + index * 0.2), down);
+    } else if (thing.name === "shield") {
+      thing.direction.lerp(target.set(0, 0, 1), down);
+    } else {
+      thing.direction.lerp(target.set(0, 1, 0), down);
+    }
+  });
+  return current;
+}
 // Which way an elbow points, also if nobody said so. As in body-poses.js.
 const usualElbow = new Vector3();
 const ownElbow = (elbow, side) =>
