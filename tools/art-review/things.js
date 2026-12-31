@@ -18,6 +18,7 @@ import { DITCH_THINGS } from "./ditches.js";
 import { DISTRICT_THINGS, MEMPHIS_CLIP, MEMPHIS_VIEWS } from "./districts.js";
 import { TOGETHER_THINGS } from "./together.js";
 import { FALLS } from "./falls.js";
+import { GIZA_VIEWS, SPHINX_ALONE } from "./giza.js";
 import { frontOf, growCity } from "./grown-city.js";
 import { JOB_THINGS } from "./jobs.js";
 import { LOST_TEMPLE_THINGS } from "./lost-temples.js";
@@ -636,6 +637,8 @@ export const THINGS = [
   ...DISTRICT_THINGS,
   MEMPHIS_CLIP,
   MEMPHIS_VIEWS,
+  GIZA_VIEWS,
+  SPHINX_ALONE,
   festival,
   scribesBoat,
   enemies,

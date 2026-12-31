@@ -3,6 +3,7 @@
 import { Color, Group } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { breakOnce } from "./break-once.js";
+import { cutStone } from "./cut-stone.js";
 import { breakDown, drifts, plain, rubble } from "./breaking.js";
 import { outlineOf } from "../map/rubble.js";
 import { smoothPyramid } from "./pyramids.js";
@@ -170,33 +171,34 @@ function greaterTemple(stage, torn) {
   ];
 }
 
-// The white casing goes first, because it's the best stone and the easiest to carry off. Then the rows behind it slide.
+// The white casing goes first, because it's the best stone and the easiest to carry off. It stays longest high up, where nobody
+// can reach it. Then the rows behind it slide.
 function pyramid(stage, torn) {
   if (stage === WORN) {
     return [
-      breakDown(smoothPyramid(1.78, 2.35), {
-        seed: 3,
-        low: 0.93,
-        high: 0.99,
-        grain: 1.5,
-        bare: 0.5,
-        dent: 0.008,
-        finer: 0.22,
-      }).shape,
+      breakDown(
+        smoothPyramid(1.78, 2.35, "", 0, (up) => 0.3 + up * 0.06, 4),
+        {
+          seed: 3,
+          low: 0.93,
+          high: 0.99,
+          grain: 1.5,
+          bare: 0.5,
+          dent: 0.008,
+          finer: 0.22,
+        },
+      ).shape,
       ...rubble(1, 14, [1.35, 1.7], STONES, { size: 0.09 }),
       ...drifts([[-1.1, 0.8, 0.6, 0.1]]),
     ];
   }
-  const rows = 11;
-  const steps = Array.from({ length: rows }, (_, i) => {
-    const wide = 2.3 * (1 - i / rows);
-    return box(wide, 0.166, wide, i % 2 ? "#cfae78" : "#bf9c66", 0, (1.75 / rows) * i, 0);
-  });
   const ruined = stage === RUINED;
   const how = ruined
-    ? { seed: 8, low: 0.5, high: 0.98, grain: 1.7, jag: 0.2, bare: 1, dent: 0.03 }
-    : { seed: 5, low: 0.72, high: 1.02, grain: 2.6, jag: 0.12, bare: 0.5, dent: 0.02 };
-  const heap = ruined ? smoothPyramid(1.25, 2.5) : mergeGeometries(steps);
+    ? { seed: 8, low: 0.55, high: 0.98, grain: 1.3, jag: 0.1, bare: 0.9, dent: 0.012 }
+    : { seed: 5, low: 0.8, high: 1.02, grain: 2.6, jag: 0.1, bare: 0.3, dent: 0.014 };
+  const heap = ruined
+    ? smoothPyramid(1.25, 2.5, "", 0, () => 0.75)
+    : smoothPyramid(1.78, 2.35, "", 0, (up) => (up > 0.62 ? 0.3 : 0.72), 6);
   const hill = breakDown(heap, { ...asTorn(how, torn), finer: 0.17, scatterOut: 0.9 }).shape;
   return [
     hill,
@@ -373,6 +375,8 @@ function quay(stage, torn) {
 }
 
 const known = {};
+// What each is made of, if it isn't plaster and brick.
+const LOOKS = { pyramid: cutStone };
 const BUILDERS = { temple, greaterTemple, pyramid, obelisks, quay, fort };
 const wallsOf = (type, whole) => (type === "fort" ? plain(whole.children[0].geometry) : null);
 
@@ -385,7 +389,7 @@ export function brokenMonument(type, stage, torn, whole) {
     const shape = together(BUILDERS[type](stage, torn, wallsOf(type, whole)));
     known[key] = { shape, heaps };
   }
-  addMesh(known[key].shape, builtMaterial, 0, 0.05, 0, 0, group);
+  addMesh(known[key].shape, LOOKS[type] ?? builtMaterial, 0, 0.05, 0, 0, group);
   group.userData.heaps = known[key].heaps;
   return group;
 }
