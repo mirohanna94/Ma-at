@@ -8,6 +8,7 @@ import { mealThings } from "../../daily-life/meals.js";
 import { riverZ, workSpot } from "../../map/geography.js";
 import { riverHalfWidth } from "../../map/river-shape.js";
 import { state } from "../../rules/state.js";
+import { ropesDown } from "../night-clock.js";
 import {
   A_LOAD,
   AT_WORK,
@@ -776,7 +777,7 @@ export function drawRope([fromX, fromZ], [toX, toZ], taut) {
   putThing(
     "rope",
     x,
-    groundHeight(x, z) + between(0.03, 0.27, taut),
+    groundHeight(x, z) + between(0.03, 0.27, taut * (1 - ropesDown())),
     z,
     Math.atan2(fromZ - toZ, toX - fromX),
     [long, 1, 1],
