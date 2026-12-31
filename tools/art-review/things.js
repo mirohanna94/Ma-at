@@ -36,6 +36,8 @@ import { FARM_SPOTS } from "../../src/map/land-spots.js";
 import { CITY_SPOTS, riverZ, workSpot } from "../../src/map/geography.js";
 import { SEAMS } from "../../src/map/mine-spots.js";
 import { settleMines } from "../../src/mines/mines.js";
+import { GROWING_SPOTS } from "../../src/map/growing-town-spots.js";
+import { TEMPLE_GROWS_AT } from "../../src/growing-towns/gods.js";
 import { SETTLEMENT_SPOTS } from "../../src/map/settlement-spots.js";
 import { barge } from "../../src/movement/boats.js";
 import { drawFrame } from "../../src/movement/frame.js";
@@ -335,6 +337,58 @@ const towns = Object.entries(SETTLEMENTS).map(([id, { n }]) => ({
   })),
 }));
 
+// The towns that grow out of what the pharaoh does, each at a village, a town and, far from any city, a city of its own.
+const GROWING = {
+  "helper:7": { trade: "soldiers" },
+  "helper:1": { trade: "builders" },
+  "helper:6": { trade: "keepers" },
+  "helper:4": { trade: "merchants" },
+  "canal:fayum": {},
+  "mine:west": {},
+  "mine:first": {},
+  "stop:coast": {},
+  "fort:kush": {},
+};
+const governed = { kind: "liked", since: 1, reign: 1, person: { n: "Hori", r: "", look: {} } };
+const TOWN_GODS_SHOWN = {
+  "mine:west": { name: "hathor" },
+  "mine:first": { name: "amun", from: 4 },
+  "canal:fayum": { name: "heryshef", from: 2 },
+  "stop:coast": { name: "anubis" },
+  "fort:kush": { name: "khnum", from: 8 },
+};
+const growing = Object.entries(GROWING).map(([id, more]) => ({
+  id: "growing-" + id.replace(":", "-"),
+  group: "towns",
+  name: id,
+  forms: [
+    ["The first families", 4],
+    ["A town", 11],
+    ["A city", 23],
+    ["Emptying", 5, 11],
+  ]
+    .filter(([, size]) => size < 20 || !id.startsWith("helper"))
+    .map(([name, size, most = size]) => ({
+      name,
+      set: () =>
+        (state.growingTowns = {
+          used: {},
+          list: {
+            [id]: {
+              ...{ size, most, idle: 0, since: 1, ...more },
+              ...(id in TOWN_GODS_SHOWN
+                ? { god: TOWN_GODS_SHOWN[id], temple: TEMPLE_GROWS_AT.filter((from) => most >= from).length }
+                : {}),
+              ...(size > 20 ? { governor: governed } : {}),
+            },
+          },
+        }),
+      at: () => [GROWING_SPOTS[id].x, GROWING_SPOTS[id].z + 0.6],
+      d: 12.5,
+      el: 0.65,
+    })),
+}));
+
 const desert = {
   id: "desert",
   group: "towns",
@@ -590,6 +644,7 @@ export const THINGS = [
   houses,
   farm,
   ...towns,
+  ...growing,
   desert,
   secretMine,
   ...boats,

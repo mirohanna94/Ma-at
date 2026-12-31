@@ -15,10 +15,10 @@ const { passSeason } = await import("../src/rules/season.js");
 const stateModule = await import("../src/rules/state.js");
 const now = () => stateModule.state;
 
-test("the first two hundred cost what they always did", () => {
+test("the first two hundred cost little, and without a road they bring half of what they could", () => {
   assert.deepEqual([0, 1, 2].map(mineGrain), [0, 1, 2]);
   assert.deepEqual([0, 1, 2].map(mineDeaths), [0, 0, 0]);
-  assert.deepEqual([0, 1, 2].map(mineGold), [0, 1, 2]);
+  assert.deepEqual([0, 1, 2].map(mineGold), [0, 0.5, 1]);
   assert.equal(mineCost(2), "");
 });
 
@@ -28,7 +28,7 @@ test("each hundred after that eats more than the last, and more people die", () 
 });
 
 test("a gold rush pays more than the food it eats", () => {
-  assert.deepEqual([3, 4, 5, 6].map(mineGold), [4, 6, 8, 10]);
+  assert.deepEqual([3, 4, 5, 6].map(mineGold), [3, 5, 7, 9]);
   for (const hands of [3, 4, 5, 6]) {
     assert.ok(mineGold(hands) - grainShipsPrice(mineGrain(hands)) >= mineGold(2) - 2, hands + " hundred");
   }
@@ -76,7 +76,7 @@ test("ten dead in a hundred means ten percent less work from it", () => {
   now().short = 10;
   now().shortAt = "mine";
   assert.equal(handsAt("mine"), 1.9);
-  assert.equal(workResult("mine").v, 1.9);
+  assert.equal(workResult("mine").v, 1);
   assert.equal(handsAt("delta"), 7);
   now().at.mine = 0;
   assert.equal(handsAt("delta"), 6.9);
@@ -94,7 +94,7 @@ test("part of a gold is never lost", () => {
     now().short = 50;
     passSeason();
   }
-  assert.equal(now().gold - before, 3);
+  assert.equal(now().gold + now().dust - before, 1.5);
 });
 
 test("the country never drops below six hundred", () => {

@@ -850,6 +850,49 @@ h1 {
 .settlement.small {
   background: #f6dfad8c;
 }
+/* a town that grew by itself: its name, and why it is there once somebody points at it */
+.settlement.growing {
+  pointer-events: auto;
+  font-family: inherit;
+  border: 0;
+  cursor: default;
+}
+.settlement.growing b {
+  font-weight: inherit;
+}
+.settlement.growing.grown {
+  cursor: pointer;
+  font-size: 17px;
+  padding: 1px 11px 2px;
+  border: 2px solid #2b1d10;
+  border-radius: 13px;
+  color: #2b1d10;
+  background: #ecdab0d9;
+}
+.settlement .why {
+  display: none;
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 5px);
+  transform: translateX(-50%);
+  width: 236px;
+  white-space: normal;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.32;
+  padding: 7px 12px 8px;
+  border-radius: 9px;
+  color: #4a2d1a;
+  background: #fbeccbf7;
+  box-shadow: 0 2px 8px #4a2d1a55;
+}
+.settlement.growing:is(:hover, :focus-visible, .pointed, .told) {
+  z-index: 5;
+}
+.settlement.growing:is(:hover, :focus-visible, .pointed, .told) .why {
+  display: block;
+}
 .land-name {
   position: absolute;
   left: 0;

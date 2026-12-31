@@ -18,6 +18,8 @@ import { chance } from "../lib/chance.js";
 import { cityPlans } from "../map/growing-cities.js";
 import { HOUSE_SIZE } from "../map/city-plan.js";
 import { COURT, FLOOR, GATE, PALACE_SPOT } from "../map/palace-spot.js";
+import { GROWING_SPOTS } from "../map/growing-town-spots.js";
+import { growingTowns } from "../growing-towns/store.js";
 import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
 import { settlements } from "../rules/settlements.js";
 import { state } from "../rules/state.js";
@@ -27,7 +29,8 @@ const LIT = 0.38; // of the houses in a city
 const IN_FRONT = 0.24 * HOUSE_SIZE; // of the middle of a house, which is just outside its door
 const DOOR = 0.17 * HOUSE_SIZE;
 
-const TOWNS = Object.keys(SETTLEMENT_SPOTS);
+const TOWN_SPOTS = { ...SETTLEMENT_SPOTS, ...GROWING_SPOTS };
+const TOWNS = Object.keys(TOWN_SPOTS);
 const PALACE = cityPlans.length + TOWNS.length;
 const PLACES = PALACE + 1;
 
@@ -46,7 +49,7 @@ export function lampSpots(heightAt) {
     }
   }
   TOWNS.forEach((id, i) =>
-    SETTLEMENT_SPOTS[id].houses.forEach(({ x, z }, from) => {
+    TOWN_SPOTS[id].houses.forEach(({ x, z }, from) => {
       const at = { x: x + (dice() - 0.5) * 0.3, z: z + 0.3 };
       const y = heightAt(at.x, at.z) + 0.12;
       const place = cityPlans.length + i;
@@ -195,7 +198,7 @@ export function lightLamps(dark) {
     sizes.value[index] = size || -1;
     ruined.value[index] = state.cities?.[index]?.wrecked ? 0.35 + 0.6 * state.cities[index].wrecked : 0;
   });
-  const towns = state.cities ? settlements() : {};
+  const towns = state.cities ? { ...settlements(), ...growingTowns() } : {};
   TOWNS.forEach((id, i) => (sizes.value[cityPlans.length + i] = towns[id]?.size ?? 0));
   sizes.value[PALACE] = 1;
   uniforms.dark.value = dark;

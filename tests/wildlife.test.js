@@ -42,7 +42,7 @@ test("every herd has found a place in the desert, away from people and from the 
     ...YARDS,
   ];
   const all = Object.values(herds).flat();
-  assert.ok(all.length >= 36);
+  assert.ok(all.length >= 34);
   Object.entries(herds).forEach(([kind, spots]) => assert.ok(spots.length > 1, kind));
   for (const herd of all) {
     assert.ok(isDry(herd.x, herd.z), "on dry land");

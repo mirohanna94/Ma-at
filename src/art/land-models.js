@@ -11,6 +11,7 @@ import { rock } from "./rock-model.js";
 import { WOOD_LAND } from "./acacia-models.js";
 import { DESERT_FLAT, DESERT_MODELS } from "./desert-models.js";
 import { ROAD_FLAT, ROAD_MODELS } from "./road-models.js";
+import { GROWING_HALLS, GROWING_MODELS } from "./growing-town-models.js";
 import { SETTLEMENT_FLAT, SETTLEMENT_MODELS } from "./settlement-models.js";
 import { SAILING_SHAPES, WORKING_SHAPES } from "./sails.js";
 import {
@@ -105,6 +106,7 @@ export const watered = material("#8f9a52");
 // Each entry: the parts of the model, and what it is made of when that is not plain painted clay.
 const BUILDERS = {
   ...SETTLEMENT_MODELS,
+  ...GROWING_MODELS,
   ...DESERT_MODELS,
   ...ROAD_MODELS,
   ...WOOD_LAND,
@@ -352,6 +354,7 @@ const BUILT = [
   "shrine",
   "bin",
   "storeWall",
+  ...GROWING_HALLS,
   ...Object.keys(SETTLEMENT_MODELS).filter((kind) => kind.startsWith("landmark")),
 ];
 
