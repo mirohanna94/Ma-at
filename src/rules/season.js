@@ -85,6 +85,8 @@ import { WINE_NOTES } from "../text/wine.js";
 import { stablePassesSeason } from "../horses/scenes.js";
 import { papyrusPassesSeason } from "./papyrus-season.js";
 import { cheerEveryone, pleaseCity } from "./moods.js";
+import { deedsFade } from "./nature.js";
+import { changeIsNoticed } from "./noticed.js";
 import { cityCrewsPassSeason } from "./city-crews.js";
 import { ordersPassSeason } from "./changed-orders.js";
 import { plotPace, plottersPassSeason, readyToStrike } from "./plotters.js";
@@ -427,6 +429,8 @@ export function passSeason() {
     stablePassesSeason(stoneUsed > 0);
   }
   changeOfHeart();
+  changeIsNoticed();
+  deedsFade();
   return state;
 }
 

@@ -3,6 +3,7 @@ import { mattersPassMonth } from "../matters/matters.js";
 import { shiftLoyalty } from "./chronicle.js";
 import { catchIllness } from "./doctor.js";
 import { cheerEveryone } from "./moods.js";
+import { deedPullsKing } from "./nature.js";
 import { random } from "./random.js";
 import { state } from "./state.js";
 import { monthsLeft, spendMonth } from "./time.js";
@@ -21,6 +22,7 @@ export function standWith(place) {
   if (z) {
     shiftLoyalty("army", 9);
   }
+  deedPullsKing(z ? "carriesAShield" : "worksBesideThem");
   state.king.left += 0;
   const disaster = chance < 0.05;
   const accident = chance < 0.05 + (state.sick && state.sick.g === kindOfWork(place) ? 0.22 : 0.05);

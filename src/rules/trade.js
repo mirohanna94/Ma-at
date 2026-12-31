@@ -1,11 +1,18 @@
 // Caravans and what they bring home.
-import { cedarFor, scribesLabelJars, wineIsWorth, winemakersAtWork } from "../guilds/benefits.js";
+import {
+  cedarFor,
+  papyrusIsFine,
+  scribesLabelJars,
+  wineIsWorth,
+  winemakersAtWork,
+} from "../guilds/benefits.js";
 import { addHorses } from "../horses/horses.js";
 import { horsesBought } from "../horses/scenes.js";
 import { comeBackLater } from "./later.js";
 import { note, queueScene, recordDeed, shiftLoyalty } from "./chronicle.js";
 import { FACTIONS } from "./factions.js";
 import { answer } from "./family.js";
+import { papyrus, round, SCRIBES_USE } from "./papyrus.js";
 import { pick, random } from "./random.js";
 import { wetQuays } from "./river.js";
 import { state } from "./state.js";
@@ -37,12 +44,36 @@ export const willBring = (item, paidIn) =>
 const FOR_GUILD_WINE = {
   any: "Your winemakers’ jars, Pharaoh? I can find somebody who wants those before I’ve got the donkeys through the gate. They don’t haggle over it any more, and I miss that a little. What would you like me to bring back?",
   labelled:
-    "The ones with the scribe’s writing on the shoulder, Pharaoh? There’s a man at Byblos who can’t read a word of it, and he runs his thumb along the signs and pays me more because they’re there. What would you like me to bring back?",
+    "The ones with the scribe’s writing on the shoulder, Pharaoh? There’s a man at Tyre who can’t read a word of it, and he pays me more because it’s there, and then he asks me what it says. I’ve never told him that I can’t read either. What would you like me to bring back?",
 };
 const whatFor = (item) =>
   item === "wine" && winemakersAtWork()
     ? FOR_GUILD_WINE[scribesLabelJars() ? "labelled" : "any"]
     : "I can find somebody who wants that. What would you like me to bring back for it?";
+
+// What the prince of Byblos takes for a load of cedar. Wenamun gave him five hundred rolls. The scribes keep what they need.
+export const CEDAR_COSTS = { gold: CARAVAN_GOODS.gold[0], papyrus: 5 };
+export const cedarComing = () => (state.caravan?.k === "cedar" ? state.caravan : null);
+export const cedarFromByblos = () => willBring("cedar");
+export const canSendForCedar = (goods) =>
+  !state.caravan &&
+  (goods === "papyrus"
+    ? papyrusIsFine() && papyrus().n >= CEDAR_COSTS.papyrus + SCRIBES_USE
+    : state[goods] >= CEDAR_COSTS[goods]);
+export function sendForCedar(goods) {
+  if (!canSendForCedar(goods)) {
+    return;
+  }
+  if (goods === "papyrus") {
+    papyrus().n = round(papyrus().n - CEDAR_COSTS.papyrus);
+  } else {
+    state[goods] -= CEDAR_COSTS[goods];
+  }
+  state.caravan = { k: "cedar", n: cedarFromByblos(), t: 2, from: goods };
+}
+
+const PAPYRUS_FOR_CEDAR =
+  "Is that the guild’s, Pharaoh? Let me feel it. Oh, that’s lovely. He’s got a whole room of our old letters at Byblos, and he runs his thumb down every sheet before he says a word about trees. I’ve seen him turn down gold because it was a hot day. He’s never turned down this.";
 
 const FOR_HORSES =
   "Horses, Pharaoh? Then it’s Gaza, and a man there who lies about their teeth, so I’ll take my wife’s brother along, who doesn’t say much and looks at their feet. I’ll walk home beside them. The donkeys are going to be offended, and they’ll let me know it for a month.";
@@ -120,6 +151,19 @@ export function visitTrader() {
                   })),
               }),
             })),
+          ...(papyrusIsFine()
+            ? [
+                {
+                  t: "The guild’s best papyrus. Take it to Byblos, for cedar.",
+                  sub: `Costs ${CEDAR_COSTS.papyrus} papyrus, for about ${cedarFromByblos()} cedar in two seasons, if they come back`,
+                  ok: () => canSendForCedar("papyrus"),
+                  f: () => {
+                    sendForCedar("papyrus");
+                    return answer("pleased", PAPYRUS_FOR_CEDAR);
+                  },
+                },
+              ]
+            : []),
           {
             t: "Nothing. Has anyone asked you about me?",
             f: () => {

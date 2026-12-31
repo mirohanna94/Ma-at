@@ -1,7 +1,7 @@
 // How building stone gets from the quarry at Aswan to where people build. It's far too heavy for a donkey or a felucca, so
 // what is cut waits at the quarry until one of the pharaoh's cedar boats has room. Why these numbers: ideas/cargo-boats/README.md.
 import { CITY_SPOTS, SITE_SPOTS, WORK_SPOTS } from "../map/geography.js";
-import { chanceOfSinking, FIRST_BOATS, fleet, loadOf, monthsAway, sink } from "./boats.js";
+import { chanceOfSinking, FIRST_BOATS, fleet, loadOf, monthsAway, sink, tripsWithHerSail } from "./boats.js";
 import { random } from "./random.js";
 import { state } from "./state.js";
 import { MONTHS } from "./time.js";
@@ -21,7 +21,9 @@ export const waitingAtQuarry = () => state.atQuarry || 0;
 // Goods that set off when the season began come first, and she fetches stone in the months that are left.
 const tripsOf = (boat) => {
   const stuck = loadOf(boat) && !monthsAway(boat); // she's shut in a harbour with last season's load
-  return stuck ? 0 : (TRIPS * stoneByBoat() * (MONTHS - monthsAway(boat))) / MONTHS;
+  return stuck || boat.waits
+    ? 0
+    : (TRIPS * tripsWithHerSail(boat) * stoneByBoat() * (MONTHS - monthsAway(boat))) / MONTHS;
 };
 // Before anything has been carried, nobody has counted the boats yet, and only the father's are there.
 const roomOnBoats = () =>
@@ -38,7 +40,8 @@ export function stoneComing(cut) {
 }
 
 // The boats that go to and fro between the quarry and the builders now, for the river and for what is said about them.
-export const fetchesStone = (boat) => !loadOf(boat) && !!(waitingAtQuarry() || state.at.quarry);
+export const fetchesStone = (boat) =>
+  !loadOf(boat) && !boat.waits && !!(waitingAtQuarry() || state.at.quarry);
 export const stoneBoats = () => (state.fleet ? state.fleet.boats.filter(fetchesStone) : []);
 
 // Where she was going: the palace, or the city nearest to what is being built.

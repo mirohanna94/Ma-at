@@ -36,6 +36,7 @@ import { peopleDie } from "../rules/deaths.js";
 import { doDeed } from "../rules/feelings.js";
 import { comeBackLater, newGuest } from "../rules/later.js";
 import { withQuestions } from "../rules/questions.js";
+import { deedPullsKing } from "../rules/nature.js";
 import { random } from "../rules/random.js";
 import { is } from "../rules/sliders.js";
 import { state } from "../rules/state.js";
@@ -391,7 +392,10 @@ export function theyDefyYou({ who, fate = "exile", leaves, away = false }) {
       { t: DEFIES.ask.t, f: () => wait(away ? WAITING.away : WAITING.here, 0) },
       {
         ...(away ? DEFIES.selfAway : DEFIES.self),
-        f: () => wait(away ? WAITING.away : WAITING.selfHere, away ? yourWords / 2 : yourWords),
+        f: () => {
+          deedPullsKing("facesThem");
+          return wait(away ? WAITING.away : WAITING.selfHere, away ? yourWords / 2 : yourWords);
+        },
       },
       {
         ...DEFIES.chains,
@@ -407,6 +411,7 @@ export function theyDefyYou({ who, fate = "exile", leaves, away = false }) {
         f: () => {
           list.forEach((company) => feel(company, { his: 10, you: -6 }));
           shiftLoyalty("gov", -4);
+          deedPullsKing("backsDown");
           armyStore().dared = { ...armyStore().dared, [city]: state.turn };
           note(say(STANDOFF_NOTES.backed), "bad");
           return { who, ...answer("pleased", DEFIES.backed) };

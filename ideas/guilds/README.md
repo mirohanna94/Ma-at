@@ -236,6 +236,7 @@ worry about is the leader of the city. Of the 0.35 sieges, 0.28 ended with the e
 - Boats wear out. A boat is worn after four years, and every season after that makes her weaker. Boatmen say so when she comes home,
   and the pharaoh mends her or risks it. Without boatmen nobody says anything. Asked for.
 - 2 beams of cedar or 20 logs of acacia mend her equally well. Asked for: "a tiny amount of cedar" or "a larger amount of acacia".
+  Since 2026-12-30 acacia only does it with a woodcutters' guild: see "Mending her takes more than one guild" below.
 - When a boat sinks, boatmen swim to the bank with some of the linen, papyrus and acacia, and half as big a share of the gold. It
   starts at a fifth and grows with the guild's age to four fifths after 15 years. They swim and don't dive, so the divers work as
   they always did, for whatever sank. Asked for. That copper is too heavy to swim with is Claude's pick.
@@ -246,6 +247,37 @@ worry about is the leader of the city. Of the 0.35 sieges, 0.28 ended with the e
   together by tongues (tenons) of acacia. They weren't pegged, so the game doesn't say "pegs".
 - Claude's picks: a woodcutters' guild takes 5 bars of copper and 1,200 sacks a year. Gold does
   instead of copper. The guild puts 10 trees a season into a new wood, and ordinary people 20.
+
+### Mending her takes more than one guild
+
+**Status:** in the game since 2026-12-30. Asked for: "The same damage could need cedar- the damage you
+could fix with Acacia IF you had woodcutters guild", and "multiple paths to success".
+
+- Boatmen see the damage. Woodcutters cut the acacia into the small pieces that fit. Without them the same damage takes cedar,
+  however much acacia is in the store. A woodcutters' school isn't enough.
+- Cedar has to come from Byblos. Gold buys it, and so does papyrus, but only what a papyrus makers' guild makes (agreed on
+  2026-12-30). 500 rolls buy as much as 30 deben, the number in Wenamun's story, and the scribes' own rolls are never sold.
+- Asked for: a guild that has been looked after has enough for the scribes and for trade.
+- With no wood in the store, the pharaoh can send for cedar from the same talk, and keep the boat at home until it comes. She
+  carries nothing then, and nobody drowns. When there's wood, the boatmen come back by themselves.
+- The sail is separate. It tears after three years, everybody can see it on the map, and each journey takes a month longer until
+  there's a new one. It takes 4 bolts of linen, or 2 with a weavers' guild (the saving was agreed on 2026-12-30).
+- Claude's picks: every number, keeping her at home, what a torn sail does, and that a school of woodcutters isn't enough. Feluccas are
+  mended by the fishermen as before, without a guild.
+- Left to "weavers and papyrus makers": big bright sails, and faster boats.
+
+`node tools/repairs-over-time.mjs 300`, with boatmen in every row and one boat that is replaced when she sinks:
+
+| Who else there is      | Boats lost in a reign | Mended | Seasons tied up | Deben for cedar | Stone in a season |
+| ---------------------- | --------------------- | ------ | --------------- | --------------- | ----------------- |
+| Nobody, never mended   | 1.02                  | 0      | 0               | 0               | 199 blocks        |
+| Nobody, gold for cedar | 0.44                  | 1.4    | 5.4             | 12              | 160 blocks        |
+| Woodcutters            | 0.55                  | 1.8    | 0               | 0               | 200 blocks        |
+| Papyrus makers         | 0.51                  | 1.7    | 1.3             | 0               | 199 blocks        |
+| Both                   | 0.55                  | 1.8    | 0               | 0               | 200 blocks        |
+
+So either guild keeps the boats sound for no gold, and without one it costs gold and most of a year's stone each time. The
+papyrus makers' scribes never ran short. Gold loses the fewest boats only because she's tied up so often.
 
 `node tools/new-woods-over-time.mjs`, one crew from Edfu, in logs:
 

@@ -413,6 +413,7 @@ const BORROWED = [
   "felucca",
   "feluccaTiedUp",
   "cedarBoat",
+  "cedarBoatTorn",
   "cedarBoatTiedUp",
   "cedarBoatRowing",
   "canoe",
