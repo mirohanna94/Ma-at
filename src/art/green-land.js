@@ -14,10 +14,14 @@ import {
   NearestFilter,
   RepeatWrapping,
   RGBAFormat,
+  Sphere,
+  Vector3,
 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { spared } from "./detail.js";
 import { grassLooks } from "./fields.js";
 import { cityCovers } from "./great-city.js";
+import { growingTownWasBuiltOn } from "./growing-town-marks.js";
 import { landKinds } from "./land-models.js";
 import { domPalm, leafLook, sycamore } from "./leafy.js";
 import { papyrusClump, rushClump } from "./pool-plants.js";
@@ -26,8 +30,9 @@ import { world } from "./stage.js";
 import { waterClock } from "./water-look.js";
 import { grainPicture } from "./worn.js";
 import { TURNED, WATERED } from "../canals/making-fields.js";
+import { growingTowns } from "../growing-towns/store.js";
 import { clamp, lerp } from "../lib/maths.js";
-import { insideCanal } from "../map/canal-lines.js";
+import { fromCanalEnd, insideCanal } from "../map/canal-lines.js";
 import { besideDitch, DITCH_CANAL, DITCH_LINES, nearDitch } from "../map/ditch-lines.js";
 import { AT_RIVER, pastEdge } from "../map/mouth-lines.js";
 import { CAMPS, PASTURES, YARDS } from "../map/river-life-spots.js";
@@ -534,7 +539,8 @@ export function makeGreenLand(id, canal, over, keepsClear) {
         bank:
           smooth(0.28, 0.6, pastEdge([x, z])) *
           (0.12 + 0.88 * smooth(0.13, 0.27, offRoad(x, z) + wanders * 0.12)) *
-          bareAt(workers, x, z, wanders),
+          bareAt(workers, x, z, wanders) *
+          (far > CANAL_REACH ? smooth(0, 0.9, fromCanalEnd(id, x) + wanders * 0.8) : 1),
         water: Math.min(far - 0.2, nearestDitch),
         ditch: nearestDitch,
         byDitch: nearestDitch < DITCH_REACH,
@@ -569,7 +575,6 @@ export function makeGreenLand(id, canal, over, keepsClear) {
   shape.setIndex(order);
   const mesh = new Mesh(shape, landLook());
   mesh.receiveShadow = true;
-  mesh.frustumCulled = false;
   mesh.renderOrder = -0.5;
   world.add(mesh);
 
@@ -606,6 +611,10 @@ export function makeGreenLand(id, canal, over, keepsClear) {
   const leafy = leafLook();
   const looks = { figA: leafy, figB: leafy };
   const meshes = {};
+  const around = new Sphere(
+    new Vector3((startX + endX) / 2, 0, (startZ + endZ) / 2),
+    Math.hypot(endX - startX, endZ - startZ) / 2 + 1,
+  );
   for (const kind in plants) {
     const model = landKinds[kind];
     const crowd = new InstancedMesh(
@@ -614,7 +623,7 @@ export function makeGreenLand(id, canal, over, keepsClear) {
       Math.max(1, plants[kind].length),
     );
     crowd.count = 0;
-    crowd.frustumCulled = false;
+    crowd.boundingSphere = around; // so that a canal out of sight costs nothing
     crowd.castShadow = !["grass", "clover"].includes(kind);
     crowd.receiveShadow = true;
     crowd.setColorAt(0, TINTS[kind][0]);
@@ -622,7 +631,28 @@ export function makeGreenLand(id, canal, over, keepsClear) {
     meshes[kind] = crowd;
   }
 
+  // A town that grows over the fields takes them, and they go back to earth under it.
+  const townsNow = () =>
+    JSON.stringify(Object.entries(growingTowns()).map(([id, { size, most }]) => [id, size, most]));
+  let towns = "";
+  function townsTakeFields() {
+    const now = townsNow();
+    if (now === towns) {
+      return;
+    }
+    towns = now;
+    for (const cell of cells) {
+      cell.built = growingTownWasBuiltOn(cell.x, cell.z);
+    }
+    for (const plot of plots) {
+      plot.built = growingTownWasBuiltOn(plot.x, plot.z);
+    }
+  }
+
   const goalAt = (cell, shown) => {
+    if (cell.built) {
+      return [0, 0];
+    }
     const [growth, damp] = byItself(cell, shown);
     if (!cell.plot) {
       return [growth, damp];
@@ -668,8 +698,9 @@ export function makeGreenLand(id, canal, over, keepsClear) {
       const ripe = shown.season === 2 ? 1 : 0;
       const before = seasonLook.ripe.value;
       seasonLook.ripe.value += clamp(ripe - before, -seconds * 0.4, seconds * 0.4);
+      townsTakeFields();
       const stages = plots.reduce((sum, plot) => sum + plot.stage, 0);
-      const now = JSON.stringify([shown, ripe, stages]);
+      const now = JSON.stringify([shown, ripe, stages, towns, spared.on]);
       settling = now === lately ? settling - seconds : 9;
       lately = now;
       const away = shown.canal <= 0;
@@ -714,8 +745,9 @@ export function makeGreenLand(id, canal, over, keepsClear) {
         const drinks = plant.ditch === undefined ? 1 : smooth(0, 0.6, ditches[plant.ditch]?.green ?? 0);
         const share = smooth(plant.from, plant.from + 0.42, life[i]) * drinks;
         // A tree that has grown stays where it is, and only dries up.
-        plant.grown = isTree ? Math.max(plant.grown ?? 0, share) : share;
-        if (plant.grown < 0.03 || cityCovers(plant.x, plant.z)) {
+        plant.grown = isTree && !cells[plant.cell].built ? Math.max(plant.grown ?? 0, share) : share;
+        const leftOut = spared.on && !isTree && (plant.turn * 5.1) % 1 < 0.5;
+        if (leftOut || plant.grown < 0.03 || cityCovers(plant.x, plant.z)) {
           continue;
         }
         const size = plant.size * lerp(0.12, 1, plant.grown);

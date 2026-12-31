@@ -28,9 +28,9 @@ export const WATERED = 0.7;
 const TAKES = 26; // seconds of work for one family
 const LATE = 6; // with more fields than this to catch up with, everybody works faster
 
-/** The fields that should have been made by now and haven't. `plots` are in the order in which they're made. */
+/** The fields that should have been made by now and haven't, except where a town has been `built` over them. `plots` are in the order in which they're made. */
 export const toMake = (plots, share) =>
-  plots.slice(0, Math.round(share * plots.length)).filter((plot) => plot.stage < 1);
+  plots.slice(0, Math.round(share * plots.length)).filter((plot) => plot.stage < 1 && !plot.built);
 
 /** Which field a family goes to next: one of the first that nobody is at, on their side of the water, and not far from here. */
 export function nextPlot(waiting, way, from) {

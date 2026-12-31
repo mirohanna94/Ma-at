@@ -14,8 +14,7 @@ import { jobPose, walkPose } from "./poses.js";
 import { roomForMore } from "./skeleton.js";
 
 const LOADS = [undefined, "basket", undefined, "breadBasket"];
-const STREET = { from: 0.95, to: 2.7, half: 0.36 };
-const FRONT = 2.85; // of the hall, where the street comes out of the town
+const STREET = { from: 0.95, half: 0.36 };
 
 const drills = (id) => wayOf(id) === "fort" || growingTown(id).trade === "soldiers";
 
@@ -34,14 +33,15 @@ function drawDrill({ x, z }, size, time, number) {
   }
 }
 
-function drawStreet({ x, z }, people, time, number) {
+function drawStreet({ x, z, front, wide }, people, time, number) {
   for (let i = 0; i < people && roomForMore(); i++) {
-    const along = -STREET.half + ((i * 0.37) % 1) * STREET.half * 2;
+    const half = Math.min(STREET.half, wide);
+    const along = -half + ((i * 0.37) % 1) * half * 2;
     // Half of them go up and down the street, and the others along the front of the town.
-    const [toX, toZ] = i % 2 ? [x + (i % 4 === 1 ? 1.5 : -1.5), z + FRONT] : [x + along, z + STREET.from];
+    const [toX, toZ] = i % 2 ? [x + (i % 4 === 1 ? wide : -wide), z + front] : [x + along, z + STREET.from];
     drawWalker(
       x + along,
-      z + FRONT,
+      z + front,
       toX,
       toZ,
       time * 0.7,
@@ -69,12 +69,12 @@ function drawPrayers({ temple }, town, time, number) {
   }
 }
 
-function drawChildren({ x, z }, time, number) {
+function drawChildren({ x, z, front, wide }, time, number) {
   for (let i = 0; i < 2 && roomForMore(); i++) {
     const round = time * 1.4 + (i * TAU) / 2;
     drawAt(
-      x + 0.9 + Math.cos(round) * 0.24,
-      z + FRONT + 0.25 + Math.sin(round) * 0.16,
+      x + Math.max(0, wide - 0.6) + Math.cos(round) * 0.24,
+      z + front + 0.25 + Math.sin(round) * 0.16,
       -round,
       walkPose(time * 10 + i, 0.9, undefined, time, true),
       number + 40 + i,
@@ -84,10 +84,10 @@ function drawChildren({ x, z }, time, number) {
   }
 }
 
-function drawGreeting({ x, z }, people, time, number) {
+function drawGreeting({ x, z, front, wide }, people, time, number) {
   for (let i = 0; i < people && roomForMore(); i++) {
-    const atX = x - 0.7 + (i % 5) * 0.35;
-    const atZ = z + FRONT + Math.floor(i / 5) * 0.25;
+    const atX = x + ((i % 5) - 2) * Math.min(0.35, wide / 2);
+    const atZ = z + front + Math.floor(i / 5) * 0.25;
     drawAt(
       atX,
       atZ,

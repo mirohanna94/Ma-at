@@ -1,6 +1,7 @@
 // Where the towns stand that grow out of what the pharaoh does (src/growing-towns/): beside a city, on a canal, at a mine, on a
 // soldiers' road and at the end of it. Worked out so that they keep clear of the river land, the roads, the woods and the hills.
 import { MINE_HILLS } from "./desert-spots.js";
+import { farFromCanals } from "./canal-lines.js";
 import { riverZ } from "./geography.js";
 import { freeLand, unevenness } from "./land-spots.js";
 import { SEAMS } from "./mine-spots.js";
@@ -92,14 +93,37 @@ function besideTemple(spot, atMine) {
   return worth(other) > worth(one) ? other : one;
 }
 
-/** By the town's id: { x, z, side, houses, temple }, with the houses in the order in which they are built. Only a town far from any
+// How far in front of the hall the street ends, and how far people go to either side there: never into a canal or a house.
+const [FURTHEST_FRONT, NEAREST_FRONT] = [2.85, 1.2];
+const [WIDE_FRONT, NARROW_FRONT] = [1.5, 0.3];
+const FROM_WATER = 0.55;
+function frontOf({ x, z, houses }) {
+  for (let front = FURTHEST_FRONT; front > NEAREST_FRONT; front -= 0.15) {
+    for (const wide of [WIDE_FRONT, NARROW_FRONT]) {
+      const dry = [-1, -0.5, 0, 0.5, 1].every((along) =>
+        [0, 0.45].every((on) => farFromCanals(x + along * wide, z + front + on) > FROM_WATER),
+      );
+      const open =
+        wide === NARROW_FRONT ||
+        front === FURTHEST_FRONT ||
+        !houses.some((plot) => Math.abs(plot.x - x) < wide + 0.4 && plot.z > z + front - 0.45);
+      if (dry && open) {
+        return { front, wide };
+      }
+    }
+  }
+  return { front: NEAREST_FRONT, wide: NARROW_FRONT };
+}
+
+/** By the town's id: { x, z, side, houses, temple, front, wide }, with the houses in the order in which they are built. Only a town far from any
  * city has room for a temple. */
 export const GROWING_SPOTS = Object.fromEntries(
   Object.entries(PLACES).map(([id, [x, z, reach]]) => {
     const atMine = id.startsWith("mine:");
     const houses = housesAround(x, z, reach, atMine);
     const spot = { x, z, side: z > riverZ(x) ? 1 : -1, houses };
-    return [id, reach === FAR ? besideTemple(spot, atMine) : spot];
+    const whole = reach === FAR ? besideTemple(spot, atMine) : spot;
+    return [id, { ...whole, ...frontOf(whole) }];
   }),
 );
 export const GROWING_IDS = Object.keys(GROWING_SPOTS);

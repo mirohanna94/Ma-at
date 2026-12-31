@@ -1,4 +1,6 @@
-// A sharp screen has up to four times the pixels. When the pictures come too slowly, the game draws fewer of them, a step at a time.
+// A sharp screen has up to four times the pixels. When the pictures come too slowly, the game draws fewer of them, a step at a time,
+// and if that isn't enough it leaves out whatever is heavy and only for looks.
+import { spared } from "./detail.js";
 import { renderer } from "./stage.js";
 
 const PICTURES = 90; // looked at before each step
@@ -17,8 +19,12 @@ export function keepSpeed(seconds) {
     return;
   }
   const ratio = renderer.getPixelRatio();
-  if (sum / count > SLOW && ratio > 1) {
-    renderer.setPixelRatio(Math.max(1, ratio - STEP));
+  if (sum / count > SLOW) {
+    if (ratio > 1) {
+      renderer.setPixelRatio(Math.max(1, ratio - STEP));
+    } else {
+      spared.on = true;
+    }
   }
   count = sum = 0;
 }

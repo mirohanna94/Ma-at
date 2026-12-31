@@ -1,5 +1,6 @@
 // Lists what stands in the towns that grow out of what the pharaoh does (src/growing-towns/), for src/art/land-marks.js.
 import { clamp, lerp, TAU } from "../lib/maths.js";
+import { farFromCanals } from "../map/canal-lines.js";
 import { unevenness } from "../map/land-spots.js";
 import { GROWING_SPOTS, insideGrowingTown } from "../map/growing-town-spots.js";
 import {
@@ -57,6 +58,18 @@ const LANE = [
 /** Farms and wild plants make way for a town that grows over them. */
 export const growingTownStandsOn = (x, z) =>
   livingGrowingTowns().some((id) => insideGrowingTown(id, growingTown(id).size, x, z));
+
+/** The same, but ruins count too, because nobody sows among them. */
+export const growingTownWasBuiltOn = (x, z) => {
+  const towns = growingTowns();
+  for (const id in towns) {
+    const plots = Math.max(towns[id].size, towns[id].most);
+    if (plots > 0 && insideGrowingTown(id, plots, x, z)) {
+      return true;
+    }
+  }
+  return false;
+};
 
 export function markGrowingTowns(mark) {
   for (const id in growingTowns()) {
@@ -134,11 +147,16 @@ function markTown(mark, id, town) {
   // Trees in front of the houses, more of them the longer people have lived there.
   for (let i = 0; i < Math.min(4, Math.floor(size / 4)); i++) {
     const side = i % 2 ? 1 : -1;
+    const palmX = x + side * (0.95 + Math.floor(i / 2) * 0.9);
+    const palmZ = z + 3.1 - Math.floor(i / 2) * 0.15;
+    if (farFromCanals(palmX, palmZ) < 0.7) {
+      continue;
+    }
     mark(
       name + "palm" + i,
       i % 3 ? "palmA" : "palmB",
-      x + side * (0.95 + Math.floor(i / 2) * 0.9),
-      z + 3.1 - Math.floor(i / 2) * 0.15,
+      palmX,
+      palmZ,
       0.55 + unevenness(i, x) * 0.25,
       unevenness(x, i) * TAU,
     );

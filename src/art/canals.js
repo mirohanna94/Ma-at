@@ -4,6 +4,7 @@ import { BufferGeometry, DoubleSide, Float32BufferAttribute, Mesh } from "three"
 import { makeMouth } from "./river-mouths.js";
 import { grassLooks } from "./fields.js";
 import { makeGreenLand } from "./green-land.js";
+import { growingTownWasBuiltOn } from "./growing-town-marks.js";
 import { groundHeight } from "./ground.js";
 import { animateSideDitches, ditchHouses, ditchRuns, shownDitches } from "./side-ditches.js";
 import { material } from "./shapes.js";
@@ -431,7 +432,7 @@ export function markCanals(mark) {
       for (const way of [-1, 1]) {
         const chance = unevenness(i * 1.7, way + 4);
         const [atX, atZ] = besidePiece(pieces[i], i, way);
-        if (isByDitch(id, atX, atZ) || !freeLand(atX, atZ, 0.3)) {
+        if (isByDitch(id, atX, atZ) || !freeLand(atX, atZ, 0.3) || growingTownWasBuiltOn(atX, atZ)) {
           continue;
         }
         const name = `canal${id}.${i}.${way}`;

@@ -15,7 +15,7 @@ import {
   Vector2,
   WebGLRenderTarget,
 } from "three";
-import { isRich } from "./detail.js";
+import { isRich, spared } from "./detail.js";
 import { camera, renderer, stage } from "./stage.js";
 
 const FAINTEST = 0.02;
@@ -24,7 +24,7 @@ const REACH = 0.3; // how far a corner is felt, on the map
 let strength = 0;
 /** `much` is 0 on the map and 1 down in the town. */
 export function setSoftShade(much) {
-  strength = isRich ? much : 0;
+  strength = isRich && !spared.on ? much : 0;
 }
 
 const COVER = "varying vec2 at;\nvoid main() {\n  at = uv;\n  gl_Position = vec4(position.xy, 0.0, 1.0);\n}";

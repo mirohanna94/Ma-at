@@ -97,6 +97,11 @@ function farFrom(line, x, z) {
   }
   return best;
 }
+/** How far a place is from the middle of the nearest canal, dug or not. */
+export const farFromCanals = (x, z) =>
+  Math.min(...Object.values(CANAL_LINES).map((line) => farFrom(line, x, z)));
+/** How far up or down the river a place is from where the canal ends, whose fields don't stop in a straight line there. */
+export const fromCanalEnd = (id, x) => Math.abs(x - CANAL_LINES[id].at(-1)[0]);
 // Whether a place lies between a canal and the river.
 export function insideCanal(id, x, z) {
   const side = ENCLOSES[id];

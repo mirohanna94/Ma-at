@@ -15,9 +15,11 @@ import { clamp, TAU } from "../lib/maths.js";
 import { CITY_SPOTS, riverZ } from "../map/geography.js";
 import { COURT, FLOOR, GARDEN_MIDDLE, PALACE_SPOT, ROOMS, ROOMS_SIDE } from "../map/palace-spot.js";
 import { floodedQuayEdge } from "../map/river-shape.js";
+import { cityPlans } from "../map/growing-cities.js";
 import { cityColour, COLOURS, palaceColour } from "../regalia/store.js";
 import { state } from "../rules/state.js";
 import { GOLD } from "./city-parts.js";
+import { coveredByCity, STREET_LEVEL } from "./great-city.js";
 import { addMesh, box, builtMaterial, cylinder, material, paintedMaterial } from "./shapes.js";
 import { world } from "./stage.js";
 
@@ -202,6 +204,8 @@ function buildInPalace() {
 
 const POLES = [-2.5, -1.85, -1.2, 1.2, 1.85, 2.5];
 const POLE = 1.5;
+const ON_THE_QUAY = 0.25; // in houses, from the edge of a grown city
+const IN_CITY = 0.52; // as big there, next to houses that are smaller
 const poleShape = () =>
   mergeGeometries([
     cylinder(0.026, 0.018, POLE, "#7a4a1c", 0, 0, 0, 7),
@@ -219,29 +223,53 @@ function buildOnQuay(index) {
     const x = spot.x + away;
     const z = riverZ(x) + spot.s * (floodedQuayEdge(x, spot.s) + 0.2);
     const one = new Group();
-    one.position.set(x, 0.02, z);
     group.add(one);
     addMesh(pole, paintedMaterial, 0, 0, 0, 0, one);
-    return { one, place, cloth: addMesh(cloth, look, 0, POLE - 0.12, 0.06, 0, one) };
+    // Once the houses of the city reach this place, the pole stands before them on the quay.
+    const plan = cityPlans[index];
+    const onQuay = plan.toMap(plan.toPlan(x, z)[0], ON_THE_QUAY);
+    const spots = [
+      [x, 0.02, z],
+      [onQuay.x, STREET_LEVEL, onQuay.z],
+    ];
+    return { one, place, spots, cloth: addMesh(cloth, look, 0, POLE - 0.12, 0.06, 0, one) };
   });
-  return {
+  const inCity = () => all.map(({ spots: [[x, , z]] }) => +coveredByCity(index, x, z)).join("");
+  let stand = "";
+  const place = {
     takes: QUAY_TAKES,
-    wanted: () => cityColour(index)?.is,
+    wanted() {
+      const now = inCity();
+      if (stand !== now) {
+        // Taken down first, and then put up again further on.
+        if (place.up) {
+          return undefined;
+        }
+        stand = now;
+        all.forEach((pole, i) => {
+          pole.high = +now[i] ? IN_CITY : 1;
+          pole.one.position.set(...pole.spots[+now[i]]);
+          pole.one.scale.set(pole.high, 1, pole.high);
+        });
+      }
+      return cityColour(index)?.is;
+    },
     wear(colour) {
       look.map = clothOf(colour);
       look.needsUpdate = true;
     },
     rise(up, time) {
       group.visible = up > 0;
-      for (const { one, place, cloth: hung } of all) {
+      for (const { one, place, high = 1, cloth: hung } of all) {
         // One pole after another is put up, and the cloth comes down it.
         const begins = place * 0.07;
-        one.scale.y = Math.max(0.001, between(up, begins, begins + 0.3));
+        one.scale.y = high * Math.max(0.001, between(up, begins, begins + 0.3));
         hung.scale.y = Math.max(0.001, between(up, begins + 0.3, begins + 0.65));
         hung.rotation.x = Math.sin(time * 1.5 + place * 1.3) * 0.06 - 0.03;
       }
     },
   };
+  return place;
 }
 
 // Two tall poles, one at each end of the soldiers' camp of a town that loves the pharaoh.
@@ -297,6 +325,9 @@ export function animateRoyalColour(seconds, time, standing) {
     waits = false;
   }
   for (const place of everywhere) {
+    if (opened) {
+      place.up = 0;
+    }
     const wanted = place.wanted();
     if (opened) {
       place.is = wanted;

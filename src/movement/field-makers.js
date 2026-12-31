@@ -27,7 +27,7 @@ const families = {}; // by canal
 
 function newFamily(canal, id, index) {
   const way = index % 2 ? 1 : -1;
-  const mine = canal.plots.filter((plot) => plot.way === way);
+  const mine = canal.plots.filter((plot) => plot.way === way && !plot.built);
   const made = mine.filter((plot) => plot.stage >= 1);
   const start = made[Math.floor(unevenness(index, 4) * made.length)] ?? mine[0];
   if (!start) {
@@ -145,11 +145,14 @@ function lives(canal, family, waiting, seconds, time) {
     if (there) {
       workOn(plot, seconds, waiting.length);
     }
-    if (plot.stage < 1) {
+    if (plot.stage < 1 && !plot.built) {
       return;
     }
     plot.taken = undefined;
     family.stays = waiting.length > 1 ? 0 : TENDS;
+  }
+  if (plot.built) {
+    family.stays = -1;
   }
   family.stays -= there ? seconds : 0;
   const next = nextPlot(waiting, family.way, plot);
@@ -163,6 +166,7 @@ function lives(canal, family, waiting, seconds, time) {
       (one) =>
         one !== plot &&
         one.stage >= 1 &&
+        !one.built &&
         one.way === family.way &&
         Math.hypot(one.x - plot.x, one.z - plot.z) < 3,
     );

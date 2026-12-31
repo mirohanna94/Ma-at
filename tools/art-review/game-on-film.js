@@ -209,6 +209,8 @@ globalThis.film = {
   // The shadows on the map are only drawn every second time, because they take as long as all the rest.
   // `part` goes from 0 to 1. The camera ends where it began, so the clip can go round and round.
   draw(part, seconds) {
+    renderer.info.autoReset = false; // every pass counts
+    renderer.info.reset();
     const swing = Math.sin(part * Math.PI * 2);
     if (form.model) {
       renderer.shadowMap.autoUpdate = true;
