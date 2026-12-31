@@ -17,6 +17,7 @@ import { isAtTheBank, waitingAtQuarry } from "../rules/stone-boats.js";
 import { STONE_SIZE } from "./boats.js";
 import { carryOn, drawCarrying, drawWhatLies, newCarrying } from "./block-carriers.js";
 import { drawRope, drawSledge, drawStack, ON_SLEDGE, roadAlong, spotInStack } from "./jobs/quarry.js";
+import { bowAlong } from "./landing.js";
 import { drawOars } from "./metal-boats.js";
 import { landShows, peopleShow, waterTop } from "./river-people.js";
 import { bend, hullSize, passes } from "./river-traffic.js";
@@ -46,7 +47,9 @@ const BOAT = 0.26;
 const ON_DECK = [-0.34, 1.02];
 const COMES_FROM = 24; // along the river, out of sight
 const BOAT_PACE = 2.1;
-const TURNS = 4.5; // seconds
+const TURNS_IN_LENGTH = 1.3; // how far on she gets while she turns round
+const HOMEWARDS = 1.1; // from the middle of the river
+const GATHERS_WAY = 5; // seconds
 
 let game = null;
 let before = 0;
@@ -455,6 +458,27 @@ function deckSpot(place) {
   };
 }
 
+// She goes round in half a circle, away from the bank, and then back down the river.
+function turnsBack(boat) {
+  const lane = (x) => bend(x, HOMEWARDS);
+  const from = mooredOut(boat.goal);
+  const wide = (from - lane(boat.goal)) / 2;
+  const angle = (2 * boat.gone) / (wide + TURNS_IN_LENGTH);
+  if (angle < Math.PI) {
+    boat.x = boat.goal + TURNS_IN_LENGTH * Math.sin(angle);
+    boat.d = from - wide * (1 - Math.cos(angle));
+    const [forward, aside] = [TURNS_IN_LENGTH * Math.cos(angle), -wide * Math.sin(angle)];
+    const slope = riverZ(boat.x + 0.5) - riverZ(boat.x - 0.5);
+    const bow = Math.atan2(forward, aside + forward * slope);
+    boat.turn = between(Math.PI / 2, bow, Math.min(1, angle));
+    boat.rounded = boat.gone;
+  } else {
+    boat.x = boat.goal - (boat.gone - boat.rounded);
+    boat.d = lane(boat.x);
+    boat.turn = bowAlong(lane, boat.x, -1);
+  }
+}
+
 function boatGoesOn(seconds, time) {
   if (!boat) {
     return;
@@ -477,20 +501,17 @@ function boatGoesOn(seconds, time) {
   }
   if (boat.leaves) {
     boat.leaves += seconds;
-    const turned = smooth(clamp(boat.leaves / TURNS, 0, 1));
-    boat.turn = Math.PI / 2 + Math.PI * turned; // away from the bank
-    boat.d = between(
-      mooredOut(boat.goal),
-      bend(boat.x, 1.1),
-      smooth(clamp(boat.leaves / (TURNS * 1.3), 0, 1)),
-    );
-    boat.x -= seconds * BOAT_PACE * smooth(clamp((boat.leaves - TURNS * 0.6) / 4, 0, 1));
+    boat.gone = (boat.gone ?? 0) + seconds * BOAT_PACE * smooth(clamp(boat.leaves / GATHERS_WAY, 0, 1));
+    turnsBack(boat);
     if (boat.x < boat.goal - COMES_FROM) {
       boat = null;
       return;
     }
   } else {
     boat.d = out(boat.x);
+    // At the bank she lies straight, where the crews expect her deck.
+    const arrives = clamp(1 - (boat.goal - boat.x) / 2, 0, 1);
+    boat.turn = between(bowAlong(out, boat.x, 1), Math.PI / 2, arrives);
   }
   boat.z = riverZ(boat.x) + boat.d;
   boat.y = waterTop() + Math.sin(time * 1.4) * 0.012;
@@ -501,7 +522,7 @@ function drawBoat(time) {
   if (!boat || !landShows(boat.x)) {
     return;
   }
-  const rows = boat.leaves > TURNS * 0.5;
+  const rows = boat.leaves > GATHERS_WAY * 0.4;
   const tied = boat.moored || boat.leaves;
   const name = rows ? "cedarBoatRowing" : tied ? "cedarBoatTiedUp" : "cedarBoat";
   putThing(name, boat.x, boat.y, boat.z, boat.turn, BOAT);

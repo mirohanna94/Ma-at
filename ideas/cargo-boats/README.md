@@ -125,6 +125,13 @@ light and the camera, and `main.js` the loading and the voyage. The water, the p
   it onto the raft. If one drowns, he sinks out of sight and a new man comes with the raft next time.
   Opening the built page with `?hold` stops the clock, and `trial.run(seconds)` moves it on, for taking pictures.
 
+### Boats come in bow first (asked for 2026-12-31)
+
+Yousef saw boats slide sideways when they docked, "all boats that dock". Every boat now turns in to the bank and leaves it the way
+her bow points: `src/movement/landing.js` has the one bend that they all use, and a boat that steers in the river turns her bow
+first and then goes that way (`sail` in `src/movement/river-traffic.js`). The stone boat goes round in half a circle before she
+rows home, instead of turning on the spot. `tools/river-check` finds any boat that goes sideways.
+
 ### How much stone a boat carries (in the game since 2026-12-30)
 
 - In the trial the 3 blocks of stone were only made up. The boat has room for 4, and the bigger one for 6.

@@ -30,6 +30,7 @@ import {
   WAYS,
 } from "./fallen-houses.js";
 import { buildCityWall, buildTemple, buildTempleGods } from "./great-temple.js";
+import { wearDown, WEARS_DOWN } from "./worn.js";
 import { addMesh, box, builtMaterial, copiesMade, material, models, paintedMaterial } from "./shapes.js";
 import { world } from "./stage.js";
 import { wallSoFar } from "./wall-rows.js";
@@ -196,10 +197,46 @@ function addEdge(places, colours, u, v, toMap) {
     colours.push(RIVER_WALL.r, RIVER_WALL.g, RIVER_WALL.b);
   }
 }
-function buildFloor({ floorSquares, toMap, side }) {
+
+// The ground of a city is the same sand as around it, only trodden down. It has no edge: it thins out where the city ends, in
+// patches, and goes along as the city grows. `reached` is how big the city is once it gets to each corner.
+const THINS_OUT = 0.1;
+function floorMaterial() {
+  const look = wearDown(material("#ffffff", { vertexColors: true, side: DoubleSide, transparent: true }), {
+    strength: 0.6,
+  });
+  const wear = look.onBeforeCompile;
+  const size = { value: 0 };
+  look.onBeforeCompile = (shader) => {
+    wear(shader);
+    shader.uniforms.citySize = size;
+    shader.vertexShader =
+      "attribute float reached;\nvarying float reachedHere;\n" +
+      shader.vertexShader.replace(
+        "#include <begin_vertex>",
+        "#include <begin_vertex>\nreachedHere = reached;",
+      );
+    shader.fragmentShader =
+      "varying float reachedHere;\nuniform float citySize;\n" +
+      shader.fragmentShader.replace(
+        WEARS_DOWN,
+        `float inTheCity = citySize - reachedHere - 0.015;
+  diffuseColor.a *= smoothstep(0.0, ${THINS_OUT}, inTheCity + (cloud + mottle * 0.5) * min(0.08, max(0.0, inTheCity)));
+  if (diffuseColor.a < 0.02) discard;
+  ${WEARS_DOWN}`,
+      );
+  };
+  look.customProgramCacheKey = () => "city floor";
+  look.size = size;
+  return look;
+}
+
+function buildFloor({ floorSquares, reachedAt, toMap, side }) {
   const squares = floorSquares(STEP);
   const places = [];
   const colours = [];
+  const reached = [];
+  const reachedBy = (u, v) => reached.push(Math.min(9, reachedAt(u, Math.max(v, 0.4))));
   const colour = new Color();
   const corners = [
     [0, 0],
@@ -212,20 +249,24 @@ function buildFloor({ floorSquares, toMap, side }) {
   for (const { u, v, atRiver } of squares) {
     if (atRiver) {
       addEdge(places, colours, u, v, toMap);
+      [0, 1, 1, 0, 1, 0].forEach((a) => reachedBy(u + a * STEP, v));
       continue;
     }
-    colour.set("#dcb57c").offsetHSL(0, 0, (noise(u * 2, v * 2) - 0.5) * 0.02);
+    colour.set("#e6c08a").offsetHSL(0, 0, (noise(u * 2, v * 2) - 0.5) * 0.02);
     for (const [a, b] of side > 0 ? corners : corners.toReversed()) {
       const spot = toMap(u + a * STEP, v + b * STEP);
       places.push(spot.x, FLOOR, spot.z);
+      reachedBy(u + a * STEP, v + b * STEP);
       colours.push(colour.r, colour.g, colour.b);
     }
   }
   const shape = new BufferGeometry();
   shape.setAttribute("position", new Float32BufferAttribute(places, 3));
   shape.setAttribute("color", new Float32BufferAttribute(colours, 3));
+  shape.setAttribute("reached", new Float32BufferAttribute(reached, 1));
   shape.computeVertexNormals();
-  const floor = new Mesh(shape, material("#ffffff", { vertexColors: true, side: DoubleSide }));
+  const floor = new Mesh(shape, floorMaterial());
+  floor.renderOrder = -1; // before the water and everything else that lets something show through
   floor.receiveShadow = true;
   floor.squares = squares;
   world.add(floor);
@@ -646,6 +687,7 @@ function drawPalms(cities) {
 }
 
 function drawTheRest({ floor, sights, size, lived }) {
+  floor.material.size.value = size;
   const last = floor.squares.findLastIndex(({ from }) => from < size);
   floor.geometry.setDrawRange(0, size ? (last + 1) * 6 : 0);
   for (const { mesh, from, market, laid } of sights) {

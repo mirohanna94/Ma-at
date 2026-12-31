@@ -14,19 +14,19 @@ import {
   sailWork,
 } from "../art/sails.js";
 import { guildsOf, isWholeGuild } from "../guilds/guilds.js";
-import { clamp, lerp } from "../lib/maths.js";
+import { clamp } from "../lib/maths.js";
 import { CITY_SPOTS, RIVER_END, VIEW_MIN_X } from "../map/geography.js";
 import { islandNear } from "../map/island.js";
 import { state } from "../rules/state.js";
 import { landShows } from "./camera.js";
+import { beginLanding, land, TURNS_IN } from "./landing.js";
 import { mooredAt } from "./moorings.js";
 import { workAt } from "./river-clock.js";
-import { bend, berth, LANE, passes, sail } from "./river-traffic.js";
+import { bend, berth, headingOf, LANE, passes, sail } from "./river-traffic.js";
 
-const AHEAD = 7; // from here on she makes for the bank
-const ROOM = 1.5; // she needs at least this much of the river to slow down
+const AHEAD = 11; // from here on she makes for the bank
+const ROOM = 2.5; // she needs at least this much of the river to come in
 const FAR = 14; // at most, from the middle of the town, where the royal barge has the best place
-const TIES_UP = 4; // seconds
 const SLOWEST = 0.45;
 const GIVES_UP = 45; // seconds, if she can't get across
 const UNSEEN = 1.5; // as near as this to the town, she has been there
@@ -80,25 +80,21 @@ function lookForPlace(name, { x, speed, long, wide, until }) {
   }
 }
 
-const lies = (x, d, vx = 0, vd = 0) => ({ x, d, vx, vd, slope: 0 });
+const lies = (x, d) => ({ x, d, vx: 0, vd: 0, slope: 0 });
 
 function comesIn(options) {
   const { x, seconds, speed } = options;
   const left = (stop.x - x) * stop.way;
   const lane = stop.side * LANE;
-  const across = Math.abs((stop.at ?? 0) - bend(x, lane));
+  const away = (ship) => Math.abs(ship.d - bend(ship.x, lane));
   // She waits for the others to let her over before she goes the last bit.
-  const rest = Math.max(0, left - (across > 0.5 ? 1.2 : 0.4));
+  const rest = (stop.at ? away(stop.at) : LANE) > 0.5 ? Math.max(0, left - ROOM) : left;
   const fast = Math.min(Math.max(SLOWEST, Math.abs(speed) * sailPace(stop.name)), rest * 1.1 + 0.08);
-  const ship = sail(stop.name, { ...options, speed: stop.way * (rest ? fast : 0.02), lane });
-  stop.at = ship.d;
-  if (left < 0.6 && across <= 0.5) {
-    Object.assign(stop, {
-      doing: "ties",
-      share: 0,
-      from: { x: ship.x, d: ship.d },
-      last: lies(ship.x, ship.d),
-    });
+  const ship = sail(stop.name, { ...options, speed: stop.way * fast, lane });
+  stop.at = ship;
+  if (left < TURNS_IN && away(ship) <= 0.5) {
+    const from = { x: ship.x, d: ship.d, turn: headingOf(ship, stop.way) };
+    Object.assign(stop, { doing: "ties", landing: beginLanding(from, stop, ship.vx) });
   } else if (stop.seconds > GIVES_UP) {
     stop = null;
   }
@@ -106,15 +102,9 @@ function comesIn(options) {
 }
 
 function tiesUp({ seconds }) {
-  stop.share = clamp(stop.share + seconds / TIES_UP, 0, 1);
-  const { share, from } = stop;
-  const x = lerp(from.x, stop.x, 1 - (1 - share) ** 2);
-  const d = lerp(from.d, stop.d, share * share * (3 - 2 * share));
-  const { last } = stop;
-  const ship = seconds > 0 ? lies(x, d, (x - last.x) / seconds, (d - last.d) / seconds) : lies(x, d);
-  stop.last = ship;
-  passes(stop.name, x, d, stop.long, stop.wide, seconds);
-  if (share === 1) {
+  const ship = land(stop.landing, seconds);
+  passes(stop.name, ship.x, ship.d, stop.long, stop.wide, seconds);
+  if (ship.done) {
     stop.doing = beginWork(stop.name) ? "works" : "leaves";
   }
   return ship;
