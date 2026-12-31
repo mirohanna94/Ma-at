@@ -27,6 +27,7 @@ import { pleaseCity } from "../rules/moods.js";
 import { papyrus } from "../rules/papyrus.js";
 import { withQuestions } from "../rules/questions.js";
 import { state } from "../rules/state.js";
+import { godOf } from "../rules/temples.js";
 import { workIsDone } from "../rules/thebes.js";
 import { CITIES } from "../text/cities.js";
 import { EMPTY_QUARTER, LATER_WORK, QUARTERS, TALK } from "../text/guild-quarters.js";
@@ -34,9 +35,23 @@ import { EMPTY_QUARTER, LATER_WORK, QUARTERS, TALK } from "../text/guild-quarter
 const YEARS_LATER = [96, 144]; // months
 const leave = (t) => ({ t, f: () => null });
 
+// Everything the people of a quarter say, with the name of their own city and god in it.
+const fillAll = (words, facts) =>
+  Object.fromEntries(
+    Object.entries(words).map(([key, value]) => [
+      key,
+      typeof value === "string"
+        ? fill(value, facts)
+        : value && typeof value === "object" && !Array.isArray(value)
+          ? fillAll(value, facts)
+          : value,
+    ]),
+  );
+const wordsOf = (trade, city) => fillAll(QUARTERS[trade], { city: CITIES[city].n, god: godOf(city).g });
+
 export function visitGuild(guild) {
   const who = masterOf(guild);
-  const words = QUARTERS[guild.trade];
+  const words = wordsOf(guild.trade, guild.city);
   const asks = [
     {
       t: TALK.yearly,
@@ -250,7 +265,7 @@ const stands = (cityIndex) => !state.cities[cityIndex].dead && !state.cities[cit
 
 onLater({
   "quarter-sends-home": ({ trade: then, city }) => {
-    const { gain, home } = QUARTERS[then].returns;
+    const { gain, home } = wordsOf(then, city).returns;
     const trade = GUILDS[then] ? then : "builders"; // canal men, in an older game
     for (const thing in gain) {
       state[thing] += gain[thing];
@@ -273,11 +288,13 @@ onLater({
     if (!stands(city)) {
       return null;
     }
-    const who = newGuest(LATER_WORK.who, { f: trade === "weavers" ? 1 : undefined });
+    const who = newGuest(fill(LATER_WORK.who, { city: CITIES[city].n }), {
+      f: trade === "weavers" ? 1 : undefined,
+    });
     return withQuestions({
       who,
       mood: "pleased",
-      text: QUARTERS[trade].later,
+      text: wordsOf(trade, city).later,
       opts: [
         {
           t: LATER_WORK.give,

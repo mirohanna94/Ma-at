@@ -8,6 +8,7 @@
 // was and let it go on, `view(age)`, `over(age)`, and `words`. With `curtain`, the seconds that it takes, time passes before it
 // begins, until there is daylight for it, or until `begins` says.
 import { siteSpot } from "../art/spots.js";
+import { holdPalaceColour, palaceIsPainted } from "../art/royal-colour.js";
 import { waitForDaylight, waitForNight } from "../art/daylight.js";
 import { channels } from "../art/channels.js";
 import { onTheMove } from "../art/living-land.js";
@@ -34,6 +35,9 @@ import { riverZ } from "../map/geography.js";
 import { isPortrait, view, viewGoal } from "../movement/camera.js";
 import { atTheWall, flight } from "../movement/court-flight.js";
 import { awayInPalace } from "../movement/palace-camera.js";
+import { COLOUR_NAMES } from "../regalia/text.js";
+import { palaceColour } from "../regalia/store.js";
+import { PALACE_SPOT } from "../map/palace-spot.js";
 import { placedStatues } from "../rules/placed-statues.js";
 import { state } from "../rules/state.js";
 import { hasWholeStatue } from "../rules/statue-damage.js";
@@ -262,6 +266,22 @@ const waterReturns = (index) => {
   };
 };
 
+// The painters are done, and the pharaoh's colour comes down beside the gate.
+function paintedPalace() {
+  let doneAt = null;
+  return {
+    words: fill(ON_STAGE.colour, { colour: COLOUR_NAMES[palaceColour()] }),
+    hold: () => holdPalaceColour(true),
+    release: () => holdPalaceColour(false),
+    view: slowly({ x: PALACE_SPOT.x, z: PALACE_SPOT.z - 0.6 }, 9, 0.55),
+    over(age) {
+      doneAt ??= palaceIsPainted() ? age : null;
+      return doneAt !== null && age > doneAt + LAST_LOOK;
+    },
+    drop: () => holdPalaceColour(false),
+  };
+}
+
 // ---- Noticing it ----
 
 /** Has to be called before the pharaoh decides, or before a season passes. */
@@ -273,6 +293,7 @@ export const rememberEgypt = () => ({
   moving: new Set(onTheMove()),
   festival: partOf(lastFestival()),
   placed: spotsNow(),
+  colour: palaceColour(),
 });
 
 let waiting = []; // what hasn't been seen yet: { game, ...what there is to see }
@@ -282,13 +303,17 @@ let played = 0;
 export const timesWatched = () => played;
 
 /** Compares Egypt with how it was, and keeps back what there is to see. The map has to know the new state already. */
-export function noteChanges({ game, gods, dug, built, moving, festival, placed }, { statues = true } = {}) {
+export function noteChanges(
+  { game, gods, dug, built, moving, festival, placed, colour },
+  { statues = true } = {},
+) {
   if (game !== state || window.__fast) {
     return false;
   }
   const same = (one, other) => buildingName(one) === buildingName(other);
   const sights = [
     ...festivalToSee(festival),
+    ...(palaceColour() && palaceColour() !== colour ? [paintedPalace()] : []),
     ...statuesPlaced(placed),
     ...state.cities.flatMap((city, index) =>
       !gods[index] && hasWholeStatue(city) && !city.dead ? [givenGod(index)] : [],

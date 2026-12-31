@@ -1,6 +1,7 @@
 // Lists what stands in the towns that come up by themselves (src/rules/settlements.js), for src/art/land-marks.js.
 import { clamp, lerp, TAU } from "../lib/maths.js";
 import { unevenness } from "../map/land-spots.js";
+import { growingTownStandsOn } from "./growing-town-marks.js";
 import { smallMark } from "./small-scenes.js";
 import { insideSettlement, LAKE, openPlace, SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
 import {
@@ -27,7 +28,10 @@ const GOES_AFTER = 5; // seasons an empty town's temple still stands
 
 // Farms make way for a town that grows over them.
 export function townStandsOn(x, z) {
-  return livingSettlements().some((id) => insideSettlement(id, settlements()[id].size, x, z));
+  return (
+    livingSettlements().some((id) => insideSettlement(id, settlements()[id].size, x, z)) ||
+    growingTownStandsOn(x, z)
+  );
 }
 
 export function markSettlements(mark) {

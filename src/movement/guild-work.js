@@ -365,7 +365,7 @@ function atTheWalls(time) {
   );
 }
 
-const WORK = { scribes, artists, merchants: merchantsAtWork, keepers, physicians, boatmen, builders };
+export const WORK = { scribes, artists, merchants: merchantsAtWork, keepers, physicians, boatmen, builders };
 // Builders settle beside the city that they're working on, and not beside their own.
 const whereabouts = (trade, crew) =>
   trade !== "builders" ? crew : cityWork() && { id: crew.id, city: cityWork().city };

@@ -46,6 +46,7 @@ import { lostTemple } from "../events/lost-temple.js";
 import { canBeReached, hasItsStone, isDestroyed, stoneAt, wordsOnStone } from "../rules/lost-temples.js";
 import { CITY_STATUES } from "../text/placed-statues.js";
 import { GREATER_TEMPLE, LOSS_STONE, PANEL as LOST_PANEL } from "../text/lost-temple.js";
+import { COLOUR_NAMES, ON_THE_QUAY } from "../regalia/text.js";
 import { careFor } from "./upkeep-panel.js";
 import { cityWorkFor } from "./city-work-panel.js";
 import { noteChanges, rememberEgypt, showChanges } from "./center-stage.js";
@@ -86,7 +87,18 @@ const shopText = (index) =>
     .map((crew) => `${CITY_WORKS[crew.place]} ${craftText(crew)}`);
 
 // What people there think of the pharaoh, and what they remember. Never as a number.
-const feelingLines = (city) => (state.childhood || city.held ? [] : [moodText(city), ...whyLines(city)]);
+const feelingLines = (city) =>
+  state.childhood || city.held ? [] : [moodText(city), ...colourLine(city), ...whyLines(city)];
+// Whose colour the city has hung along the river.
+const colourLine = ({ colour, dead }) =>
+  colour && !dead
+    ? [
+        ON_THE_QUAY[colour.reign === state.reign ? "yours" : "old"].replace(
+          "{colour}",
+          COLOUR_NAMES[colour.is],
+        ),
+      ]
+    : [];
 
 export function showCityInfo(index, x, y) {
   const place = CITIES[index];

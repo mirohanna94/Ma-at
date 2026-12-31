@@ -14,6 +14,8 @@ import { clamp, lerp } from "../lib/maths.js";
 import { HOUSE_SIZE } from "../map/city-plan.js";
 import { riverZ } from "../map/geography.js";
 import { outOnRiver } from "../map/river-shape.js";
+import { GROWING_SPOTS } from "../map/growing-town-spots.js";
+import { growingTown, livingGrowingTowns } from "../growing-towns/store.js";
 import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
 import { isDry } from "../map/waters.js";
 import { livingSettlements, settlements } from "../rules/settlements.js";
@@ -58,6 +60,11 @@ function findHomes() {
   for (const id of livingSettlements()) {
     const { houses } = SETTLEMENT_SPOTS[id];
     houses.slice(0, Math.max(1, Math.round(settlements()[id].size))).forEach(({ x, z }) => {
+      all.push({ x, z, door: [x + 0.05, z + 0.42] });
+    });
+  }
+  for (const id of livingGrowingTowns()) {
+    GROWING_SPOTS[id].houses.slice(0, Math.max(1, Math.round(growingTown(id).size))).forEach(({ x, z }) => {
       all.push({ x, z, door: [x + 0.05, z + 0.42] });
     });
   }

@@ -178,21 +178,13 @@ export const JOB_MODELS = {
       box(0.13, 0.06, 0.09, "#d9c79d", 0.03, 0, -0.14, 0.6),
     ],
   },
-  // A length of the temple's back wall: the pharaoh who built it, before a god, in what is left of the paint.
+  // A length of the temple's back wall. What is left of its carvings is put on by temple-carvings.js.
   oldWall: {
     parts: () => [
       box(0.48, 0.98, 0.16, LIMESTONE),
       box(0.5, 0.08, 0.2, SANDSTONE, 0, 0.98, 0),
       box(0.48, 0.05, 0.17, "#a4593f", 0, 0.12, 0),
       box(0.48, 0.04, 0.17, "#4d7481", 0, 0.86, 0),
-      box(0.09, 0.24, 0.02, "#8f4a35", -0.08, 0.42, 0.085),
-      box(0.15, 0.13, 0.02, "#e8dfc6", -0.08, 0.32, 0.086),
-      box(0.04, 0.17, 0.02, "#8f4a35", -0.11, 0.17, 0.085),
-      box(0.04, 0.17, 0.02, "#8f4a35", -0.03, 0.17, 0.085),
-      box(0.07, 0.08, 0.02, "#8f4a35", -0.08, 0.67, 0.085),
-      box(0.08, 0.05, 0.02, "#4d7481", -0.08, 0.75, 0.086),
-      placeShape(box(0.17, 0.03, 0.02, "#8f4a35"), 0.05, 0.6, 0.085, 0, 0, 0.3),
-      box(0.06, 0.1, 0.02, "#c08f3c", 0.16, 0.6, 0.085),
     ],
   },
   brokenWall: {

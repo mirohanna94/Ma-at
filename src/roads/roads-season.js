@@ -6,6 +6,7 @@ import { expertsGoTo } from "../guilds/guild-tasks.js";
 import { guildPower } from "../guilds/guilds.js";
 import { note, queueScene, shiftLoyalty } from "../rules/chronicle.js";
 import { state } from "../rules/state.js";
+import { passFields } from "../canals/making-fields.js";
 import { clamp } from "../lib/maths.js";
 import {
   allRoads,
@@ -59,6 +60,9 @@ export function roadsPassSeason() {
   if (atHome() && !state.q.length) {
     somebodyOffers();
   }
+  allRoads()
+    .filter((road) => kindOf(road) === "canal")
+    .forEach(passFields);
   workGoesOn();
   if (state.season === 0) {
     sandBlows();

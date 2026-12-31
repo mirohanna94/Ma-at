@@ -135,7 +135,7 @@ test("a guild keeps its quarter, and its great work costs what it says and is do
     const scene = toTheSigns();
     const inside = scene.opts.find(({ at }) => at === side).f();
     assert.equal(inside.text, QUARTERS[trade].thriving);
-    const { order } = QUARTERS[trade];
+    const order = { ...QUARTERS[trade].order, t: QUARTERS[trade].order.t.replace("{god}", "Amun") };
     say(inside, order.t);
     for (const thing in order.cost) {
       if (thing in RICH) {

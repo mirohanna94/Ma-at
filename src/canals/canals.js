@@ -1,5 +1,6 @@
 // What a canal does for the land it runs through. The builders' guild digs it like a road (src/roads/roads.js), and mud fills it
 // again if nobody clears it.
+import { madeOf } from "./making-fields.js";
 import { clamp } from "../lib/maths.js";
 import { roadOf } from "../roads/roads.js";
 import { state } from "../rules/state.js";
@@ -27,6 +28,9 @@ export const wateredBy = (id) => WATERS[id].map(([city]) => city);
 export const citiesReached = (id, before, now) =>
   WATERS[id].filter(([, from]) => before < from && now >= from).map(([city]) => city);
 
+// What there is to eat comes in field by field, as people make them, and less of it when mud fills the canal.
+const yieldOf = (road) => madeOf(road) * (1 - road.sand);
+
 // How much greener a city's land is for its canal, from 0 to 1.
 export function canalGreens(city) {
   let most = 0;
@@ -34,7 +38,7 @@ export function canalGreens(city) {
     const road = roadOf(id);
     const [, from] = WATERS[id].find(([index]) => index === city) ?? [];
     if (road && from !== undefined) {
-      most = Math.max(most, clamp((road.done - from) / SPREADS, 0, 1) * (1 - road.sand));
+      most = Math.max(most, clamp((road.done - from) / SPREADS, 0, 1) * yieldOf(road));
     }
   }
   return most;
@@ -47,7 +51,7 @@ export function canalsBring(field) {
   const green = cities.reduce((sum, city) => sum + canalGreens(city), 0) / (cities.length || 1);
   const added = Object.entries(NEW_LAND).reduce((sum, [id, land]) => {
     const road = land.field === field && roadOf(id);
-    return road ? sum + land.share * road.done * (1 - road.sand) : sum;
+    return road ? sum + land.share * road.done * yieldOf(road) : sum;
   }, 0);
   const bad = state.flood === "low" || state.flood === "over";
   return 1 + added + (bad ? green * MORE_IN_A_BAD_FLOOD : 0);

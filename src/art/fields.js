@@ -1,5 +1,5 @@
 // Grass and crops along the river.
-import { DoubleSide } from "three";
+import { DoubleSide, Float32BufferAttribute } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { addCopies, material, models } from "./shapes.js";
 import { addRiverStrip } from "./water.js";
@@ -10,9 +10,58 @@ import { scatter } from "../map/scatter.js";
 import { RIVERSIDE_CITIES } from "../map/sites.js";
 import { inHippoPool } from "../map/waters.js";
 
-export const grassLooks = [0, 1].map(() =>
-  wearDown(material("#5d7a35", { side: DoubleSide }), { strength: 1.3 }),
+// Meadow along the river: lush in some places and thin in others, and its outer edge creeps out over the sand. `outer` is which
+// end of the strip that edge is.
+const MEADOW = `
+{
+  float cloud = texture2D(grainPicture, meadowAt.xy * 0.19 + 0.2).r - 0.5;
+  float mottle = texture2D(grainPicture, meadowAt.xy * 0.83 + 0.31).g - 0.5;
+  float fine = texture2D(grainPicture, meadowAt.xy * 3.1).g - 0.5;
+  float speck = texture2D(grainPicture, meadowAt.xy * 4.7).b - 0.5;
+  float lush = cloud * 1.5 + mottle * 0.9;
+  vec3 green = diffuseColor.rgb;
+  diffuseColor.rgb = mix(green * vec3(0.66, 0.86, 0.62), green * vec3(1.3, 1.16, 0.95), smoothstep(-0.45, 0.45, lush));
+  diffuseColor.rgb *= 1.0 + mottle * 0.35 + fine * 0.55 + speck * 0.3;
+  float inside = meadowAt.z + cloud * 0.5 + mottle * 0.3 + fine * 0.2;
+  float thin = smoothstep(0.55, 0.2, inside);
+  diffuseColor.rgb = mix(diffuseColor.rgb, green * vec3(1.55, 1.25, 1.0), thin * 0.6);
+  diffuseColor.a *= smoothstep(0.08, 0.3, inside);
+}`;
+function meadow(look, outer) {
+  const worn = look.onBeforeCompile;
+  look.transparent = true;
+  look.onBeforeCompile = (shader, renderer) => {
+    worn(shader, renderer);
+    shader.vertexShader =
+      "varying vec3 meadowAt;\nattribute float inward;\n" +
+      shader.vertexShader.replace(
+        "#include <project_vertex>",
+        "meadowAt = vec3(position.xz, inward);\n#include <project_vertex>",
+      );
+    shader.fragmentShader =
+      "varying vec3 meadowAt;\n" +
+      shader.fragmentShader.replace(
+        "#include <roughnessmap_fragment>",
+        () => MEADOW + "\n#include <roughnessmap_fragment>",
+      );
+  };
+  look.customProgramCacheKey = () => "meadow";
+  look.outer = outer;
+  return look;
+}
+export const grassLooks = [0, 1].map((outer) =>
+  meadow(wearDown(material("#5d7a35", { side: DoubleSide }), { strength: 1.3 }), outer),
 );
+// How far each corner of a strip is from its outer edge.
+function giveInward(strip) {
+  const { position } = strip.geometry.attributes;
+  const wide = (i) => Math.abs(position.getZ(i) - position.getZ(i % 2 ? i - 1 : i + 1));
+  const inward = Array.from({ length: position.count }, (_, i) =>
+    i % 2 === strip.material.outer ? 0 : wide(i),
+  );
+  strip.geometry.setAttribute("inward", new Float32BufferAttribute(inward, 1));
+  strip.renderOrder = -1; // it's see-through at its edge, and lies below everything else that is
+}
 
 let grassStrips;
 export const cropSpots = [];
@@ -59,6 +108,7 @@ export function buildFields() {
       215,
     ),
   ];
+  grassStrips.forEach(giveInward);
   for (const [field, fromX, toX] of [
     ["delta", -20, -9],
     ["middle", 31.5, 39.5],

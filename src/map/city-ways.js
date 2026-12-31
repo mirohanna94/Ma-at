@@ -1,6 +1,8 @@
 // Where people can walk in a growing city: along its streets and over its squares, and never through a house, a stall, a wall
 // or a tree. Every way is worked out once, against everything that will ever stand there, so it stays free as the city grows.
 import { HOUSE_SIZE, LARGEST, TEMPLE_SIZE } from "./city-plan.js";
+import { CORNER, TOKEN, YARD } from "./district-ground.js";
+import { ROOM } from "./town-gardens.js";
 import { chance } from "../lib/chance.js";
 import { TAU } from "../lib/maths.js";
 
@@ -9,12 +11,19 @@ const PERSON = 0.022; // how near the middle of somebody comes to a wall
 const HOUSE_DEEP = 0.42;
 const FURTHEST = 9;
 const FREE = 0;
+const A_CORNER = 12; // cells that nobody misses
 export const GONE = 1; // free once the temple there has grown past
 const BLOCKED = 2;
 
 // ---- What stands where ----
 
-function groundOf(plan) {
+const halfOf = ({ kind, size }) => {
+  const half = ROOM[kind] * size * HOUSE_SIZE;
+  return [half, kind === "bed" ? half * 0.66 : half];
+};
+
+/** Where somebody can walk. Without `lifted`, if the pharaoh has a tree or a bed of the gardens in hand. */
+export function groundOf(plan, lifted) {
   const { middle, plots, trees, squares, stalls, smallTemples, works, toMap, toPlan, templeSize } = plan;
   const T = templeSize / HOUSE_SIZE;
   const wide = Math.ceil((middle.reach * 2 + 2) / STEP);
@@ -64,14 +73,28 @@ function groundOf(plan) {
     const value = plot.until < Infinity ? GONE : BLOCKED;
     fill(plot.x, plot.z, plot.turn, (plot.wide * HOUSE_SIZE) / 2, (HOUSE_DEEP * HOUSE_SIZE) / 2, value);
   }
-  for (const { x, z, size } of trees) {
+  for (const tree of trees) {
+    if (tree === lifted) {
+      continue;
+    }
+    const { x, z, size } = tree;
     fill(x, z, 0, 0.04 * size * HOUSE_SIZE, 0.05 * size * HOUSE_SIZE);
+  }
+  for (const one of plan.gardens) {
+    if (one !== lifted) {
+      fill(one.x, one.z, one.turn, ...halfOf(one));
+    }
   }
   // The temple when it's as big as it gets, with its walls and courts.
   for (let v = 4.2 * T; v < 13.2 * T; v += 0.3) {
     inHouses(0, v, 3.75 * T, 0.3);
   }
   smallTemples.forEach(({ u, v }) => inHouses(u, v + 2.4, 2, 2.9));
+  plan.yards.forEach(({ u, v }) => inHouses(u, v, YARD.wide, YARD.deep));
+  if (plan.shrines) {
+    inHouses(plan.shrines.corner.u, plan.shrines.corner.v, CORNER.wide, CORNER.deep);
+    plan.shrines.tokens.forEach(({ u, v }) => inHouses(u, v, TOKEN, TOKEN));
+  }
   works.buildings.forEach(([u, v]) => inHouses(u, v, 0.72, 0.68));
   works.statues.forEach(([u, v]) => inHouses(u, v, 0.36, 0.36));
   squares.forEach(({ u, v }, number) => {
@@ -84,6 +107,7 @@ function groundOf(plan) {
   return {
     cells,
     wide,
+    fill,
     cellAt,
     placeOf: (cell) => [fromX + (cell % wide) * STEP, nearest + Math.floor(cell / wide) * STEP],
     isFree: (x, z, most = FREE) => {
@@ -170,6 +194,55 @@ export function placeOnWay({ points, far }, walked) {
   return [x0 + (x1 - x0) * share, z0 + (z1 - z0) * share];
 }
 
+/** The same way, but round whatever stands in it now. */
+export function wayRound(ground, way) {
+  const { points } = way;
+  const { cellAt, isFree } = ground;
+  if (points.every((point, i) => clearBetween(points[Math.max(0, i - 1)], point, isFree))) {
+    return way;
+  }
+  const beside = ([x, z]) => {
+    for (let out = 0; out < 1; out += STEP) {
+      for (let turn = 0; turn < TAU; turn += TAU / 12) {
+        const spot = [x + Math.sin(turn) * out, z + Math.cos(turn) * out];
+        if (isFree(...spot)) {
+          return cellAt(...spot);
+        }
+      }
+    }
+    return cellAt(x, z);
+  };
+  const [begin, end] = [beside(points[0]), beside(points.at(-1))];
+  if (begin === end) {
+    return measure([ground.placeOf(begin), ground.placeOf(begin)]);
+  }
+  const steps = stepsTo(ground, [end], Infinity);
+  return steps[begin] < 65535 ? measure(wayDown(ground, steps, begin)) : way;
+}
+
+/** Whether people can still get everywhere once this stands at its place. `ground` is the town without it. */
+export function leavesTheWaysOpen(ground, plan, one) {
+  const { x, z } = plan.toMap(0, 0.7);
+  const start = ground.cellAt(x, z);
+  ground.before ??= stepsTo(ground, [start], Infinity);
+  const [cells, kept] = [ground.cells, ground.cells.slice()];
+  ground.fill(
+    one.x,
+    one.z,
+    one.turn,
+    ...(ROOM[one.kind] ? halfOf(one) : [0.045 * one.size * HOUSE_SIZE, 0.045 * one.size * HOUSE_SIZE]),
+  );
+  const after = stepsTo(ground, [start], Infinity);
+  let lost = 0;
+  for (let cell = 0; cell < cells.length; cell++) {
+    if (cells[cell] === FREE && ground.before[cell] < 65535 && after[cell] === 65535) {
+      lost++;
+    }
+  }
+  cells.set(kept);
+  return lost <= A_CORNER;
+}
+
 // ---- Who goes where ----
 
 const APART = 0.8; // one person for so much street, in houses
@@ -241,7 +314,11 @@ export function waysThrough(plan) {
       return [{ goal: "market", make: inside, weight: 2 }];
     }),
     { goal: "temple", make: before, weight: 3 },
-    { goal: "river", make: () => [(dice() - 0.5) * 2 * share, 0.5 + dice() * 0.5], weight: 2.2 },
+    {
+      goal: "river",
+      make: () => [(dice() - 0.5) * 2 * share, 0.5 + dice() * 0.5],
+      weight: plan.yards.length ? 5 : 2.2,
+    },
   ];
   for (const goal of goals) {
     // Whatever else happens, the middle of it can be reached.

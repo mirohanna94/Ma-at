@@ -25,6 +25,13 @@ const NUMBERS = 12000; // tells these people apart from everybody else
 const CONTENT = 55;
 const FLOOD = 0;
 
+// A town that you walk into has a market of its own in its streets, with people of its own size. The one outside is no longer
+// needed then, and the people at it would be as tall as the houses.
+const hasItsOwnMarket = (index) => {
+  const town = grownCities[index];
+  return !!town?.plan.yards?.length && town.plan.squares.some(({ from }) => from <= town.size);
+};
+
 const isCalm = (city) => !city.dead && !city.held && city.stage !== 2 && !hatesKing(city);
 
 // Nobody steps aside into a house. The land is looked at in squares, afresh each season.
@@ -59,9 +66,12 @@ export function animateDailyLife(time, keptClear, lateTime = time) {
     }
     const number = NUMBERS + index * 100;
     const own = time + index * 23;
-    animateMarket(index, own, number, keptClear);
+    const outside = !hasItsOwnMarket(index);
+    if (outside) {
+      animateMarket(index, own, number, keptClear);
+    }
     const { season, month, age } = workAt(x);
-    const market = state.hungryYear ? null : marketWay(index);
+    const market = state.hungryYear || !outside ? null : marketWay(index);
     if (market) {
       const { ashore } = cargoProgress(age);
       const kind = kindOf(index, month);

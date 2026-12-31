@@ -6,8 +6,9 @@ import { CITY_SPOTS, PALACE_QUAY_X } from "../map/geography.js";
 import { isHeldUp } from "../guilds/harbours.js";
 import { furnaceBurns } from "../guilds/benefits.js";
 import { boatsPassMonth, carryAway, comesInTime } from "./boats.js";
-import { desertRoadBrings } from "../roads/roads.js";
-import { copperIsFound, richness, seamOf } from "../mines/mines.js";
+import { desertPace, desertRoadBrings } from "../roads/roads.js";
+import { copperIsFound, richness, seamIdOf, seamOf } from "../mines/mines.js";
+import { townFinishes } from "../growing-towns/store.js";
 import { note, queueScene, recordDeed, shiftBond } from "./chronicle.js";
 import { cityName, crewsOf, FULL_CREW } from "./city-crews.js";
 import { doDeed } from "./feelings.js";
@@ -70,8 +71,9 @@ function metals() {
 const look = () => state.metals || { loads: [], store: {}, heap: 0, arms: { men: 0, q: 0 } };
 
 export const copperFound = () => !!look().found;
-export const copperFromRock = (hands) => hands * richness("copper");
-export const mineCopper = (hands) => round(copperFromRock(hands) * desertRoadBrings("copper"));
+export const copperFromRock = (hands) => hands * richness("copper") * desertPace("copper");
+export const mineCopper = (hands) =>
+  round(copperFromRock(hands) * desertRoadBrings("copper") * townFinishes(seamIdOf("copper")));
 export const loadsOnTheRiver = () => look().loads;
 export const copperWaiting = () => look().heap;
 export const metalIn = (city, metal) => look().store[city]?.[metal] || 0;

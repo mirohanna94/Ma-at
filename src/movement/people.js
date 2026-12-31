@@ -1,4 +1,5 @@
 // Where the people stand and how they walk to work.
+import { besideCanals } from "../art/canals.js";
 import { channels } from "../art/channels.js";
 import { groundHeight } from "../art/ground.js";
 import { drawScene, drawSmall } from "../art/small-scenes.js";
@@ -257,7 +258,7 @@ export function animateWalkers(seconds, time) {
         ({ x: goalX, z: goalZ, turn: goalTurn } = inField);
       }
       if (farming) {
-        goalX = clearOfQuays(goalX, goalZ);
+        goalX = besideCanals(clearOfQuays(goalX, goalZ), goalZ);
       }
       const work = inField ? inField.job : planned;
       const bank = goalZ - riverZ(goalX);
