@@ -1,6 +1,6 @@
 # Merchants, far voyages and tribute
 
-**Status:** the first part is built and isn't live yet: thriving guilds sell their extra, merchants pay tax on it and may hide some
+**Status:** the first part is live since 2026-12-31: thriving guilds sell their extra, merchants pay tax on it and may hide some
 of it, and copper plates can be sold. The go-ahead for that part came on 2026-12-31. Voyages, luxuries, Punt and demanded tribute are
 still only a plan.
 

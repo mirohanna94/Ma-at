@@ -3,9 +3,10 @@
 // goes by itself. If no other guild has anything to sell, they only have their own linen, and there's less of it.
 import { groundHeight } from "../art/ground.js";
 import { putThing } from "../art/river-life-models.js";
-import { asHigh, COUNTRY, inTheScene } from "../art/small-scenes.js";
+import { asHigh, COUNTRY, inTheScene, onTheLand } from "../art/small-scenes.js";
+import { BANK_TOP } from "../art/water.js";
 import { hasExtra, makers } from "../guilds/sold-abroad.js";
-import { clamp } from "../lib/maths.js";
+import { clamp, lerp } from "../lib/maths.js";
 import { riverZ } from "../map/geography.js";
 import { riverHalfWidth } from "../map/river-shape.js";
 import { at, put, work } from "./bank-work.js";
@@ -47,10 +48,12 @@ const LOADS = 8;
 const OWN_LOADS = 4;
 const IN_A_ROW = 4;
 const BOAT = 0.55; // along the bank
-const ASHORE = 0.6;
-const AFLOAT = 0.2; // from the bank to the middle of the boat
+const ASHORE = 0.12; // from the water, where there's no boat
+const AFLOAT = 0.36; // from the bank to the middle of the boat
+const BOARDS = { from: 0.3, to: -0.24 }; // the landing, seen from where the bank begins
 const DECK = 0.09;
-const FROM_THE_BANK = 0.6; // how far they lean over
+const STEP = 0.14; // how far the step in front of the landing reaches, where the land is lower than the rim of the bank
+const LANE = 0.27; // between two people who load side by side
 const LAYER = 0.13;
 const WALKS = 0.55; // as in one-by-one.js
 const BENDING = 2; // seconds, to pick something up and put it down
@@ -70,35 +73,87 @@ function waresNow() {
 const stacked = (place) => (n) =>
   at(place, 0.1 + (n % IN_A_ROW) * 0.3, 0.85 + Math.floor(n / IN_A_ROW) * 0.27);
 
-// Where load number n lies in the boat, or on the ground beside the water where there's no room for one. The yard is drawn small,
-// around its own middle, and the river isn't: so the places at the water are worked out on the land, and turned into the yard's own.
-function boatFor(place, time) {
-  const x = goodsBoat("guild", place, BOAT * COUNTRY);
-  const slot = (n) => ((n % IN_A_ROW) - 1.5) * 0.23;
-  if (x === null) {
-    return (n, layer) => {
-      const bank = place.x + (BOAT + slot(n) * 1.3) * COUNTRY;
-      const lies = inTheScene([bank, riverZ(bank) + place.side * (riverHalfWidth(bank) + ASHORE)]);
-      return [...lies, 0.02 + layer * LAYER];
+// The place where they load and unload. The yard is drawn small, around its own middle, and the river isn't: so everything here is
+// worked out on the land, and turned into the yard's own. A landing of boards goes from the bank to the boat, because the bank falls
+// straight down to the water. Where there's no room for a boat, everything is stacked on the bank.
+const isLand = (x, z) => groundHeight(x, z) > waterTop() - 0.1;
+function quayOf(place, time) {
+  const berth = goodsBoat("guild", place, BOAT * COUNTRY);
+  const x = berth ?? place.x + BOAT * COUNTRY;
+  const edge = (where, out = 0) => riverZ(where) + place.side * (riverHalfWidth(where) + out);
+  const begins = (where) => {
+    let out = 0;
+    while (out < 0.6 && !isLand(where, edge(where, out))) {
+      out += 0.02;
+    }
+    return out;
+  };
+  const shore = Math.max(...[-0.6, 0, 0.6].map((aside) => begins(x + aside)));
+  const bends = Math.atan(edge(x + 0.5) - edge(x - 0.5));
+  const [cos, sin] = [Math.cos(bends), Math.sin(bends)];
+  const start = edge(x, shore);
+  // `along` the bank in the yard's own measure, and `away` from the water on the land.
+  const spot = (along, away) => [
+    x + along * COUNTRY * cos - place.side * away * sin,
+    start + along * COUNTRY * sin + place.side * away * cos,
+  ];
+  const at = (along, away) => inTheScene(spot(along, away));
+  const ground = groundHeight(...spot(0, BOARDS.from + STEP));
+  const top = Math.max(ground, BANK_TOP) + 0.02;
+  const heightAt = (sceneX, sceneZ) => {
+    const [landX, landZ] = onTheLand([sceneX, sceneZ]);
+    const away = place.side * ((landZ - start) * cos - (landX - x) * sin);
+    const onTheGround = standingHeight(sceneX, sceneZ);
+    const up = berth === null ? 0 : clamp((BOARDS.from + STEP - away) / STEP, 0, 1);
+    return up ? lerp(onTheGround, asHigh(sceneX, sceneZ, top), up) : onTheGround;
+  };
+  const slot = (n) => ((n % IN_A_ROW) - 1.5) * LANE;
+  if (berth === null) {
+    return {
+      at,
+      heightAt,
+      lies: (n, layer) => [...at(slot(n), ASHORE), 0.02 + layer * LAYER],
+      stands: (n) => at(slot(n), ASHORE + 0.11),
     };
   }
-  // The boat lies along the bank, which isn't straight.
-  const edge = (where) => riverZ(where) + place.side * riverHalfWidth(where);
-  const bends = Math.atan(edge(x + 0.5) - edge(x - 0.5));
-  const [boatX, boatZ] = inTheScene([x, edge(x) - (place.side * AFLOAT) / Math.cos(bends)]);
-  const y = asHigh(boatX, boatZ, waterTop() + Math.sin(time * 1.3) * 0.006);
-  putThing("canoe", boatX, y, boatZ, Math.PI / 2 - bends, [1.6, 1.3, 1.6]);
-  return (n, layer) => {
-    const [lieX, lieZ] = [boatX + slot(n) * Math.cos(bends), boatZ + slot(n) * Math.sin(bends)];
-    return [lieX, lieZ, y + DECK + layer * LAYER - standingHeight(lieX, lieZ)];
+  drawLanding(at, bends, top, ground);
+  const y = waterTop() + Math.sin(time * 1.3) * 0.006;
+  const [boatX, boatZ] = at(0, -AFLOAT);
+  putThing("canoe", boatX, asHigh(boatX, boatZ, y), boatZ, Math.PI / 2 - bends, [1.6, 1.3, 1.6]);
+  return {
+    at,
+    heightAt,
+    lies: (n, layer) => {
+      const [lieX, lieZ] = at(slot(n), -AFLOAT);
+      const high = asHigh(lieX, lieZ, y) + DECK + layer * LAYER;
+      return [lieX, lieZ, high - standingHeight(lieX, lieZ)];
+    },
+    stands: (n) => at(slot(n), BOARDS.to + 0.05),
+    past: (n) => at(slot(n), BOARDS.from + STEP),
   };
 }
 
+// Five boards side by side, on posts.
+function drawLanding(at, bends, top, ground) {
+  const long = (BOARDS.from - BOARDS.to) / COUNTRY;
+  for (let i = 0; i < 5; i++) {
+    const along = (i - 2) * LANE;
+    const [x, z] = at(along, (BOARDS.from + BOARDS.to) / 2);
+    putThing("gangplank", x, asHigh(x, z, top - 0.006), z, -bends, [(LANE * 0.96) / 0.14, 1, long / 0.72]);
+    const [postX, postZ] = at(along, BOARDS.to + 0.02);
+    putThing("darkPlank", postX, asHigh(postX, postZ, top) - 0.38, postZ, -bends, [0.045, 0.7, 0.045]);
+  }
+  if (top - ground > 0.04) {
+    const [x, z] = at(0, BOARDS.from + STEP / 2);
+    const across = [STEP / COUNTRY / 0.14, 1, (LANE * 5) / 0.72];
+    putThing("gangplank", x, asHigh(x, z, (top + ground) / 2), z, Math.PI / 2 - bends, across);
+  }
+}
+
 const inTheYard = (place) => (person) => at(place, ...IN_THE_YARD[person]);
-const byTheWater = (place) => (person) => {
+const byTheWater = (quay) => (person) => {
   const [along, away] = BY_THE_WATER[person];
-  const x = place.x + (BOAT + along) * COUNTRY;
-  return inTheScene([x, riverZ(x) + place.side * (riverHalfWidth(x) + away * COUNTRY)]);
+  return quay.at(along, away * COUNTRY);
 };
 
 const layerOf = (n) => Math.floor(n / IN_A_ROW);
@@ -118,15 +173,18 @@ const load = (place, things, number, lies) => ({
 
 // The top ones come out first.
 function unload(place, things, number, time, age) {
-  const lies = boatFor(place, time);
+  const quay = quayOf(place, time);
+  const { lies, stands, past, heightAt } = quay;
   const top = layerOf(things.length - 1);
   carryOneByOne(age, {
     ...load(place, things, number, lies),
     from: (n) => lies(n, top - layerOf(n)),
     to: stacked(place),
-    waitsAt: byTheWater(place),
+    waitsAt: byTheWater(quay),
     restsAt: inTheYard(place),
-    reach: { from: FROM_THE_BANK },
+    stands: { from: stands },
+    past: { from: past },
+    heightAt,
   });
 }
 
@@ -146,7 +204,7 @@ export const merchantsAtWork = [
   (place, number, time) => {
     const beat = time * 3 + number;
     const things = waresNow();
-    boatFor(place, time);
+    quayOf(place, time);
     showStack(place, things);
     put("scales", place, 0, -0.1);
     [-0.85, 0.85].forEach((along, i) => {
@@ -158,14 +216,17 @@ export const merchantsAtWork = [
   },
   (place, number, time, age) => {
     const things = waresNow();
-    const lies = boatFor(place, time);
+    const quay = quayOf(place, time);
+    const { lies, stands, past, heightAt } = quay;
     carryOneByOne(age, {
       ...load(place, things, number, lies),
       from: stacked(place),
       to: (n) => lies(n, layerOf(n)),
       waitsAt: inTheYard(place),
-      restsAt: byTheWater(place),
-      reach: { to: FROM_THE_BANK },
+      restsAt: byTheWater(quay),
+      stands: { to: stands },
+      past: { to: past },
+      heightAt,
     });
     put("scales", place, -0.6, 0.35);
     work(place, -0.6, 0.75, [0, -1], "write", number + 8, time * 3 + number);
