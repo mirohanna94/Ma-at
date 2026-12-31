@@ -4,6 +4,7 @@
 // Why these numbers: ideas/cargo-boats/README.md and ideas/guilds/README.md.
 import { CITY_SPOTS, SITE_SPOTS, WORK_SPOTS } from "../map/geography.js";
 import { chanceOfSinking, FIRST_BOATS, fleet, loadOf, monthsAway, sink, tripsWithHerSail } from "./boats.js";
+import { journeysWithSails } from "../guilds/benefits.js";
 import { random } from "./random.js";
 import { state } from "./state.js";
 import { MONTHS } from "./time.js";
@@ -31,7 +32,10 @@ export function dragToTheBank(by) {
 export const isAtTheBank = () =>
   !!state.stoneAtBank && state.stoneAtBank.turn === state.turn + (isBeforeFlood() ? 1 : 0);
 export const tripsNow = () =>
-  state.season === FLOOD ? TRIPS.flood * (isAtTheBank() ? AT_THE_BANK[state.stoneAtBank.by] : 1) : TRIPS.dry;
+  journeysWithSails() *
+  (state.season === FLOOD
+    ? TRIPS.flood * (isAtTheBank() ? AT_THE_BANK[state.stoneAtBank.by] : 1)
+    : TRIPS.dry);
 
 // Goods that set off when the season began come first, and she fetches stone in the months that are left.
 const tripsOf = (boat) => {
@@ -51,7 +55,9 @@ const roomOnBoats = () =>
 export function floodLeavesBehind(cut) {
   const boats = state.fleet ? state.fleet.boats.filter(({ waits }) => !waits) : FIRST_BOATS;
   const trips = boats.reduce((sum, boat) => sum + (state.fleet ? tripsWithHerSail(boat) : 1), 0);
-  return hundredths(stoneComing(cut).waits + cut - trips * TRIPS.flood * stoneByBoat() * A_TRIP);
+  return hundredths(
+    stoneComing(cut).waits + cut - trips * TRIPS.flood * journeysWithSails() * stoneByBoat() * A_TRIP,
+  );
 }
 
 // How much stone reaches the builders this season if this much is cut, and how much is left at the quarry.

@@ -270,6 +270,7 @@ export function spiesInFamily() {
             },
             {
               t: "Have " + x + " seized tonight.",
+              unlike: "gentle",
               f: () => {
                 addLove(child, -20);
                 shiftTraits(child, 0, 1, 0, 1, 1);
@@ -293,6 +294,7 @@ export function spiesInFamily() {
                 "Say nothing about it, and from now on we’ll choose what " +
                 (child.f ? "he" : "she") +
                 " gets to read.",
+              unlike: "very open",
               f: () => {
                 state.fac[choice].exposed = 1;
                 state.fac[choice].plot = Math.max(0, state.fac[choice].plot - 30);

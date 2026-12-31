@@ -47,6 +47,7 @@ onLater({
       opts: [
         {
           t: SENT_AWAY.back,
+          unlike: "very guarded",
           f: () => {
             // It goes to the person it was meant for, so the stores don't gain by it.
             const { pers } = state;
@@ -59,6 +60,7 @@ onLater({
         sendAwayOption("vizier"),
         {
           t: SENT_AWAY.believe,
+          unlike: "very open",
           f: () => {
             doDeed("You believed your vizier and sent somebody home with nothing", {
               justice: -2,

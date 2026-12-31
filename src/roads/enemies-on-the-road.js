@@ -76,6 +76,7 @@ function theyWereStopped(dead) {
       [
         {
           t: words.home,
+          unlike: "very harsh",
           f: () => {
             doDeed("You sent beaten enemies home with water", { mercy: 2 });
             return says(who, "calm", words.homeAnswer);

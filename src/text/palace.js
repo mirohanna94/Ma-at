@@ -37,3 +37,12 @@ export const PALACE = {
     text: "It’s cooler by the water than anywhere else in the palace. You can stay for as long as you like, because nobody has thought of looking for you here.",
   },
 };
+
+export const NAMING = {
+  rename: "Rename",
+  ask: "What is your house called?",
+  why: "The Egyptians called the palace per aa, “the great house”. After a while they called the person inside it that too, and it became the word pharaoh. But it’s your house, so call it what you like.",
+  accept: "So be it",
+  leave: "Leave it as it is",
+  first: "Call it Per-aa again",
+};

@@ -67,6 +67,7 @@ function askForGrain(field, missing) {
       },
       {
         t: "They’ll have to manage.",
+        unlike: "very generous",
         sub: "People there will die, and those towns won’t forget it",
         f: () => {
           const dead = peopleDie(someDead(20, missing > 5 ? 60 : 40), field);

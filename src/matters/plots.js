@@ -253,6 +253,7 @@ export function accuse(plot, role) {
       text: words(plot, "wrong", WRONG),
       opts: Object.entries(AFTER_WRONG).map(([choice, { t, did, tags, city, text }]) => ({
         t,
+        tags,
         f: () => {
           doDeed(fill(named, did), tags);
           changeCity(plot.place, city);
@@ -317,6 +318,7 @@ function goOff(plot) {
       ([choice, { t, sub = "", cost: price = {}, did, tags, city: change, text }]) => ({
         t: fill(named, t),
         sub,
+        tags,
         ok: () => Object.keys(price).every((key) => state[key] >= price[key]),
         f: () => {
           for (const key in price) {

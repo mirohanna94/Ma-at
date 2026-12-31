@@ -55,6 +55,7 @@ export function tasterOptions() {
     return [
       {
         t: "Let " + name + " go. I’ll eat my own supper.",
+        unlike: "very timid",
         f: () => {
           state.taster = null;
           deedPullsKing("ownSupper");
@@ -67,6 +68,7 @@ export function tasterOptions() {
   return [
     {
       t: "Find somebody to taste my food.",
+      unlike: "very brave",
       sub: "Costs " + PRICE + " gold. People won’t like it",
       ok: () => signsOfPlot() >= WORRYING && state.gold >= PRICE,
       f: hireTaster,
@@ -92,6 +94,7 @@ export function tasterPassesSeason() {
     opts: [
       {
         t: "Hire them.",
+        unlike: "very brave",
         sub: "Costs " + PRICE + " gold. People won’t like it",
         ok: () => state.gold >= PRICE,
         f: hireTaster,
@@ -119,6 +122,7 @@ function whatAboutTheBoy() {
   };
   const kill = {
     t: "I still want it. He took the ring.",
+    unlike: "gentle",
     f: () => {
       recordDeed("kill");
       comeBackLater("kitchenBoysMother", [1, 1]);
@@ -171,6 +175,7 @@ export function tasterDiesInstead(faction) {
     opts: [
       {
         t: "Kill everyone who works in the kitchen.",
+        unlike: "gentle",
         f: () => {
           recordDeed("kill");
           recordDeed("false");
@@ -202,6 +207,7 @@ export function tasterDiesInstead(faction) {
       },
       {
         t: "Bury " + name + " like one of my own. Leave the kitchen alone.",
+        unlike: "very harsh",
         f: () => {
           doDeed("You buried your taster like family", { mercy: 2, kin: 1 });
           return { mood: "hurt", text: TASTER_BURIED };

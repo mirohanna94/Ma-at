@@ -16,6 +16,7 @@ const { followOrdersFrom } = await import("../src/rules/orders.js");
 const { mattersPassMonth } = await import("../src/matters/matters.js");
 const { visit } = await import("../src/events/audiences.js");
 const { remember } = await import("../src/audience/what-if.js");
+const { offered } = await import("../src/rules/what-you-would-say.js");
 const { ENDS } = await import("../src/rules/sliders.js");
 const stateModule = await import("../src/rules/state.js");
 const now = () => stateModule.state;
@@ -28,7 +29,7 @@ const COURT = ["priest", "general", "governor", "queen", "vizier"];
 
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 const allowed = (list) => list.filter((item) => !item.ok || item.ok());
-const real = (list) => allowed(list).filter((item) => !item.asking);
+const real = (list) => offered(list).filter((item) => !item.asking);
 
 const placeOf = (slider) => now().king.tr[slider] + (now().king.lean?.[slider] || 0) / 2;
 

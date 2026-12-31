@@ -1,8 +1,8 @@
-// The camera's flight from the Nile to the wall of the court, or to its left side, where the scribe is, and back. It has no cut: every frame is a view somewhere between
-// the two, so it can start from anywhere, and turn round on the way.
+// The camera's flight from the Nile to the wall of the court, or through the door on its left to the scribe, and back. It has no
+// cut: every frame is a view somewhere between the two, so it can start from anywhere, and turn round on the way.
 import { clamp, lerp, TAU } from "../lib/maths.js";
 import { riverZ } from "../map/geography.js";
-import { COURT_WALL, PALACE_SPOT, SCRIBES_SIDE } from "../map/palace-spot.js";
+import { COURT_WALL, PALACE_SPOT, SCRIBES_DOOR, SCRIBES_SIDE } from "../map/palace-spot.js";
 import { alongTheRiver, mixViews, part } from "./river-camera.js";
 
 const ANGLE = Math.tan((14 * Math.PI) / 180) * 2; // how much the camera sees, for each step away from what it looks at
@@ -35,12 +35,20 @@ const RIVER = {
 export const flight = { at: 0, goal: 0 };
 const stand = { d: 2.5, lift: 0.6 };
 
-// Inside the gate it can turn to the scribe on the left: `at` is 0 facing the wall and 1 facing there.
-export const turn = { at: 0, goal: 0 };
-const TURNING = 1.5; // seconds
+// Inside the gate it can turn left and walk through the door to the scribe: `at` is 0 facing the wall and 1 in front of the
+// scrolls. It waits at the wall until the room is `ready` to be seen.
+export const turn = { at: 0, goal: 0, ready: false };
+const WALKING = 3.6; // seconds to walk in
+const WALKING_OUT = 2.6;
+export const INSIDE = 0.56; // from here on the door fills the screen, and only the room is in view
+const TURNED = 0.36; // it faces the door by now
+const STOPS = 0.74; // the court's own camera stops a step inside the door, and the room's goes on to the scrolls
+const STEP_IN = 0.4;
+const THE_SCRIBE = 0.7; // so far from where it stops
+const LOOKS_DOWN = 0.17; // at the scribe on the floor
 const TURNS_FROM = 0.88; // it begins to turn when this much of the flight is done, and is through the gate
 const TURNED_BACK = 0.1; // on the way out it has to face the wall again before it leaves
-const before = { d: SCRIBES_SIDE.farthest, lift: 0.4 };
+const EYES = 0.47; // how high you are on the way in
 let seconds = QUICKEST;
 let alongRiver = false;
 let down = RIVER.down;
@@ -52,7 +60,10 @@ const smooth = (value) => value * value * (3 - 2 * value);
 const unsmooth = (value) => 0.5 - Math.sin(Math.asin(1 - 2 * value) / 3);
 
 export const inTheAir = () => flight.at !== flight.goal || (atTheWall() && turn.at !== turn.goal);
-export const facingTheScribe = () => atTheWall() && turn.goal === 1;
+export const throughTheDoor = () => turn.at >= INSIDE;
+// How much of the way from the door to the scrolls is behind it.
+export const towardsTheScrolls = () => clamp((turn.at - INSIDE) / (1 - INSIDE), 0, 1);
+export const withTheScribe = () => atTheWall() && turn.goal === 1;
 const inTheMiddle = () => flight.at > 0 && flight.at < 1;
 export const atTheWall = () => flight.goal === 1;
 
@@ -103,8 +114,8 @@ export function advanceFlight(passed) {
     if (flight.goal || turn.at < TURNED_BACK) {
       flight.at = clamp(flight.at + (flight.goal ? step : -step), 0, 1);
     }
-    if (turn.goal ? flight.at > TURNS_FROM : turn.at) {
-      turn.at = clamp(turn.at + ((turn.goal ? 1 : -1) * passed * speed) / TURNING, 0, 1);
+    if (turn.goal ? turn.ready && flight.at > TURNS_FROM : turn.at) {
+      turn.at = clamp(turn.at + (turn.goal ? 1 / WALKING : -1 / WALKING_OUT) * passed * speed, 0, 1);
     }
     if (!inTheAir()) {
       landed.splice(0).forEach((done) => done());
@@ -133,31 +144,32 @@ export const riverLens = () =>
 // Sets `view` to where the camera is on its way between `home` and the court, and says how high above the ground it looks.
 export function viewFromFlight(view, home) {
   const lift = viewToWall(view, home);
-  return turn.at ? turnToTheScribe(view, lift, smooth(turn.at)) : lift;
+  return turn.at ? turnToTheScribe(view, lift, turn.at) : lift;
 }
 
-// Walks further in and turns left, from wherever it is on its way to the wall.
-function turnToTheScribe(view, lift, turned) {
+// Walks in a bow to the left and through the door, from wherever it is on its way to the wall.
+function turnToTheScribe(view, lift, at) {
+  const turned = part(0, TURNED, at);
+  const gone = part(0, STOPS, at);
   const flat = Math.cos(view.el) * view.d;
   const from = {
     x: -view.x + Math.sin(view.az) * flat,
     z: riverZ(view.x) * 0.6 + view.z + Math.cos(view.az) * flat,
   };
-  const facing = Math.round(view.az / TAU) * TAU + Math.PI / 2;
-  const { d } = before;
   const to = {
-    x: COURT_WALL.x + SCRIBES_SIDE.face + d,
+    x: COURT_WALL.x + SCRIBES_DOOR.face - STEP_IN,
     z: PALACE_SPOT.z + SCRIBES_SIDE.middle,
   };
-  const corner = { x: COURT_WALL.x, z: Math.min(from.z, to.z) };
-  const bend = (key) =>
-    lerp(lerp(from[key], corner[key], turned), lerp(corner[key], to[key], turned), turned);
-  view.az = lerp(view.az, facing, turned);
-  view.el = lerp(view.el, 0, turned);
-  view.d = lerp(view.d, d, turned);
+  const corner = { x: COURT_WALL.x, z: to.z };
+  const bend = (key) => lerp(lerp(from[key], corner[key], gone), lerp(corner[key], to[key], gone), gone);
+  // It keeps the scribe in the middle of the door all the way in.
+  const facing = Math.atan2(bend("x") - to.x + THE_SCRIBE, bend("z") - to.z);
+  view.az = lerp(view.az, Math.round(view.az / TAU) * TAU + facing, turned);
+  view.el = lerp(view.el, LOOKS_DOWN, gone);
+  view.d = lerp(view.d, 1, turned);
   view.x = Math.sin(view.az) * view.d - bend("x");
   view.z = bend("z") - Math.cos(view.az) * view.d - riverZ(view.x) * 0.6;
-  return lerp(lift, before.lift, turned);
+  return lerp(lift, EYES, turned) - Math.sin(view.el) * view.d;
 }
 
 function viewToWall(view, home) {

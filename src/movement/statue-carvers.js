@@ -79,11 +79,16 @@ export function animateCarvers(time) {
     const skill = skillShown(place);
     const beat = time * 3 * skill.pace + number;
     const [wide, , deep] = PIECES[block.what].block;
-    const beside = wide * 0.25 + 0.27;
-    const front = deep * 0.28 + 0.27;
-    work(place, ALONG - beside, AWAY, [1, 0], "chisel", number, beat);
-    work(place, ALONG + beside, AWAY + 0.05, [-1, 0], share < 0.5 ? "maul" : "chisel", number + 1, beat + 2);
-    work(place, ALONG - 0.1, AWAY + front, [0, -1], share < 0.8 ? "maul" : "mould", number + 2, beat + 4);
+    // Granite is pounded with round stones and rubbed smooth. Only softer stone takes a chisel.
+    const granite = PIECES[block.what].stone === "uncutGranite";
+    const [shapes, breaks, smooths] = granite
+      ? ["poundStone", "poundStone", "rubStone"]
+      : ["chisel", "maul", "mould"];
+    const beside = wide * 0.25 + (granite ? 0.37 : 0.27);
+    const front = deep * 0.28 + (granite ? 0.37 : 0.27);
+    work(place, ALONG - beside, AWAY, [1, 0], granite && share > 0.6 ? smooths : shapes, number, beat);
+    work(place, ALONG + beside, AWAY + 0.05, [-1, 0], share < 0.5 ? breaks : shapes, number + 1, beat + 2);
+    work(place, ALONG - 0.1, AWAY + front, [0, -1], share < 0.8 ? breaks : smooths, number + 2, beat + 4);
     work(place, 1.1, -0.45, [-1, 0.6], "write", number + 3, beat);
     childrenCopy(place, skill, { from: [-1.15, 1.42], job: "chisel", thing: "childsStone" }, time);
     drawCarrier(at(place, 0.75, 0.75), at(place, 1.4, 1.15), number + 4, time, "basket");

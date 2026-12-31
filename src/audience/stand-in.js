@@ -68,7 +68,7 @@ const storesNow = () => Object.fromEntries(Object.keys(STORES).map((thing) => [t
 // ---------- Choosing an answer ----------
 
 const answersTo = (scene) =>
-  (scene?.opts || []).filter((option) => !option.asking && (!option.ok || option.ok()));
+  (scene?.opts || []).filter((option) => !option.asking && !option.only && (!option.ok || option.ok()));
 
 // Walks through the answers one after another. `path` is the number of each answer.
 function walk(scene, path, each) {

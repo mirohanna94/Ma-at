@@ -138,6 +138,7 @@ function tryEarly(faction) {
       },
       {
         t: "Send every guard home, and put the Medjay at my door.",
+        unlike: "very brave",
         f: () => {
           bringTheMedjay();
           deedPullsKing("doublesTheGuard");

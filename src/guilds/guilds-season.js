@@ -8,6 +8,7 @@ import {
   growsBackTo,
   yearlyOf,
 } from "./guilds.js";
+import { sailsAreFine } from "./benefits.js";
 import { keepersPassSeason, merchantsComeHome, templesArePainted } from "./year.js";
 import { bareWallsAreCarved } from "./great-works.js";
 import { honeyIsGivenOut } from "./farm-goods.js";
@@ -69,6 +70,7 @@ export function guildsPassSeason() {
     guildsPassYear();
   }
   peopleLeave();
+  sailsChange();
   templesArePainted();
   bareWallsAreCarved();
   keepersPassSeason();
@@ -77,6 +79,16 @@ export function guildsPassSeason() {
   cityWorkEnds();
   nobodyStaysForNothing();
   somebodyWantsASchool();
+}
+
+// Everybody on the river gets new sails once there are weavers, and has to patch them again when the guild is gone.
+function sailsChange() {
+  const store = guildStore();
+  const fine = sailsAreFine();
+  if (fine !== !!store.sails) {
+    store.sails = fine ? 1 : 0;
+    note(GUILD_NOTES[fine ? "newSails" : "oldSails"], fine ? "good" : "bad");
+  }
 }
 
 function schoolsPassSeason() {

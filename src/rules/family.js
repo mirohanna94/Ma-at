@@ -247,6 +247,7 @@ export function births() {
           },
           {
             t: "I’m needed in the hall.",
+            unlike: "very gentle",
             f: () => {
               shiftLoyalty("family", -14);
               recordDeed("scorn");

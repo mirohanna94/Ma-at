@@ -75,12 +75,15 @@ function measure(body) {
       const lower = away(joints[hand], joints[forearm]);
       const bends = cross(upper, lower);
       const letter = side ? "L" : "R";
+      const middle = away(grip[`at${letter}`], joints[hand]);
+      const out = cross(grip[`axis${letter}`], middle).map((one) => (side ? -one : one));
       return {
+        palm: out.map((one) => one / long(out)),
         upper: long(upper),
         lower: long(lower),
         upperRest: restFrame(upper, bends),
         lowerRest: restFrame(lower, bends),
-        grip: away(grip[`at${letter}`], joints[hand]),
+        grip: middle,
         axis: grip[`axis${letter}`],
       };
     });
@@ -238,6 +241,14 @@ const NOT_GRIPPED = [
   "carriedStone",
   "plank",
   "seedBag",
+  "thread",
+  "cord",
+  "threadBall",
+  "spindle",
+  "goldBead",
+  "flaxPulled",
+  "rubbingStone",
+  "poundingStone",
   "copperPlate",
   "copperPiece",
   "foldedCloth",
@@ -246,9 +257,14 @@ const NOT_GRIPPED = [
   "workedStone",
   "grindstone",
 ];
+// How far the hand stays open around something thicker than a handle. 0 is a closed fist.
+const AROUND = { handStone: 0.42, emptyPalm: 0.42 };
+// How far from its middle something can be taken hold of, if it is long, or is held at its end.
+const GRIP_LONG = { longPole: 0.8, beater: 0.05 };
 const ACROSS = { x: 1, y: 0, z: 0 };
 const RELAXED = 0.35; // how far a hand that hangs is open
 let gripShare = 0; // from 0, too far away to hold on, to 1
+let gripOpen = 0;
 let gripThumb = 1; // on which side the thumb is, as in poses.js
 
 // The way the thing lies that the hand holds, or null.
@@ -267,9 +283,10 @@ function gripOf(pose, hand, side) {
     const z = hand.z - at.z;
     const along = (x * way.x + y * way.y + z * way.z) / size;
     const beside = Math.sqrt(Math.max(0, x * x + y * y + z * z - along * along));
-    if (Math.abs(along) < (name === "longPole" ? 0.8 : 0.2) && beside < nearest) {
+    if (Math.abs(along) < (GRIP_LONG[name] ?? 0.2) && beside < nearest) {
       nearest = beside;
       found = way;
+      gripOpen = AROUND[name] ?? 0;
       gripThumb = way === ACROSS ? (side ? -1 : 1) : thumb;
       gripShare = 1 - smooth((beside - 0.02) / 0.05);
     }
@@ -301,7 +318,9 @@ function poseArm(pose, side, body, fromRecording) {
 
     const grip = gripOf(pose, target, side);
     // Nobody holds their fingers spread, least of all with folded arms.
-    const closed = pose.fists ? 1 : Math.max(grip ? gripShare : 0, 0.35 + pose.elbowsOut * 0.35);
+    const closed = pose.fists
+      ? 1
+      : Math.max(grip ? gripShare * (1 - gripOpen) : 0, 0.35 + pose.elbowsOut * 0.35);
     open[side] *= 1 - closed * (1 - fromRecording);
     let wristX = toX;
     let wristY = toY;
@@ -385,6 +404,14 @@ function readRecordings(pose, body) {
   for (let i = 0; i < 3; i++) {
     hips[i] *= size;
   }
+}
+
+/** Where something lies in the palm of the body that was posed last: `out` is how far it is from the middle of the fist. */
+export function inPalm(at, side, bodyName, out) {
+  const { grip, palm } = measure(bodyName).arms[side];
+  const hand = ARMS[side][3];
+  turnVector(v, 0, turns, hand * 4, ...grip.map((one, i) => one + palm[i] * out * METRES));
+  return at.set(...v.map((one, i) => (places[hand * 3 + i] + one) * BODY_SCALE));
 }
 
 /** Fills `turns`, `places` and `open` for one person. */

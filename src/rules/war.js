@@ -470,6 +470,7 @@ function armyReturns(army, won, fallen) {
       opts: [
         {
           t: "Say their names to me.",
+          unlike: "very guarded, very harsh",
           f: () => {
             recordDeed("names", 1);
             comeBackLater("a-sister-came", 3);
@@ -482,6 +483,7 @@ function armyReturns(army, won, fallen) {
         },
         {
           t: "Carve it on the wall as a victory.",
+          unlike: "very open",
           f: () => {
             recordDeed("lie");
             comeBackLater("somebody-reads-the-wall", [1, 2]);
@@ -572,6 +574,7 @@ function attackDecided(faction, won) {
       opts: [
         {
           t: "Have them killed.",
+          unlike: "gentle",
           f: () => {
             recordDeed(faction === "family" ? "blood" : "kill");
             FACTIONS.forEach((faction3) => shiftLoyalty(faction3, faction3 === faction ? -6 : 7));
@@ -585,6 +588,7 @@ function attackDecided(faction, won) {
         },
         {
           t: "Send them away, alive.",
+          unlike: "very harsh",
           f: () => {
             recordDeed("mercy", 1);
             faction2.amb = 0.85;
@@ -598,6 +602,7 @@ function attackDecided(faction, won) {
         },
         {
           t: "Lift them up. Ask them why.",
+          unlike: "very harsh",
           f: () => {
             recordDeed("mercy", 1);
             const won2 = random() < 0.55;

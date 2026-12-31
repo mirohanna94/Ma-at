@@ -1,5 +1,6 @@
 // What the scribes can find out. `n` is on the stone, `about` goes in a sentence, and `gives` is what it changes. The first
-// four can also be found by the House of Life (src/rules/learning.js), which looks for whatever it feels like.
+// four can also be found by the House of Life (src/rules/learning.js), which looks for whatever it feels like. `guild` is the
+// trade that has to be there to be asked (secrets.js).
 export const FINDINGS = {
   sieve: {
     n: "A finer flour sieve",
@@ -12,6 +13,7 @@ export const FINDINGS = {
       "It’s linen, Pharaoh, pulled tight over a hoop, and you have to shake it twice. I ate a whole loaf on the way here to be sure, and I didn’t hear anything.",
   },
   canal: {
+    guild: "builders",
     n: "A better sluice gate",
     about: "sluice gates",
     gives: "Canals hold through bad floods",
@@ -22,6 +24,7 @@ export const FINDINGS = {
       "The old gates open against the water, Pharaoh, and ours lets the water push it shut. We’ve all been looking at it for a thousand years, and it took a girl of eleven to ask why it opened that way.",
   },
   bow: {
+    guild: "soldiers",
     n: "A stronger bow",
     about: "strong bows",
     gives: "The army fights better",
@@ -32,6 +35,7 @@ export const FINDINGS = {
       "It’s horn and wood and glue, Pharaoh, all bent the wrong way, and then you leave it alone for a year, which was the hard part. One of my scribes has shot it through a door. It was his own door.",
   },
   press: {
+    guild: "winemakers",
     n: "A new wine press",
     about: "wine presses",
     gives: "More wine from each harvest",
@@ -41,6 +45,7 @@ export const FINDINGS = {
       "It’s a bag, Pharaoh, with a stick at each end, and you twist it. That’s all it is. We’ve been standing in tubs since the pyramids, and it’s a bag.",
   },
   resin: {
+    guild: "winemakers",
     n: "Resin in the wine jars",
     about: "keeping wine",
     gives: "Wine keeps twice as long before it turns to vinegar",
@@ -50,7 +55,19 @@ export const FINDINGS = {
     found:
       "It’s the inside of the jar, Pharaoh, and not the wine. If you wipe it with resin first, the air can’t get through the clay. It gives the wine a taste of trees, and by the third cup you like it.",
   },
+  shedeh: {
+    guild: "winemakers",
+    n: "Shedeh, a wine for the gods",
+    about: "cooking wine",
+    gives: "Caravans and ships give a quarter more for your wine",
+    ask: "What was in the jars that only the gods used to get.",
+    begins:
+      "Shedeh, Pharaoh? I’ve seen the word on old jars, and I’ve seen it in love songs, where the girl’s voice is always supposed to be like it. Nobody has written down what it is. The winemakers went very quiet when I asked them, so I think that somebody’s grandmother knew.",
+    found:
+      "It’s red wine, Pharaoh, and you strain it and warm it over a fire, and then you strain it again and warm it again, and you mustn’t ever let it boil. The master of the winemakers cried when I read it out to him. He said that his family had been boiling it for a hundred years.",
+  },
   furnace: {
+    guild: "smiths",
     n: "A furnace that burns less",
     about: "furnaces",
     gives: "Furnaces burn half as much acacia, and a guild of smiths needs half as much copper and wood",
@@ -71,6 +88,7 @@ export const FINDINGS = {
       "You build the floor on little legs, Pharaoh, so that the air goes underneath, and you put a stone collar round each leg, because a mouse can’t climb over it. We watched one try all night. I felt sorry for it in the end.",
   },
   cures: {
+    guild: "physicians",
     n: "A book of cures",
     about: "cures",
     gives: "Fewer people die of any sickness, and physicians do better work",
@@ -94,6 +112,8 @@ export const FOUND = {
       text: "We’ll write it down, Pharaoh, and anybody who can read can have it after that. As long as I’ve got scribes, they’ll copy a scroll before it wears out. The only thing that I’m afraid of is a fire, so I’d keep a second copy in some other city.",
     },
   ],
+  stopped:
+    "The scribes have stopped working on {about}, because there’s no guild of {trade} left that they can ask.",
   nothing: "Let them read whatever they like for now.",
   nothingAnswer: "They’ll be very happy, Pharaoh, and completely useless. I’ll come and ask you again.",
   note: "The scribes’ guild has found something out: {what}.",
