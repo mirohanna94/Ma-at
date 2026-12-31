@@ -45,6 +45,7 @@ import {
 } from "./teaching.js";
 import { GUILD_NOTES } from "./text.js";
 import { tradeFor } from "./trades.js";
+import { regaliaPassesSeason } from "../regalia/season.js";
 import { note, queueScene } from "../rules/chronicle.js";
 import { cityCrews, crewsFeel, inAList, MARCHING } from "../rules/city-crews.js";
 import { doDeed } from "../rules/feelings.js";
@@ -79,6 +80,7 @@ export function guildsPassSeason() {
   writingPassesSeason();
   borderPassesSeason();
   cityWorkEnds();
+  regaliaPassesSeason();
   nobodyStaysForNothing();
   somebodyWantsASchool();
 }

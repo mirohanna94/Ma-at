@@ -4,6 +4,8 @@ import { inTheGiftRoom, inYourCorner } from "../palace/gifts.js";
 import { inTheirRoom, inviteOption, withNames } from "../palace/lodgers.js";
 import { GIFTS, inRoom, lastHere, LODGERS, roomOf } from "../palace/store.js";
 import { EMPTY, PEOPLE, PLACES } from "../palace/text.js";
+import { crowns } from "../regalia/store.js";
+import { ROOM } from "../regalia/text.js";
 import { ordersGiven } from "../rules/changed-orders.js";
 import { canTalkTo, servantName, talkToServant } from "../rules/staff.js";
 import { SECOND_WIFE } from "../marriage/second-wife.js";
@@ -83,6 +85,7 @@ const ENTER = {
         ? [{ t: `Send for ${spymasterName()}, your spymaster.`, f: () => sitWith("eyes") }]
         : []),
       ...inviteOption(),
+      ...(crowns().length ? [{ t: ROOM.look, go: "crowns", f: () => null }] : []),
       ...(state.out ? [] : [{ t: "Slip out of the palace tonight.", go: "night", f: () => null }]),
     ]),
 

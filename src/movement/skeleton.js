@@ -89,6 +89,12 @@ export function dressedAs(costume, draw) {
   withSkin(costume.skin, draw);
   clothes = null;
 }
+/** Whoever is drawn meanwhile has this on the head: "blueCrown", or nothing. */
+export function crowned(head, draw) {
+  clothes = head ? { head } : null;
+  draw();
+  clothes = null;
+}
 export function withSkin(colour, draw) {
   shade = colour;
   draw();

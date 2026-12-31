@@ -12,6 +12,7 @@ import { makeRoomForMonuments } from "./monuments.js";
 import { buildOldTemple } from "./old-temple.js";
 import { buildIsland } from "./island.js";
 import { buildPalace, buildPalaceQuay } from "./palace.js";
+import { buildRoyalColour } from "./royal-colour.js";
 import { buildBlownSand } from "./blown-sand.js";
 import { buildBodies } from "./people-bodies.js";
 import { peopleFiles, templePicture } from "./people-files.js";
@@ -68,6 +69,7 @@ export function buildWorld() {
   buildGroundLights();
   buildBlownSand();
   buildPalaceQuay();
+  buildRoyalColour();
   buildBoats();
   buildFerries();
   buildLivingLand();

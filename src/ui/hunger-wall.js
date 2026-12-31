@@ -151,6 +151,13 @@ export async function shareOutHunger(scene) {
       buy.onclick = () => close(scene.buy);
       choices.append(buy);
     }
+    if (scene.crowns?.ok()) {
+      const melt = make("button", "decide lk", scene.crowns.t);
+      melt.type = "button";
+      melt.append(make("small", "", inUnits(scene.crowns.sub)));
+      melt.onclick = () => close(scene.crowns.f);
+      choices.append(melt);
+    }
 
     const stone = make("div", "t");
     const page = make("div", "p");

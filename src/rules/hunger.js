@@ -28,6 +28,7 @@ import { peopleDie } from "./deaths.js";
 import { doDeed } from "./feelings.js";
 import { comeBackLater } from "./later.js";
 import { withQuestions } from "./questions.js";
+import { crownsForGrain } from "../regalia/scenes.js";
 import { state } from "./state.js";
 
 // Ships from the coast cost 4 gold for up to 12 grain, and 1 more for every 3 grain past that.
@@ -190,6 +191,7 @@ export function askWhoGoesHungry(missing) {
     ok: canBuy,
     f: () => buyGrain(price),
   };
+  const crowns = crownsForGrain(price, buyGrain);
   queueScene({
     kind: "hunger",
     who: "vizier",
@@ -205,6 +207,7 @@ export function askWhoGoesHungry(missing) {
     words: { GIVING_BACK, FULL, TOO_MANY },
     take: (taken) => takeGrain(taken, missing),
     buy: ships.f,
+    crowns,
     // The same choice without the wall, all from one group, for the games that play themselves in tools/.
     opts: [
       ...GROUPS.filter((group) => group !== "palace").map((group) => ({
@@ -212,6 +215,7 @@ export function askWhoGoesHungry(missing) {
         f: () => takeGrain({ [group]: 1 }, missing),
       })),
       ...(canBuy() ? [ships] : []),
+      ...(crowns ? [crowns] : []),
     ],
   });
   if (state.king.oath === "giver") {

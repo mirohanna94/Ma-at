@@ -16,6 +16,7 @@ import "../events/house-of-life.js";
 import "../events/later-hunger.js";
 import "../audience/sent-away.js";
 import { growingTownsPassSeason, settlersWork } from "../growing-towns/season.js";
+import "../regalia/scenes.js";
 import { settlementsSendSomebody } from "../events/settlement-visitors.js";
 import { drawEvent } from "../events/events.js";
 import { edfuPassesSeason } from "../events/hathor.js";
