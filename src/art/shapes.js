@@ -129,6 +129,7 @@ export function loadModels() {
     felucca: felucca(),
     feluccaTiedUp: feluccaTiedUp(),
     cedarBoat: cedarBoat(),
+    cedarBoatTorn: cedarBoat({ torn: true }),
     cedarBoatTiedUp: cedarBoatTiedUp(),
     cedarBoatRowing: cedarBoatRowing(),
     canoe: reedBoat(),
