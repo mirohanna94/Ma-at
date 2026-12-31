@@ -9,7 +9,7 @@ import { HEAPING, KINDS, placesInRow, SIDES, wallSoFar } from "../art/wall-rows.
 import { clamp, lerp } from "../lib/maths.js";
 import { workerLook } from "./looks.js";
 import { jobPose, walkPose } from "./poses.js";
-import { drawTownsperson } from "./skeleton.js";
+import { drawWorker } from "./skeleton.js";
 
 const HEAP = { along: 4, deep: 3, high: 4 };
 const IN_HEAP = HEAP.along * HEAP.deep * HEAP.high;
@@ -65,7 +65,7 @@ function drawHere(site, person, pose, number) {
   stamp.rotation.set(0, turn + person.turn, 0);
   stamp.scale.setScalar(size * look.size);
   stamp.updateMatrix();
-  drawTownsperson(stamp.matrix, pose, look);
+  drawWorker(stamp.matrix, pose, look);
 }
 
 const walking = ({ walked }, { size, time }, load) => walkPose(walked / (STRIDE * size), 1, load, time * 3);

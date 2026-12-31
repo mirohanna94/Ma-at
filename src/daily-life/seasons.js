@@ -15,6 +15,7 @@ import { circleAround, drawBird, flies } from "../movement/bird-flight.js";
 import { childLook, manLook, womanLook } from "../movement/looks.js";
 import { workAt } from "../movement/river-clock.js";
 import { drawAtWork, drawWalking, goBetween, peopleShow, standingHeight } from "../movement/river-people.js";
+import { awake } from "../movement/skeleton.js";
 import { animateBoatFight } from "./boat-fight.js";
 import { placeFor } from "./places.js";
 import { animateWrestling } from "./wrestling.js";
@@ -144,7 +145,7 @@ function drawFeast(place, time, number, month) {
   });
 }
 
-export function animateSeason(index, time, number, keptClear) {
+export function animateSeason(index, time, number, keptClear, lateTime = time) {
   const { x } = cityModels[index];
   const { season, month } = workAt(x);
   if (season === FLOOD) {
@@ -153,7 +154,8 @@ export function animateSeason(index, time, number, keptClear) {
       drawScene(place, () => animateWrestling(place, index, time, number));
     }
     if (peopleShow(x, 7)) {
-      animateBoatFight(index, time);
+      // The fishermen are out at night too.
+      awake(() => animateBoatFight(index, lateTime));
     }
   } else if (season === SOWING) {
     animateBirds(index, time, number);

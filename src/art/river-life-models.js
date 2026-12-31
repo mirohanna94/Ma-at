@@ -553,6 +553,11 @@ export function putThing(name, x, y, z, turn = 0, size = 1, tilt = 0, lean = 0) 
 export const putInPlace = (name, x, y, z, turn = 0, size = 1, tilt = 0, lean = 0) =>
   put(name, { x, y, z, size: 1 }, turn, size, tilt, lean);
 
+// At night people put down what they carry, and fires shine (src/movement/going-home.js). This finds how far down something
+// is by now.
+let whoPutsDown = null;
+export const lowerThings = (find) => (whoPutsDown = find);
+
 function put(name, spot, turn, size, tilt, lean) {
   if (TAME[name]) {
     putTame(name, spot.x, spot.y, spot.z, turn, size * spot.size);
@@ -572,6 +577,10 @@ function put(name, spot, turn, size, tilt, lean) {
     );
   }
   const pool = pools[name];
+  const lowered = whoPutsDown?.(name, spot, size);
+  if (lowered) {
+    spot.y += (lowered.ground - spot.y) * lowered.down;
+  }
   place.position.set(spot.x, spot.y, spot.z);
   place.rotation.set(tilt, turn, lean, "YXZ");
   if (typeof size === "number") {
