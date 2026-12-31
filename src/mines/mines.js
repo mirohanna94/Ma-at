@@ -53,8 +53,10 @@ export function settleMines() {
 }
 
 export const seamOf = (metal) => SEAMS[minesNow().at[metal]] ?? SEAMS[metal === "gold" ? "first" : "copper"];
+export const isThin = (seam) => seam.left / seam.was < THIN;
 const digging = (metal) => minesNow().seams[minesNow().at[metal]];
-export const isDry = (metal) => !!digging(metal)?.dry;
+// Or closed, which is the same to everybody who would dig there (shut-mines.js).
+export const isDry = (metal) => !!(digging(metal)?.dry || digging(metal)?.shut);
 
 // How much of the usual amount the rock still gives.
 export function richness(metal) {
@@ -63,23 +65,25 @@ export function richness(metal) {
     return 1;
   }
   const share = seam.left / seam.was;
-  return seam.dry ? 0 : share < THINNER ? 0.45 : share < THIN ? 0.75 : 1;
+  // Timber holds the roof up, but it doesn't put any gold back in the rock.
+  return isDry(metal) ? 0 : share < THINNER ? 0.45 : share < THIN || seam.props ? 0.75 : 1;
 }
 
 // Takes what has been dug out of the ground. Returns "thin" or "dry" when it becomes that.
 export function digFrom(metal, amount) {
   store();
   const seam = digging(metal);
-  if (!seam || seam.dry || amount <= 0) {
+  if (!seam || isDry(metal) || amount <= 0) {
     return "";
   }
+  seam.pace = amount;
   const before = seam.left / seam.was;
   seam.left = Math.max(0, Math.round((seam.left - amount) * 100) / 100);
   if (!seam.left) {
     seam.dry = state.turn || 1;
     return "dry";
   }
-  return before >= THIN && seam.left / seam.was < THIN ? "thin" : "";
+  return !seam.props && before >= THIN && seam.left / seam.was < THIN ? "thin" : "";
 }
 
 // ---- Looking for another ----
@@ -115,9 +119,11 @@ export function findSeam(metal, where) {
 }
 
 export const openPlaces = (metal) =>
-  Object.keys(minesNow().seams).filter(
-    (id) => minesNow().seams[id].metal === metal && !minesNow().seams[id].dry && id !== minesNow().at[metal],
-  );
+  Object.keys(minesNow().seams).filter((id) => {
+    const seam = minesNow().seams[id];
+    const calledFinished = seam.said && !seam.said.known;
+    return seam.metal === metal && !seam.dry && !calledFinished && id !== minesNow().at[metal];
+  });
 
 // Everybody who digs goes to another place. The huts they lived in stay behind, and so does what the land remembers.
 export function moveMine(metal, id) {

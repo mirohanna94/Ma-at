@@ -63,6 +63,7 @@ export const ACACIA_SHOP = {
   fires: {
     no: ["Reeds and dung", "It costs you nothing"],
     yes: ["Your acacia", "Each metal crew burns {acacia} a season and makes more"],
+    keep: ["What the boats can spare", "The same, but {boats} always stay in the store for a boat"],
   },
 };
 
