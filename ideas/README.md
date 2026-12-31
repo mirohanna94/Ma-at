@@ -62,6 +62,7 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
 
 | [Better cities](better-cities/) | All nine cities rebuilt, by wealth and by trade. They build and grow by themselves | In the game: `src/art/city-buildings.js`, `src/rules/city-growth.js`, `src/movement/angry-city.js` |
 | [Watching the barge](watching-the-barge/) | People come to the docks to see the barge, and the season changes slowly | In the game: `src/movement/barge-watchers.js`, `src/text/on-the-water.js` |
+| [The royal oarsmen](royal-oarsmen/) | Real people row the royal barge, and rest under sail | Built, waiting for a verdict: `src/movement/rowing.js`, `src/movement/barge-crew.js` |
 | [The Sebayt](sebayt/) | A book in the game that says what is real, what is a guess, and what we made up | Approved and in the game, in its plain look |
 | [City gods](city-gods/) | Cities can be won over by another god, and priests can lose them | In the game: `src/gods/` |
 | [Mehen](mehen/) | The snake game, playable | Set aside |

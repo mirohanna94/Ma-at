@@ -528,3 +528,82 @@ export const LOOKS = {
     ],
   }),
 };
+
+// ---- on the royal barge
+// The best rowers of the Two Lands: strong men, all in the same white cloth. On one side of the barge they have blue ribbons and on the other red ones.
+const BLUE_RIBBON = "#3b6490";
+const RED_RIBBON = "#b5442e";
+const BLUE_STRIPES = STRIPES + COLOURS_OF_A_PATTERN;
+const GOLD_STRIPES = STRIPES + COLOURS_OF_A_PATTERN * 3;
+const ROYAL_BLUE = "#2c5cab";
+const ROWERS_HAIR = ["curls", "bob", "curls", "cropped", "bob", "curls"];
+
+function aRower(dice, i) {
+  const him = someone(dice, "man", 0);
+  const hair = ROWERS_HAIR[(i >> 1) % ROWERS_HAIR.length];
+  const ribbon = i % 2 ? RED_RIBBON : BLUE_RIBBON;
+  return makeLook({
+    ...him,
+    build: 0.15 + dice() * 0.5,
+    linen: 0.96,
+    style: dice() < 0.3 ? STUBBLE : 0,
+    wears: [
+      ...(hair === "cropped" ? [] : [[hair, him.hair, hair === "curls" ? 1 : 0]]),
+      ["ribbon", ribbon],
+      ["loincloth", "#ffffff", PLAIN],
+    ],
+  });
+}
+
+let onTheBarge = null;
+export function bargeLooks() {
+  if (!onTheBarge) {
+    const dice = diceFrom(97);
+    const royal = { skin: "#9c5530", linen: 1, build: 0.05 };
+    onTheBarge = {
+      rowers: Array.from({ length: 12 }, (_, i) => aRower(dice, i)),
+      caller: makeLook({
+        body: "man",
+        skin: "#935031",
+        build: 0.55,
+        style: SHAVED,
+        wears: [
+          ["longkilt", "#ffffff", HEM],
+          ["sash", RED_RIBBON],
+          ["collar", "#ffffff", 0],
+        ],
+      }),
+      steersman: makeLook({
+        body: "man",
+        skin: "#5e3421",
+        build: 0.2,
+        style: GREY_SKIN + STUBBLE,
+        wears: [
+          ["curls", GREY, 1],
+          ["kilt", "#ffffff", HEM + COLOURS_OF_A_PATTERN],
+          ["sash", BLUE_RIBBON],
+        ],
+      }),
+      king: makeLook({
+        ...royal,
+        body: "man",
+        wears: [
+          ["longcloth", ROYAL_BLUE, GOLD_STRIPES],
+          ["collar", "#ffffff", 0],
+          ["longkilt", "#ffffff", BLUE_STRIPES],
+        ],
+      }),
+      queen: makeLook({
+        ...royal,
+        body: "woman",
+        style: SHAVED,
+        wears: [
+          ["headcloth", ROYAL_BLUE, GOLD_STRIPES],
+          ["collar", "#ffffff", 0],
+          ["dress", "#ffffff", PLAIN],
+        ],
+      }),
+    };
+  }
+  return onTheBarge;
+}

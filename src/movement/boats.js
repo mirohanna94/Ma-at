@@ -4,13 +4,13 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { CARGO_DECK } from "../art/sailing-boats.js";
 import { addMesh, models, paintedMaterial } from "../art/shapes.js";
 import { citySpot, oldCitySpot } from "../art/spots.js";
-import { boatHeight } from "../art/water.js";
+import { boatHeight, waterSurface } from "../art/water.js";
 import { clamp } from "../lib/maths.js";
 import { PALACE_QUAY_X, RIVER_END, riverZ, VIEW_MAX_X, VIEW_MIN_X } from "../map/geography.js";
 import { noteBoat, noteHull } from "./boats-afloat.js";
 import { bargeZ } from "./noticing.js";
 import { createBarge } from "./barge.js";
-import { viewGoal } from "./camera.js";
+import { reachOfView, view, viewGoal } from "./camera.js";
 import { drawOars } from "./metal-boats.js";
 import { mayGoOn } from "./river-shows.js";
 import { bargeSails, headingOf, hullSize, passes, sail } from "./river-traffic.js";
@@ -97,10 +97,18 @@ export function animateBarge(seconds) {
     barge.snap(spot.x, spot.z > riverZ(spot.x) ? 1 : -1);
   }
   if (followingBarge) {
-    viewGoal.x = clamp(barge.st.x + (barge.st.v || 0) / 6 + barge.st.dir * 0.6, VIEW_MIN_X, VIEW_MAX_X);
+    viewGoal.x = clamp(barge.st.steady + barge.st.steadyV / 6 + barge.st.dir * 0.6, VIEW_MIN_X, VIEW_MAX_X);
     viewGoal.z = 0;
   }
 }
+
+/** Everybody on board. Has to be called while the crowd is being drawn, and after the barge has moved. */
+export function drawBargeCrew() {
+  if (Math.abs(barge.st.x - view.x) < reachOfView() + 3) {
+    barge.crew.draw(Boolean(state.king?.f));
+  }
+}
+export const drawOarWater = () => barge.crew.drawWater(waterSurface());
 
 export function animateArmyBoats(seconds, time) {
   const game = state;
