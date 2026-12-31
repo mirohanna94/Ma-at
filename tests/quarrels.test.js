@@ -186,3 +186,20 @@ test("she has him by the ear, and both of them bow", () => {
   at(carried, rises + 1.2);
   ["seller", "boy"].forEach((name, i) => assert.ok(person(carried, name).head.y > low[i] + 0.08, name));
 });
+
+for (const [name, stage] of Object.entries(stages)) {
+  test(`${name}: when it is over they stay where they are, so that they find their way home at night`, () => {
+    const spots = [stage.lasts, stage.lasts + 20, stage.lasts + 60].map((second) => {
+      at(stage, second);
+      return Object.values(stage.actors).map(
+        ({
+          person: {
+            at: { elements },
+          },
+        }) => [elements[12], elements[14]].map((far) => far.toFixed(3)).join(),
+      );
+    });
+    assert.deepEqual(spots[1], spots[0]);
+    assert.deepEqual(spots[2], spots[0]);
+  });
+}

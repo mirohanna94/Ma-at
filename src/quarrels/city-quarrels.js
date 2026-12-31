@@ -10,6 +10,7 @@ import { clamp } from "../lib/maths.js";
 import { unevenness } from "../map/land-spots.js";
 import { calm } from "../movement/calm.js";
 import { peopleShow, reachOfView, view } from "../movement/camera.js";
+import { night } from "../movement/night-clock.js";
 import { LOOKS, childLook, manLook, widowLook, womanLook } from "../movement/looks.js";
 import { state } from "../rules/state.js";
 import { drawStage } from "./draw.js";
@@ -143,12 +144,15 @@ function quarrelOf(index, place, time, fights) {
   } else {
     // Nobody comes too late for it: it waits until somebody looks.
     const seen = view.d < NEAR && Math.abs(place.x - view.x) < Math.max(3, reachOfView() * 0.9);
-    const may = seen && calm.value < 0.1;
+    const may = seen && calm.value < 0.1 && !night.is;
     quarrel.waits += may ? passed : 0;
     quarrel.going = may && quarrel.waits > WAITS;
   }
   return quarrel;
 }
+
+// Night doesn't stop them once they have begun. Before and after, they go home like everybody else.
+const isPlaying = ({ going, second, stage }) => going && second < stage.lasts;
 
 export function animateQuarrels(index, time, keptClear) {
   const { dead, held, stage: revolt } = state.cities[index];
@@ -174,7 +178,7 @@ export function animateQuarrels(index, time, keptClear) {
     return;
   }
   const quarrel = quarrelOf(index, place, time, fights);
-  drawScene(place, () => drawStage(quarrel.stage, place, quarrel.second, quarrel.clock));
+  drawScene(place, () => drawStage(quarrel.stage, place, quarrel.second, quarrel.clock, isPlaying(quarrel)));
 }
 
 /** For films and test copies: the quarrel in a city, whose `second` and `speed` may be changed. */

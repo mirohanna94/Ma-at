@@ -435,6 +435,8 @@ export function procession({ looks, ways }) {
   Object.assign(stage, {
     now,
     shrine,
+    // They never leave the god alone, not even at night.
+    staysUp: ["front", "behind", "priest"],
     holds: {},
     props: [
       { prop: fig, seen: [-1, Infinity] },

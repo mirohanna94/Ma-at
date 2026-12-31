@@ -3,7 +3,7 @@ import { putThing } from "../art/river-life-models.js";
 import { unevenness } from "../map/land-spots.js";
 import { drawKeyedPerson } from "../movement/keyed-people.js";
 import { standingHeight } from "../movement/river-people.js";
-import { roomForMore } from "../movement/skeleton.js";
+import { awake, roomForMore } from "../movement/skeleton.js";
 import { TAU } from "../lib/maths.js";
 import { stageAt } from "./acting.js";
 
@@ -20,8 +20,11 @@ function dust(put, x, z, since, size) {
   }
 }
 
-/** `place` is the middle of the scene on the land, and `clock` goes on even when nothing happens. */
-export function drawStage(stage, place, second, clock) {
+/**
+ * `place` is the middle of the scene on the land, and `clock` goes on even when nothing happens. At night only those who are
+ * in the middle of it stay up, and those who watch over something (`stage.staysUp`).
+ */
+export function drawStage(stage, place, second, clock, isPlaying = true) {
   stage.now.second = second;
   stageAt(stage, second, clock);
   const ground = (x, z) => standingHeight(place.x + x, place.z + z) - 0.02;
@@ -43,13 +46,16 @@ export function drawStage(stage, place, second, clock) {
     elements[13] = y + standingHeight(place.x + x, place.z + z);
     elements[14] = place.z + z;
     const thing = stage.holds[name]?.(second);
-    drawKeyedPerson(person, clock * 3, (pose, hold) => {
-      if (thing) {
-        const { x: atX, y: atY, z: atZ } = person.hands[1];
-        const { x: wayX, y: wayY, z: wayZ } = actor.stick.local;
-        hold(thing, atX, atY, atZ, wayX, wayY, wayZ);
-      }
-    });
+    const draw = isPlaying || stage.staysUp?.includes(name) ? awake : (theirs) => theirs();
+    draw(() =>
+      drawKeyedPerson(person, clock * 3, (pose, hold) => {
+        if (thing) {
+          const { x: atX, y: atY, z: atZ } = person.hands[1];
+          const { x: wayX, y: wayY, z: wayZ } = actor.stick.local;
+          hold(thing, atX, atY, atZ, wayX, wayY, wayZ);
+        }
+      }),
+    );
     whole.forEach((number, i) => (elements[i] = number));
   }
   for (const { prop, seen } of stage.props) {
