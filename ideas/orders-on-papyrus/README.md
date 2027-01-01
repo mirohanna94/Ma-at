@@ -26,6 +26,14 @@ give are always the same, so nothing gives away whether you're right.
   you've shamed somebody who did nothing. Then you decide.
 - **Execute with no trial:** it frightens the court, and only months later do you hear whether you were right.
 
+## Making it less cluttered (proposed, 2027-01-01)
+
+Yousef asked for the work page to be less cluttered, and for ideas. None of these is built or approved.
+
+1. Only work that somebody does is written out. The rest is one quiet line of names, and touching a name opens it.
+2. Icons and numbers in place of sentences, as on the tablet at the top. The words come when you touch a place.
+3. The vizier's page first: what changes this season in a few lines, to seal at once. The scrolls open only to change something.
+
 ## Why
 
 Yousef said that the stones look like a menu in disguise, that the etching at the top of them doesn't look good, and that

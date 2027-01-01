@@ -27,7 +27,8 @@ The top corner of the screen is a scribe's whitewashed writing board with five t
 
 ## The bar at the bottom
 
-Asked for on 2027-01-01: make it look better, and let it go away and come back with a click. It is now a slab of sandstone with
-the steps cut in it, and the next one painted red. An arrow on top puts it away, and a small “What next?” stone brings it back.
+Asked for on 2027-01-01: make it look better, and let it go away and come back with a click. It was a slab of
+sandstone first. Then Yousef asked for a finer look for both, so it is now the same whitewashed board as the tablet, with the next
+step in red ink. An arrow on top puts it away, and a small “What next?” board brings it back.
 A computer remembers how it was left. On a phone it starts put away. The “Your Egypt” box, zoomed out, also stays closed until
-you press its stone. Both are in `src/ui/what-next.js`.
+you press its name. Both are in `src/ui/what-next.js`.
