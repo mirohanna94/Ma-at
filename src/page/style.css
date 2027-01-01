@@ -5785,14 +5785,15 @@ canvas.signs {
   height: auto;
 }
 #res {
-  --icon: 40px;
-  --hand: 172px;
+  --icon: 24px;
+  --hand: 104px;
   position: relative;
   display: flex;
   flex: none;
-  padding: 9px 17px 11px 15px;
+  align-self: flex-start;
+  padding: 3px 10px 5px 9px;
   background: url("./images/tablet-long.webp") 0 0 / 100% 100%;
-  filter: drop-shadow(0 1px 0 #7d6844) drop-shadow(0 2px 0 #5f4b2c) drop-shadow(0 5px 5px #3a220a80);
+  filter: drop-shadow(0 1px 0 #6e5a38) drop-shadow(0 2px 3px #3a220a80);
 }
 .written,
 .choice {
@@ -5806,16 +5807,16 @@ canvas.signs {
   cursor: pointer;
 }
 .written {
-  width: 80px;
-  height: 70px;
+  width: 78px;
+  height: 30px;
 }
 .written + .written::before {
   content: "";
   position: absolute;
   left: 0;
-  top: 7px;
-  bottom: 5px;
-  width: 1.5px;
+  top: 4px;
+  bottom: 3px;
+  width: 1px;
   background: linear-gradient(#a3341c00, #a3341c88 12%, #a3341c66 55%, #a3341c99 80%, #a3341c00);
   rotate: 0.8deg;
 }
@@ -5828,6 +5829,9 @@ canvas.signs {
 .written .ink {
   position: absolute;
   inset: 0;
+  flex-direction: row;
+  justify-content: center;
+  gap: 5px;
 }
 .ink > .goods {
   width: var(--icon);
@@ -5839,12 +5843,12 @@ canvas.signs {
   line-height: 1.1;
 }
 .ink b {
-  font-size: 21px;
+  font-size: 17px;
   font-weight: 700;
 }
 .ink p .goods {
-  width: 17px;
-  margin-left: 3px;
+  width: 12px;
+  margin-left: 2px;
 }
 .ink.low b {
   color: #b3260e;
@@ -5860,9 +5864,9 @@ canvas.signs {
 .written[aria-expanded="true"] .ink::after {
   content: "";
   position: absolute;
-  bottom: -1px;
-  width: 62%;
-  height: 2.5px;
+  bottom: 0;
+  width: 70%;
+  height: 2px;
   border-radius: 2px;
   background: #a3341c;
   rotate: -1deg;
@@ -5871,7 +5875,7 @@ canvas.signs {
 .says {
   position: absolute;
   z-index: 5;
-  top: calc(100% + 15px);
+  top: calc(100% + 8px);
   right: 0;
   width: max-content;
   max-width: 300px;
@@ -5904,11 +5908,11 @@ canvas.signs {
 /* the scribe washes it and writes it again */
 .wet {
   position: absolute;
-  top: 9px;
-  bottom: 11px;
+  top: 4px;
+  bottom: 6px;
   border-radius: 44% 52% 46% 56% / 38% 46% 40% 50%;
   background: #8a725066;
-  filter: blur(7px);
+  filter: blur(4px);
   mix-blend-mode: multiply;
   opacity: 0;
   pointer-events: none;
@@ -5964,6 +5968,12 @@ canvas.signs {
   gap: 10px 4px;
   padding-top: 9px;
 }
+.choice .ink {
+  --icon: 40px;
+}
+.choice .ink b {
+  font-size: 20px;
+}
 .choice small {
   display: block;
   text-align: center;
@@ -5979,23 +5989,30 @@ canvas.signs {
 }
 @media (max-width: 760px) {
   #res {
-    --icon: 25px;
-    --hand: 112px;
-    padding: 6px 8px 8px 7px;
+    --icon: 19px;
+    --hand: 84px;
+    padding: 3px 6px 5px;
   }
   #who {
     flex: 0 1 auto;
     min-width: 0;
   }
   .written {
-    width: 37px;
-    height: 45px;
+    width: 35px;
+    height: 34px;
+  }
+  .written .ink {
+    flex-direction: column;
+    gap: 0;
+  }
+  .written .ink p {
+    margin: 0;
   }
   .ink b {
-    font-size: 13.5px;
+    font-size: 12px;
   }
   .ink p .goods {
-    width: 11px;
+    width: 9px;
     margin-left: 1px;
   }
   .choice .ink {

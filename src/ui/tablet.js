@@ -231,12 +231,17 @@ function holding(what) {
 async function wash(places) {
   const [first, last] = [middleOf(places[0]), middleOf(places.at(-1))];
   const wide = cellAt(places[0]).offsetWidth / 2;
+  const tall = cellAt(places[0]).offsetHeight;
   const [from, to] = [first.x - wide * 0.7, last.x + wide * 0.7];
   const time = places.length > 1 ? WASH : 480;
   const hand = holding("cloth");
   const rubs = places.length > 1 ? 5 : 2;
   const over = Array.from({ length: rubs * 2 + 1 }, (_, i) => ({
-    transform: at(from + ((to - from) * i) / (rubs * 2), first.y + (i % 2 ? 15 : -11), i % 2 ? 4 : -4),
+    transform: at(
+      from + ((to - from) * i) / (rubs * 2),
+      first.y + (i % 2 ? 0.2 : -0.16) * tall,
+      i % 2 ? 4 : -4,
+    ),
     offset: 0.18 + (0.64 * i) / (rubs * 2),
     easing: "ease-in-out",
   }));
@@ -285,23 +290,37 @@ async function wash(places) {
 async function write(places) {
   const hand = holding("pen");
   const spots = places.map(middleOf);
+  const cell = cellAt(places[0]);
+  const inARow = cell.offsetWidth > cell.offsetHeight * 1.5; // the number is beside the picture, or under it
   const time = COMES * 2 + places.length * WRITES;
   const steps = [{ transform: at(spots[0].x - 10, ABOVE, 6), easing: "ease-out", offset: 0 }];
   spots.forEach(({ x, y }, index) => {
     const start = COMES + index * WRITES;
-    // A few strokes for the picture, and then along the number.
-    [
-      [-12, -16, 0],
-      [10, -9, 0.14],
-      [-9, -3, 0.28],
-      [9, 2, 0.42],
-      [-15, 21, 0.54],
-      [-5, 17, 0.64],
-      [5, 23, 0.76],
-      [15, 18, 0.88],
-    ].forEach(([across, down, part]) =>
+    // A few strokes for the picture, and then along the number. In parts of the cell, from its middle.
+    const strokes = inARow
+      ? [
+          [-0.36, -0.2, 0],
+          [-0.18, -0.1, 0.14],
+          [-0.34, 0.06, 0.28],
+          [-0.2, 0.2, 0.42],
+          [0, 0.12, 0.54],
+          [0.1, 0.02, 0.64],
+          [0.2, 0.14, 0.76],
+          [0.34, 0.04, 0.88],
+        ]
+      : [
+          [-0.15, -0.23, 0],
+          [0.13, -0.13, 0.14],
+          [-0.11, -0.04, 0.28],
+          [0.11, 0.03, 0.42],
+          [-0.19, 0.3, 0.54],
+          [-0.06, 0.24, 0.64],
+          [0.06, 0.33, 0.76],
+          [0.19, 0.26, 0.88],
+        ];
+    strokes.forEach(([across, down, part]) =>
       steps.push({
-        transform: at(x + across, y + down, across / 5),
+        transform: at(x + across * cell.offsetWidth, y + down * cell.offsetHeight, across * 16),
         offset: (start + part * WRITES) / time,
         easing: "ease-in-out",
       }),
