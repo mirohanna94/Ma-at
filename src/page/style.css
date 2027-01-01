@@ -2165,6 +2165,33 @@ h1 {
   font-size: 14.5px;
   padding: 1px 9px;
 }
+/* closed, it is only the stone that opens it */
+#realm.lesson .stonetab {
+  display: none;
+}
+#realm:not(.open) {
+  padding: 0 !important;
+  background: none;
+  box-shadow: none !important;
+}
+#realm:not(.open) > :not(.stonetab) {
+  display: none;
+}
+#realm .stonetab {
+  margin: 0 auto;
+}
+#realm.open .stonetab {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  min-height: 30px;
+  gap: 0;
+  padding: 0 11px 2px;
+  font-size: 0;
+}
+#realm.open #rt {
+  padding: 0 38px;
+}
 #realm {
   position: fixed;
   left: 50%;
@@ -2216,55 +2243,98 @@ h1 {
   justify-content: center;
   flex-direction: row;
 }
-#bar {
-  border-radius: 5px;
+/* a slab of sandstone with the steps cut in it */
+#bar,
+.stonetab {
+  background:
+    linear-gradient(170deg, #fbe0adb3, #f0cb9173 45%, #cf985c80),
+    #f0c78b url("./images/stone-grain.webp") 0 0/420px;
+  background-blend-mode: normal, multiply;
   box-shadow:
-    inset 0 0 0 1.5px var(--line),
-    0 2px 6px #3a220a40;
-  padding: 11px 14px 13px;
-  width: min(720px, 100%);
+    inset 2px 2px 0 #fff0cd,
+    inset -2px -3px 0 #8a5a2c,
+    0 3px 9px #3a220a70;
+}
+#bar {
+  border-radius: 9px 13px 8px 11px / 11px 8px 12px 9px;
+  padding: 7px 12px 10px;
+  width: min(620px, 100%);
 }
 #cl {
-  font-size: 18px;
-  line-height: 1.3;
+  font-size: 16px;
+  line-height: 1.25;
   text-align: center;
-  margin: 0 0 10px;
+  margin: 0 0 5px;
+  color: #4a2a12;
+  text-shadow: 0 1px 0 #fff0cb90;
   text-wrap: balance;
+}
+#cl:empty {
+  display: none;
 }
 #steps {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr 1.15fr;
-  gap: 8px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 9px;
 }
 #steps button {
-  min-height: 56px;
-  padding: 6px 6px;
-  border-radius: 5px;
-  background: var(--deep);
-  color: var(--ink);
+  position: relative;
+  min-height: 44px;
+  padding: 3px 6px 4px;
+  border-radius: 6px 8px 5px 7px;
+  background: none;
+  color: #5e1c0d;
   box-shadow: none;
   font-size: 18px;
   font-weight: 700;
   text-align: center;
-  line-height: 1.15;
+  line-height: 1.1;
+  text-shadow:
+    0 -1px 1px #2f0c0470,
+    0 1px 0 #fff0cb;
+}
+/* a groove between two steps */
+#steps:not(.learning, .only-court) button + button::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #7a4a22, #b98046 55%, #fff0cb);
+  opacity: 0.75;
+}
+#steps button:hover:not(:disabled, .next) {
+  background: #8a5a2c26;
 }
 #steps small {
   display: block;
   font-weight: 400;
-  font-size: 13.5px;
-  color: var(--dim);
+  font-size: 13px;
+  color: #6b4a26;
+  text-shadow: 0 1px 0 #fff0cb90;
 }
 #steps button:disabled {
   opacity: 0.5;
   cursor: default;
 }
+/* what comes next is cut deeper and painted red */
 #steps button.next {
-  background: var(--gold);
+  background:
+    linear-gradient(170deg, #93301aeb, #b2442be0),
+    #f0c78b url("./images/stone-grain.webp") 0 0/420px;
+  background-blend-mode: normal, multiply;
   color: #fbeecb;
-  box-shadow: inset 0 0 0 1.5px #6d1e0e;
+  text-shadow: 0 1px 1px #2f0c04;
+  box-shadow:
+    inset 2px 2px 3px #3f0f05,
+    inset -1px -1px 0 #d98a6a,
+    1px 1px 0 #fff0cb;
 }
 #steps .next small {
   color: #f3d9a6;
+  text-shadow: none;
 }
 #more {
   position: fixed;
@@ -2366,69 +2436,83 @@ h1 {
 #whatnext {
   display: none;
 }
-/* On a phone the bar would cover too much of Egypt, so only a small stone is left of it. Pressing the stone brings the bar
-   up over the map (src/ui/what-next.js). */
-@media (max-width: 760px), (max-height: 480px) {
-  #hud #foot:not(.lesson) {
-    flex-direction: column;
-    align-items: center;
-    gap: 7px;
-    pointer-events: none;
-  }
-  #foot:not(.lesson, .open) #bar {
-    display: none;
-  }
-  #foot.open #bar {
-    animation: barUp 0.22s ease-out;
-  }
-  #hud:not(.placing, .far, .sheeted, .sailing) #foot:not(.lesson) #whatnext {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-  }
-  .in-palace #whatnext {
-    visibility: hidden;
-  }
-  #whatnext {
-    min-height: 44px;
-    padding: 4px 18px 6px;
-    border-radius: 9px 12px 8px 11px;
-    color: #6d1e0e;
-    font-size: 17px;
-    font-weight: 700;
-    text-shadow: 0 1px 0 #fff0cba0;
-    background:
-      linear-gradient(150deg, #fbe0ad99, #f0cb9173 45%, #cf985c80),
-      #f0c78b url("./images/stone-grain.webp") 0 0/420px;
-    background-blend-mode: normal, multiply;
-    box-shadow:
-      inset 2px 2px 0 #fff0cd,
-      inset -2px -3px 0 #8a5a2c,
-      0 2px 6px #3a220a60;
-  }
-  /* red, like the lit step in the bar, while there is something to do before the season ends */
-  #whatnext.waits {
-    color: #fbeecb;
-    text-shadow: 0 1px 1px #2f0c04;
-    background: linear-gradient(150deg, #b8482f, #96301a 60%, #7d2413);
-    box-shadow:
-      inset 1px 1px 0 #d98a6a,
-      inset -2px -3px 0 #5e1c0d,
-      0 2px 6px #3a220a60;
-  }
-  #whatnext::after {
-    content: "";
-    width: 9px;
-    height: 9px;
-    margin-top: 5px;
-    border: solid;
-    border-width: 2.5px 0 0 2.5px;
-    rotate: 45deg;
-  }
-  .open #whatnext::after {
-    margin-top: -5px;
-    rotate: 225deg;
-  }
+/* The bar can be put away. A small stone is left of it, and pressing that brings it back (src/ui/what-next.js). */
+#hud #foot:not(.lesson) {
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  pointer-events: none;
+}
+#foot:not(.lesson, .open) #bar {
+  display: none;
+}
+#foot.open #bar {
+  animation: barUp 0.22s ease-out;
+}
+#hud:not(.placing, .far, .sheeted, .sailing) #foot:not(.lesson) #whatnext {
+  display: flex;
+}
+.in-palace #whatnext {
+  visibility: hidden;
+}
+.stonetab {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 40px;
+  padding: 3px 17px 5px;
+  border-radius: 9px 12px 8px 11px;
+  color: #6d1e0e;
+  font-size: 17px;
+  font-weight: 700;
+  text-shadow: 0 1px 0 #fff0cba0;
+  pointer-events: auto;
+}
+.stonetab::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  margin-top: 5px;
+  border: solid;
+  border-width: 2.5px 0 0 2.5px;
+  rotate: 45deg;
+}
+/* red, like the lit step in the bar, while there is something to do before the season ends */
+#foot:not(.open) #whatnext.waits {
+  color: #fbeecb;
+  text-shadow: 0 1px 1px #2f0c04;
+  background: linear-gradient(150deg, #b8482f, #96301a 60%, #7d2413);
+  box-shadow:
+    inset 1px 1px 0 #d98a6a,
+    inset -2px -3px 0 #5e1c0d,
+    0 2px 6px #3a220a60;
+}
+/* while the bar is there, only an arrow on top of it, to put it away */
+#foot.open #whatnext {
+  order: -1;
+  gap: 0;
+  justify-content: center;
+  width: 64px;
+  min-height: 26px;
+  margin-bottom: -4px;
+  padding: 0 0 5px;
+  border-radius: 12px 14px 0 0;
+  box-shadow:
+    inset 2px 2px 0 #fff0cd,
+    inset -2px 0 0 #8a5a2c;
+  font-size: 0;
+}
+#foot.open #whatnext::before {
+  content: "";
+  position: absolute;
+  width: 74px;
+  height: 44px;
+  translate: 0 -9px;
+}
+#foot.open #whatnext::after,
+#realm.open .stonetab::after {
+  margin-top: -5px;
+  rotate: 225deg;
 }
 @keyframes barUp {
   from {

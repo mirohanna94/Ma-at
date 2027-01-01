@@ -24,3 +24,10 @@ The top corner of the screen is a scribe's whitewashed writing board with five t
 
 `src/ui/tablet.js` (the board and the hand), `src/rules/stores.js` (the five, saved as `tablet`), `src/text/tablet.js`,
 `src/art/goods-icons.js`, `src/scribe/worth.js`. How the pictures were made: `tools/scribes-tablet/`.
+
+## The bar at the bottom
+
+Asked for on 2027-01-01: make it look better, and let it go away and come back with a click. It is now a slab of sandstone with
+the steps cut in it, and the next one painted red. An arrow on top puts it away, and a small “What next?” stone brings it back.
+A computer remembers how it was left. On a phone it starts put away. The “Your Egypt” box, zoomed out, also stays closed until
+you press its stone. Both are in `src/ui/what-next.js`.
