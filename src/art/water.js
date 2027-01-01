@@ -2,15 +2,26 @@
 import { BufferGeometry, CircleGeometry, Color, DoubleSide, Float32BufferAttribute, Mesh } from "three";
 import { addMesh, material } from "./shapes.js";
 import { world } from "./stage.js";
-import { withMouth } from "./river-mouths.js";
+import { makeMouth } from "./river-mouths.js";
 import { waterMaterial } from "./water-look.js";
 import { wearDown } from "./worn.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { riverZ } from "../map/geography.js";
 import { fromBoulders, fromIslandShore, ISLAND, CATARACT_FROM } from "../map/island.js";
+import {
+  alongFrom,
+  AT_RIVER,
+  atArm,
+  currentAt,
+  fadesFrom,
+  joinsArms,
+  leavesRiver,
+  lengthsOf,
+  withoutMouth,
+} from "../map/mouth-lines.js";
 import { floodEdge, riverHalfWidth } from "../map/river-shape.js";
 import { BANK_FOOT, outAtSea } from "../map/shoreline.js";
-import { coastAt, FAYUM_LAKE, outInRedSea, STREAMS } from "../map/waters.js";
+import { coastAt, farFromStreams, FAYUM_LAKE, outInRedSea, STREAMS } from "../map/waters.js";
 
 export { waterClock, waterMaterial } from "./water-look.js";
 
@@ -88,7 +99,7 @@ export function addRiverStrip(near, far, height, look, fromX = -30, toX = 97, st
 }
 
 // The bank itself: a slope of wet mud between the fields and the river, so that the water has a clean edge to run up to.
-const BANK_TOP = 0.083;
+export const BANK_TOP = 0.083;
 function buildBanks() {
   const dry = new Color("#a5835a");
   const wet = new Color("#5f4a30");
@@ -395,35 +406,57 @@ function buildLake() {
 // The arms of the river in the Delta, and the channel to the Fayum: water on a bed of mud, laid on the flat green land.
 export function buildStreams() {
   const mud = material("#8f7546", { side: DoubleSide, flatShading: false });
-  const water = waterMaterial({ shores: true, shallows: 0.3, foam: 0.06, narrow: true });
+  const water = waterMaterial({
+    shores: true,
+    shallows: 0.3,
+    foam: 0.035,
+    narrow: true,
+    runs: true,
+    sand: "#8f7b52",
+  });
   water.vertexColors = true; // it fades into the river
+  water.depthWrite = false; // what has faded doesn't hide the water below it
   for (const { line, half } of STREAMS) {
-    addRibbon(line, half + 0.13, 0.094, mud, { mouth: "mud" });
-    addRibbon(line, half, 0.106, water, { mouth: "water" }).renderOrder = 0.5; // the flood comes over it
+    addRibbon(line, half + 0.13, 0.094, mud, { mouth: true });
+    addRibbon(line, half, 0.106, water, { mouth: true }).renderOrder = 0.5; // the flood comes over it
+    if (leavesRiver(line)) {
+      makeMouth(line, { half, look: water });
+    }
+    joinsArms(line, line).forEach((one, end) => {
+      if (one) {
+        makeMouth(one, { half, look: water, at: atArm(line), along: alongFrom(line, end) });
+      }
+    });
   }
 }
 
 export function addRibbon(points, half, height, look, { mouth } = {}) {
-  const begins = mouth ? withMouth(points, height, mouth) : null;
-  const line = begins ? begins.map(({ x, z }) => [x, z]) : points;
-  const solid = [];
+  const opens = mouth && leavesRiver(points);
+  const line = opens ? withoutMouth(points) : points;
+  const solid = mouth ? fadesFrom(line, points) : line.map(() => 1);
   const parts = [];
   const shores = [];
+  const currents = [];
+  const others = STREAMS.filter((stream) => stream.line !== points);
+  const along = lengthsOf(line, opens ? AT_RIVER.join : 0);
   const order = [];
   line.forEach(([x, z], i) => {
     const [fromX, fromZ] = line[Math.max(0, i - 1)];
     const [toX, toZ] = line[Math.min(line.length - 1, i + 1)];
     const length = Math.hypot(toX - fromX, toZ - fromZ);
     // A little wider here and narrower there, like any river.
-    const wide = (half * (1 + 0.12 * Math.sin(i * 0.9)) * (begins?.[i].wide ?? 1)) / length;
+    const wide = (half * (1 + 0.12 * Math.sin(i * 0.9))) / length;
     const acrossX = -(toZ - fromZ) * wide;
     const acrossZ = (toX - fromX) * wide;
     // It dips under the river where it begins, and under the sea where it ends.
-    const opens = begins && begins.length !== points.length;
-    const y = (i === 0 && !opens) || x < coastAt(z) - 0.3 ? -0.13 : (begins?.[i].height ?? height);
-    solid.push(...[0, 1].flatMap(() => [1, 1, 1, begins?.[i].solid ?? 1]));
+    const y = (i === 0 && !opens) || x < coastAt(z) - 0.3 ? -0.13 : height;
     parts.push(x + acrossX, y, z + acrossZ, x - acrossX, y, z - acrossZ);
-    shores.push(-half, half, 0, half, half, 0);
+    // Where it lies in another arm there is no shore, so that no foam runs across the water where two arms part.
+    const inside = [1, -1].map((way) =>
+      mouth ? 2 * Math.max(0, -farFromStreams(x + way * acrossX, z + way * acrossZ, others)) : 0,
+    );
+    shores.push(-half, half + inside[0], 0, half, half + inside[1], 0);
+    currents.push(...currentAt(along[i], half, half, opens), ...currentAt(along[i], -half, half, opens));
     if (i) {
       const at = i * 2;
       order.push(at - 2, at, at - 1, at - 1, at, at + 1);
@@ -432,6 +465,7 @@ export function addRibbon(points, half, height, look, { mouth } = {}) {
   const shape = new BufferGeometry();
   shape.setAttribute("position", new Float32BufferAttribute(parts, 3));
   shape.setAttribute("shore", new Float32BufferAttribute(shores, 3));
+  shape.setAttribute("current", new Float32BufferAttribute(currents, 4));
   shape.setAttribute(
     "normal",
     new Float32BufferAttribute(
@@ -439,7 +473,13 @@ export function addRibbon(points, half, height, look, { mouth } = {}) {
       3,
     ),
   );
-  shape.setAttribute("color", new Float32BufferAttribute(solid, 4));
+  shape.setAttribute(
+    "color",
+    new Float32BufferAttribute(
+      line.flatMap((_, i) => [1, 1, 1, solid[i], 1, 1, 1, solid[i]]),
+      4,
+    ),
+  );
   shape.setIndex(order);
   const mesh = new Mesh(shape, look);
   mesh.receiveShadow = true;

@@ -36,7 +36,7 @@ export const CHOICES = {
     t: "You’ll answer for this in front of the whole court.",
     sub: "Everybody hears what the scribes find, whatever it is",
   },
-  execute: { t: "Take this one away to be put to death.", sub: "Death, with no trial" },
+  execute: { t: "Take this one away to be put to death.", unlike: "gentle", sub: "Death, with no trial" },
 };
 
 export const SORRY = {

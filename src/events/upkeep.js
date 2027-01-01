@@ -17,8 +17,9 @@ import { CARE, CRUMBLES, nameOfMonument, PIECES } from "../text/upkeep.js";
 
 const QUIET = 5; // seasons before anybody comes about another one
 
-const answer = ({ t, text }, mood, does, more = {}) => ({
+const answer = ({ t, text, unlike }, mood, does, more = {}) => ({
   t,
+  unlike,
   ...more,
   f: () => {
     does?.();

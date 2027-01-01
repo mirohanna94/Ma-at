@@ -7,24 +7,30 @@ import { peopleDie } from "./deaths.js";
 import { doDeed } from "./feelings.js";
 import { state } from "./state.js";
 import { CREW_HUNDREDS, fitWorkers } from "./work.js";
-import { desertRoadBrings, desertRoadKills } from "../roads/roads.js";
-import { richness } from "../mines/mines.js";
+import { desertPace, desertRoadBrings, desertRoadKills } from "../roads/roads.js";
+import { richness, seamIdOf } from "../mines/mines.js";
+import { townFinishes } from "../growing-towns/store.js";
 import { WORKPLACES } from "../text/places.js";
 
 const SAFE = WORKPLACES.mine.safe;
 
-// Gold a season: 1 for each of the first two hundred, then 2 for every hundred after. Going for broke pays. The price
-// is paid in people. A road with wells brings more of it home (src/roads/).
+// Gold a season: 1 for each of the first two hundred, then 2 for every hundred after, and half as much
+// for the first two without a road. Going for broke pays. The price
+// is paid in people. A road with wells brings more of it home (src/roads/), and a town at the mine melts and cleans it there.
 export function mineGold(hands) {
-  return Math.round(goldFromRock(hands) * desertRoadBrings() * 100) / 100;
+  return Math.round(goldFromRock(hands) * desertRoadBrings() * townFinishes(seamIdOf("gold")) * 100) / 100;
 }
 
 // What that takes out of the ground (src/mines/). A crowd also gets at the side seams that two hundred would have to leave, so for
 // them a mine is worth more, although it's over much sooner. Without that a gold rush would leave the pharaoh poorer.
-export const rockDug = (hands) => hands * richness("gold");
+export const rockDug = (hands) => atWork(hands) * richness("gold");
+
+// Without a road the first two hundred spend half their time carrying water and food. Yousef: that should be painfully slow, so that
+// you want the road. A crowd is large enough to do both, and pays for it with its dead.
+const atWork = (hands) => Math.min(SAFE, hands) * desertPace("gold") + Math.max(0, hands - SAFE);
 
 // Before any of it is lost on the way. There's less when the seam gets thin (src/mines/).
-export const goldFromRock = (hands) => (hands + Math.max(0, hands - SAFE)) * richness("gold");
+export const goldFromRock = (hands) => (atWork(hands) + Math.max(0, hands - SAFE)) * richness("gold");
 
 // Extra grain a season for this many hundreds: 1 each for the first two, then 2 for the third, 3 for the fourth...
 export function mineGrain(hands) {
@@ -74,6 +80,7 @@ function wordFromTheMine() {
     opts: [
       {
         t: "Bring them back. Two hundred can stay, and no more.",
+        unlike: "very harsh",
         f: () => {
           state.at.mine = Math.min(SAFE, state.at.mine);
           crewsOf("mine")
@@ -103,6 +110,7 @@ function wordFromTheMine() {
       },
       {
         t: "The gold is out there, so that’s where they have to be.",
+        unlike: "very gentle",
         f: () => {
           doDeed("You heard about the thirst at the mine and did nothing", { mercy: -2, justice: -1 });
           return answer("hurt", "Yes, Pharaoh. He said that you’d say that. I told him you wouldn’t.");

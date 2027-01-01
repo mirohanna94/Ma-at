@@ -4,6 +4,7 @@
 // nothing. `order` is something large that the pharaoh can ask for once in a reign: what it's called, what it costs, and the
 // answer. `after` is what they say from then on, and `later` is somebody at court, about ten years afterwards. `brings` is
 // what comes of it at once, and `returns` what comes back a few months later, with `home` as the news of it.
+// {city} and {god} are those of the city that the guild is in.
 export const QUARTERS = {
   artists: {
     sign: "Artisans’",
@@ -20,7 +21,7 @@ export const QUARTERS = {
     after:
       "People come in from the villages just to stand in front of him, Pharaoh. An old man told me yesterday that it’s a good likeness, and then he asked me who it was.",
     later:
-      "I was the boy who held the lamp when they carved the big statue at Thebes, Pharaoh. I’m the master there now. We wash his face every spring, and last month a woman asked me whether he’d been a kind man. I said that he’d paid for the whole street to eat while we made him, so she left him an onion.",
+      "I was the boy who held the lamp when they carved the big statue at {city}, Pharaoh. I’m the master there now. We wash his face every spring, and last month a woman asked me whether he’d been a kind man. I said that he’d paid for the whole street to eat while we made him, so she left him an onion.",
   },
   smiths: {
     sign: "Smiths’",
@@ -29,7 +30,7 @@ export const QUARTERS = {
     thriving:
       "You’ll have seen our smoke before you saw the city, Pharaoh. We’re ready to pour a pair of doors. It takes every furnace that we have, because if one of them runs cold while the metal is going in, then we break it all up and start again.",
     order: {
-      t: "Pour them for Amun.",
+      t: "Pour them for {god}.",
       cost: { copper: 4 },
       text: "Stand over there then, Pharaoh, where the wind is behind you. When they’re up, a man will be able to see the sun rise in them.",
     },
@@ -37,7 +38,7 @@ export const QUARTERS = {
     after:
       "It took forty men to stand them up, Pharaoh, and now nobody wants to be the one who takes them to the temple, because everybody here likes to look at them.",
     later:
-      "I’ve come about the copper doors at Thebes, Pharaoh, and there’s nothing wrong with them. I poured one of those doors with my brother, when we were hardly grown. He died this winter, and he’d asked to be carried past them on the way. I thought that whoever paid for them ought to know that they’re used for that as well.",
+      "I’ve come about the copper doors at {city}, Pharaoh, and there’s nothing wrong with them. I poured one of those doors with my brother, when we were hardly grown. He died this winter, and he’d asked to be carried past them on the way. I thought that whoever paid for them ought to know that they’re used for that as well.",
   },
   weavers: {
     sign: "Weavers’",
@@ -54,7 +55,7 @@ export const QUARTERS = {
     after:
       "My hands won’t be the same colour until the flood, Pharaoh, and nor will anybody else’s, so you can tell who belongs to us from across the market.",
     later:
-      "I was married in blue, Pharaoh, at Thebes, in the year when everything was dyed. My daughter was married in the same cloth last month, and it’s hardly faded. People still count from that feast. They say that somebody was born two years after the red river, and everybody knows when that was.",
+      "I was married in blue, Pharaoh, at {city}, in the year when everything was dyed. My daughter was married in the same cloth last month, and it’s hardly faded. People still count from that feast. They say that somebody was born two years after the red river, and everybody knows when that was.",
   },
   boatmen: {
     sign: "Boatmen’s",
@@ -71,7 +72,7 @@ export const QUARTERS = {
     returns: {
       months: [7, 11],
       gain: { gold: 5 },
-      home: "Your long boat with the red sail is home at Thebes, Pharaoh. She went south as far as the river lets a boat go, and wherever she stopped, people came out to look at her and stayed to buy. We’ve brought back a good deal of gold, and a monkey that nobody will admit to having bought.",
+      home: "Your long boat with the red sail is home at {city}, Pharaoh. She went south as far as the river lets a boat go, and wherever she stopped, people came out to look at her and stayed to buy. We’ve brought back a good deal of gold, and a monkey that nobody will admit to having bought.",
     },
     after:
       "The children count the days until she goes down to the water, Pharaoh. So do I, but I do it because I’m the one who said that the road was wide enough.",
@@ -93,7 +94,7 @@ export const QUARTERS = {
     after:
       "The whole street eats its supper under those trees, Pharaoh. The old man has given every one of them a name, and he’s asked me to tell you that yours is the one that leans.",
     later:
-      "I’ve cut wood all my life, Pharaoh, and I met my wife under the only trees at Thebes that I wasn’t allowed to touch. We hung a cloth between two of them when we were married. They’re taller than the temple gate now, and I still catch myself working out how many boats I’d get from each of them.",
+      "I’ve cut wood all my life, Pharaoh, and I met my wife under the only trees at {city} that I wasn’t allowed to touch. We hung a cloth between two of them when we were married. They’re taller than the temple gate now, and I still catch myself working out how many boats I’d get from each of them.",
   },
   winemakers: {
     sign: "Winemakers’",
@@ -110,7 +111,7 @@ export const QUARTERS = {
     after:
       "That’s the last of the good year on its way, Pharaoh. I’ve kept two jars back, one for you and one so that I can be sure about yours.",
     later:
-      "We found a jar behind a wall at Thebes, Pharaoh, with a year on it that made my father sit down. It’s from the good vintage, the one that went to the temples. He’d told us for ten years that it was all gone. I’ve carried it here on my knees the whole way, and he says that if it’s vinegar I’m not to tell him.",
+      "We found a jar behind a wall at {city}, Pharaoh, with a year on it that made my father sit down. It’s from the good vintage, the one that went to the temples. He’d told us for ten years that it was all gone. I’ve carried it here on my knees the whole way, and he says that if it’s vinegar I’m not to tell him.",
   },
   scribes: {
     sign: "Scribes’",
@@ -127,7 +128,7 @@ export const QUARTERS = {
     after:
       "The little ones practise their reading on it, Pharaoh. They’ve found a mistake near the top, and I’ve told them that it isn’t one.",
     later:
-      "I learned to read from a wall at Thebes, Pharaoh, the one with a whole reign on it. I must have read it a thousand times, and I can still say the year of the good harvest without looking. It was only when I came to work at the palace that I understood that those things had happened to people.",
+      "I learned to read from a wall at {city}, Pharaoh, the one with a whole reign on it. I must have read it a thousand times, and I can still say the year of the good harvest without looking. It was only when I came to work at the palace that I understood that those things had happened to people.",
   },
   builders: {
     sign: "Builders’",
@@ -144,7 +145,7 @@ export const QUARTERS = {
     after:
       "We took the last of the ramp away one morning, and by evening somebody was selling onions underneath it. That’s how you know that a gate is finished, Pharaoh.",
     later:
-      "I’ve come to ask for leave to mend the builders’ gate at Thebes, Pharaoh. There’s nothing much the matter with it. My father’s name is on the inside of the left tower, where nobody can see it, and a bird has made a nest in front of it. I’d like to move the nest. I won’t hurt the bird.",
+      "I’ve come to ask for leave to mend the builders’ gate at {city}, Pharaoh. There’s nothing much the matter with it. My father’s name is on the inside of the left tower, where nobody can see it, and a bird has made a nest in front of it. I’d like to move the nest. I won’t hurt the bird.",
   },
   soldiers: {
     sign: "Soldiers’",
@@ -161,7 +162,7 @@ export const QUARTERS = {
     after:
       "They wash them in the river every seventh day, Pharaoh, all together, and the water runs red and the fishermen complain. I’ve told the fishermen that it’s better than the other way of getting it red.",
     later:
-      "My father was given a red cloth at Thebes, Pharaoh, when he was young, and he wore it at the border and he wore it when he was buried. I’ve come to ask whether I might have one as well. I know that you’ve got a great many things to pay for. I only thought that I’d ask.",
+      "My father was given a red cloth at {city}, Pharaoh, when he was young, and he wore it at the border and he wore it when he was buried. I’ve come to ask whether I might have one as well. I know that you’ve got a great many things to pay for. I only thought that I’d ask.",
   },
   merchants: {
     sign: "Merchants’",
@@ -183,7 +184,7 @@ export const QUARTERS = {
     after:
       "Every child in the quarter knows the names of places that I’d never heard of when I was fifty, Pharaoh. They play at it with pebbles, and it always ends in shouting, so it’s very like the real thing.",
     later:
-      "I sell blue stone, Pharaoh, and so did my father, and it all began with forty donkeys that somebody sent out from Thebes when he was a boy. He drew me the road on the floor so many times that my mother stopped sweeping there. I walked it myself last year. He’d left out a mountain.",
+      "I sell blue stone, Pharaoh, and so did my father, and it all began with forty donkeys that somebody sent out from {city} when he was a boy. He drew me the road on the floor so many times that my mother stopped sweeping there. I walked it myself last year. He’d left out a mountain.",
   },
   keepers: {
     sign: "Keepers’",
@@ -200,7 +201,7 @@ export const QUARTERS = {
     after:
       "We carried a man out this morning who’d mended sandals, Pharaoh, and he had linen on him that a priest would have been glad of. His whole street walked behind him, and they walked as if it had been made for them.",
     later:
-      "My mother sold fish at Thebes, Pharaoh, and she died in the year when everybody was given their seventy days. I was eight. They let me hold the end of the cloth. I work there myself now, and when a child comes in with somebody I always find something for them to hold.",
+      "My mother sold fish at {city}, Pharaoh, and she died in the year when everybody was given their seventy days. I was eight. They let me hold the end of the cloth. I work there myself now, and when a child comes in with somebody I always find something for them to hold.",
   },
   physicians: {
     sign: "Physicians’",
@@ -217,17 +218,17 @@ export const QUARTERS = {
     after:
       "Somebody puts a bowl of milk in front of each of them every night, Pharaoh, and in the morning it’s gone. The priests say that it’s the goddess. We’ve got eleven cats now, and I’ve decided not to have an opinion.",
     later:
-      "I was carried to Thebes on a door when I was six, Pharaoh, and they put me down in front of a stone lioness. I remember thinking that she looked cross, but not with me. I’m a physician there now. I still put people down in front of her, and I tell them that she’s not cross with them either.",
+      "I was carried to {city} on a door when I was six, Pharaoh, and they put me down in front of a stone lioness. I remember thinking that she looked cross, but not with me. I’m a physician there now. I still put people down in front of her, and I tell them that she’s not cross with them either.",
   },
   // Canal men belong to the builders now. This is only for what they had promised in a game that was saved before.
   canalmen: {
     returns: {
       months: [5, 9],
       gain: { grain: 9 },
-      home: "The gate held, Pharaoh, so we’ve built four of them behind Thebes, where it was only ever dust. The first barley from there came in this week. I’ve brought you a handful of it so that you can see, and the rest is on the boat.",
+      home: "The gate held, Pharaoh, so we’ve built four of them behind {city}, where it was only ever dust. The first barley from there came in this week. I’ve brought you a handful of it so that you can see, and the rest is on the boat.",
     },
     later:
-      "I farm at Thebes, Pharaoh, on ground that my grandfather called the plate, because it was as flat as one and just as empty. There’s a gate at the end of it with a number on it, and the number is four. We’ve got eleven people living off that field. I’ve brought you a melon.",
+      "I farm at {city}, Pharaoh, on ground that my grandfather called the plate, because it was as flat as one and just as empty. There’s a gate at the end of it with a number on it, and the number is four. We’ve got eleven people living off that field. I’ve brought you a melon.",
   },
   papyrusmakers: {
     sign: "Papyrus makers’",
@@ -244,7 +245,7 @@ export const QUARTERS = {
     after:
       "It’s as long as forty people lying down, Pharaoh, and we know that because forty people lay down. We cut up the ones that went wrong, and there was enough for your scribes for a year.",
     later:
-      "I’m copying the long roll at Thebes, Pharaoh, and so was the man before me, and I don’t think that I’ll see the end of it. There’s a place near the middle where somebody has spilled something and written “sorry” beside it. I’ve copied that as well. It seemed wrong to leave it out.",
+      "I’m copying the long roll at {city}, Pharaoh, and so was the man before me, and I don’t think that I’ll see the end of it. There’s a place near the middle where somebody has spilled something and written “sorry” beside it. I’ve copied that as well. It seemed wrong to leave it out.",
   },
   miners: {
     sign: "Miners’",
@@ -266,7 +267,7 @@ export const QUARTERS = {
     after:
       "It’s very clean here since the heaps went, Pharaoh. The children had nothing to climb on, so we’ve had to bring some of the rock back.",
     later:
-      "I was at Thebes on the day when they laid all the gold out, Pharaoh. My father lifted me up to see it. He’d been in the mine for nine years, and he coughed, and he said that it looked smaller than it felt. I’ve got a farm. I wanted you to know that one of us got a farm.",
+      "I was at {city} on the day when they laid all the gold out, Pharaoh. My father lifted me up to see it. He’d been in the mine for nine years, and he coughed, and he said that it looked smaller than it felt. I’ve got a farm. I wanted you to know that one of us got a farm.",
   },
 };
 
@@ -289,7 +290,10 @@ export const EMPTY_QUARTER = {
   which: "And which of those, Pharaoh? I’ll tell the mothers tonight, so I’d like to get the word right.",
   offer:
     "{gives}. To begin, they’d need {things}. After that it’s {yearly} every year, for as long as you want them to go on.",
-  begin: "Then let them begin.",
+  begin: "Then let them begin, as a whole guild.",
+  school: "Open a school first.",
+  schoolOffer:
+    " A school would do for the time being, with {things}, and it could become a guild later on. That way comes to less in the end.",
   missing: "You’re short of {things}",
   other: "Something else.",
   leave: "Let me think about it.",
@@ -303,6 +307,10 @@ export const TALK = {
   moreSub: "Takes two years, and {things}",
   moreAnswer:
     "Then I’ll need more mats, Pharaoh, and a good deal more patience. They’ll be of use to you in two years.",
+  rise: "Your school should be a guild.",
+  riseSub: "Takes a year, and {things}",
+  riseAnswer:
+    "A guild, Pharaoh? Then I’d better tell the neighbours, because they’ll hear it from the noise otherwise. Give us a year.",
   stop: "I’m going to stop sending supplies.",
   stopSub: "They’ll begin to leave",
   buy: "Buy what they need from strangers, today.",
@@ -316,7 +324,7 @@ export const TALK = {
 };
 
 export const LATER_WORK = {
-  who: "From Thebes",
+  who: "From {city}",
   ask: "What was it like there, then?",
   answer:
     "Loud, Pharaoh. It’s still loud. I couldn’t sleep for the first month after I came away from it, because I kept waiting for somebody to start hammering.",

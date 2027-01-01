@@ -180,6 +180,7 @@ function foundStone(stone) {
       },
       {
         t: fill(turn.t),
+        unlike: "very open",
         sub: turn.sub,
         f: end("turned", turn, () => {
           recordDeed("lie");
@@ -293,8 +294,9 @@ function drawnForYou(stone) {
   standStoneIn(stone.city, stone);
   const fill = fillFor(stone);
   note(fill(up), "bad");
-  const answer = ({ t, text }, does) => ({
+  const answer = ({ t, text, unlike }, does) => ({
     t,
+    unlike,
     f: () => {
       does();
       return { mood: "hurt", text };
@@ -380,6 +382,7 @@ function stoneRemains(stone, how) {
       },
       {
         t: turn.t,
+        unlike: how === "fought" ? undefined : turn.unlike,
         sub: turn.sub,
         ok: () => state.stone >= CARVING,
         f: finish("turned", turn, () => {

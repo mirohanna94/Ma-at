@@ -9,9 +9,9 @@ export const FLOOR = 0.05;
 export const COURT = { back: -3.1, halfWidth: 2.3, open: 0.9, wallHeight: 1.12 };
 export const GATE = { height: 1.24, halfWidth: 0.34, depth: 0.95 };
 
-// The left side of the court, where you go to the scribe with the season's work, looking across it. `farthest` is how far back you
-// can step before you bump into the columns.
-export const SCRIBES_SIDE = { wall: -2.215, face: -2.02, middle: -1.9, farthest: 2.8 };
+// The left side of the court, with the door to the scribe's room in the middle of it. `face` is the front of its frame.
+export const SCRIBES_SIDE = { wall: -2.215, middle: -1.9 };
+export const SCRIBES_DOOR = { face: -2.12, height: 0.8, halfWidth: 0.27, thick: 0.17 };
 
 // The middle of the foot of the painted wall, on the stage, where east and west are the other way round.
 export const COURT_WALL = { x: -x, y: FLOOR, z: PALACE_SPOT.z + COURT.back };

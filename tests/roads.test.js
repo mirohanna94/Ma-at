@@ -21,6 +21,8 @@ const { isDry } = await import("../src/map/waters.js");
 const { roadPieces, sphinxPairs } = await import("../src/map/road-lines.js");
 const { CITIES } = await import("../src/text/cities.js");
 const { cityPlans } = await import("../src/map/growing-cities.js");
+const { FAR_WOOD_IDS } = await import("../src/map/far-woods.js");
+const { GROWN, woods } = await import("../src/rules/acacia.js");
 const roads = await import("../src/roads/roads.js");
 const { roadsPassSeason } = await import("../src/roads/roads-season.js");
 const { askAboutRoads, heirFindsRoad, noCarvers, theyCarvedDogs, theyCarvedYourFace } =
@@ -101,10 +103,10 @@ test("builders who can't stand you, or who are busy with a building, take longer
   assert.equal(roads.paceOf(road), 0);
 });
 
-test("with a road, half as many die at the mine and more of the gold gets home, until the sand covers it", () => {
+test("with a road, half as many die at the mine, nobody has to carry water, and more of the gold gets home, until the sand covers it", () => {
   const before = [mineDeaths(5), mineGold(5)];
   finish("mine");
-  assert.deepEqual([mineDeaths(5), mineGold(5)], [before[0] / 2, Math.round(before[1] * 115) / 100]);
+  assert.deepEqual([mineDeaths(5), mineGold(5)], [before[0] / 2, Math.round((before[1] + 1) * 115) / 100]);
   assert.match(mineCost(5), /About 30 will die/);
   now().guilds.list = [];
   seasons(12);
@@ -198,6 +200,10 @@ test("everything about the roads can be heard to the end, and nothing that was w
   for (let game = 0; game < 260; game++) {
     start();
     carversCome();
+    for (const wood of FAR_WOOD_IDS.slice(0, 1 + (game % 4))) {
+      woods().valleys[wood] = { since: 1 };
+      woods().trees[wood] = Array(12).fill(GROWN);
+    }
     hear(noCarvers({ id: "thebes" }));
     hear(askAboutRoads(game % 2 === 0));
     hear(askAboutRoads());
@@ -221,6 +227,9 @@ test("everything about the roads can be heard to the end, and nothing that was w
     }
     hear(theyCarvedYourFace({}));
     hear(theyCarvedDogs({}));
+    now().guilds.list = [];
+    now().roads = undefined;
+    hear(askAboutRoads()); // people who dig a canal by hand
   }
   for (const foe of Object.keys(ENEMIES)) {
     comingBy(foe, 3, () =>
@@ -335,12 +344,17 @@ test("the master builder comes once by himself, and older saves have no roads an
 
 test("every road begins in a city and runs over dry land, and sphinxes stand beside the two that have them", () => {
   for (const id of roads.ROAD_IDS) {
-    assert.ok(roadPieces(id).length > (roads.ROADS[id].on ? 7 : 10), id); // a road that is carried on can be short
+    assert.ok(
+      roadPieces(id).length >
+        (roads.ROADS[id].wood ? 4 : roads.ROADS[id].on ? 7 : roads.ROADS[id].town ? 9 : 10),
+      id,
+    ); // a road that is carried on can be short
     assert.ok(
       // A canal begins in the river, and one of them ends in the water that runs to the Fayum.
       roadPieces(id)
         .slice(...(roads.ROADS[id].kind === "canal" ? [3, -4] : [0]))
-        .filter(({ x, z }) => !isDry(x, z, 0.1)).length <= (id === "coast" ? 3 : 0), // it goes over an arm on a bridge
+        .filter(({ x, z }) => !isDry(x, z, 0.1)).length <=
+        (id === "coast" ? 3 : roads.ROADS[id].wood ? 2 : 0), // it goes over an arm on a bridge
       id,
     );
   }
@@ -351,7 +365,10 @@ test("every road begins in a city and runs over dry land, and sphinxes stand bes
       .filter(({ from }) => from < 0.26)
       .map(({ x, z }) => Math.hypot(x - start.x, z - start.z));
     const across = id === "kush" ? 2.4 : 0; // the river, because Elephantine stands on an island
-    assert.ok(Math.min(...near) < 1.8 + across, id + " begins at the edge of a small town: " + Math.min(...near));
+    assert.ok(
+      Math.min(...near) < 1.8 + across,
+      id + " begins at the edge of a small town: " + Math.min(...near),
+    );
     const inTheWay = cityPlans.flatMap(({ plots }) =>
       plots.filter((plot) => roadPieces(id).some(({ x, z }) => Math.hypot(plot.x - x, plot.z - z) < 0.4)),
     );

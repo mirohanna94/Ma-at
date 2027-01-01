@@ -1,6 +1,7 @@
 // The three lands together: who is speaking, what each season brings, and what a war against each is called.
 import { canaanIsTaken, canaanPassesSeason, canaanPerson } from "./canaan.js";
 import { libyaIsTaken, libyaPassesSeason, libyaPerson } from "./libya.js";
+import { landsAskForScrolls } from "../writings/asked-for.js";
 import {
   landPerson as nubiaPerson,
   landsPassSeason as nubiaPassesSeason,
@@ -14,6 +15,7 @@ export function landsPassSeason() {
   nubiaPassesSeason();
   libyaPassesSeason();
   canaanPassesSeason();
+  landsAskForScrolls();
 }
 
 const TAKEN = { nubia: nubiaIsTaken, libya: libyaIsTaken, canaan: canaanIsTaken };

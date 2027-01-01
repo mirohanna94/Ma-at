@@ -13,18 +13,21 @@ import {
   WOOD_CITIES,
   WOODS,
 } from "../map/wood-spots.js";
+import { woodRoad } from "../map/far-woods.js";
 import { isUnderCanal } from "../canals/woods-in-the-way.js";
 import { furnaceBurns } from "../guilds/benefits.js";
+import { townSaws } from "../growing-towns/store.js";
+import { roadIsWorth } from "../roads/roads.js";
 import { FULL_CREW } from "./city-crews.js";
 import { loadsOnTheRiver } from "./metals.js";
 import { state } from "./state.js";
-import { shopSkill } from "./workshops.js";
+import { shopShare, shopSkill } from "./workshops.js";
 
 export const GROWN = 18; // seasons until a young tree is worth cutting
-const CUT = { other: 2, good: 3, best: 2 }; // trees that a full crew takes down in a season
+const CUT = 2; // trees that a full crew takes down in a season
 const A_FEW = 1; // if they only take what the wood can spare
-const FROM_EACH = { other: 1, good: 1, best: 2 }; // acacia from one tree. The guild wastes less of it
-const PLANTED = { other: 4, good: 5, best: 6 }; // young trees that a full crew puts in, if it does nothing else
+export const FROM_EACH = 2; // acacia that a guild gets from one tree. Anybody else wastes more of it
+const PLANTED = { other: 4, good: 5, taught: 5, best: 6 }; // young trees that a full crew puts in, if it does nothing else
 export const HOW = ["all", "few", "plant"];
 
 const NOTHING = -1; // bare ground, where no tree has stood yet
@@ -170,11 +173,26 @@ export function plantNewWood({ id, places }) {
   return { begun, full: !store.trees[id].includes(NOTHING) };
 }
 
-// Where a crew cuts: the old wood, or a new one if nothing in the old one is big enough.
+// ---- Woods far out in a valley. It takes as long to carry the wood home as it does to cut it, until there's a road ----
+
+const USED = 0.5; // clear of sand
+/** A crew and the people who live there never take the last ones, so that the wood goes on. */
+export const LEFT_STANDING = 4;
+export const roadReaches = (wood) => roadIsWorth(woodRoad(wood)) >= USED;
+export const canSpare = (wood) => Math.max(0, grownAt(wood) - LEFT_STANDING);
+
+// Where a crew cuts: the nearest far wood with a road to it, as long as it can spare a tree. Then the old wood, and then a new one
+// if nothing in the old one is big enough.
 export function woodOf(crew) {
   const old = oldWoodOf(crew);
-  if (howWoodsAreCut() === "plant" || grownAt(old)) {
+  if (howWoodsAreCut() === "plant") {
     return old;
+  }
+  const reached = byDistance(crew, Object.keys(state.woods?.valleys || {}).filter(roadReaches)).find(
+    canSpare,
+  );
+  if (reached || grownAt(old)) {
+    return reached ?? old;
   }
   return byDistance(crew, ourValleys()).find((id) => grownAt(id)) ?? old;
 }
@@ -194,13 +212,21 @@ export function woodWork(crew, turn = state.turn) {
   const share = crew.men / FULL_CREW;
   const skill = shopSkill(crew, "wood");
   const few = Math.max(1, Math.round(A_FEW * share));
-  const most = how === "all" ? Math.round(CUT[skill] * share) : how === "few" ? few : 0;
-  const cut = timeFor(Math.min(most, grownAt(wood)));
+  const most = how === "all" ? Math.round(CUT * share) : how === "few" ? few : 0;
+  const isFar = typeof wood === "string";
+  const cutInTime = (number) => (isFar && !roadReaches(wood) ? halfOf(number, turn) : number);
+  const cut = cutInTime(timeFor(Math.min(most, roadReaches(wood) ? canSpare(wood) : grownAt(wood))));
   const planted = Math.min(
     how === "all" ? 0 : how === "few" ? cut + 1 : timeFor(Math.round(PLANTED[skill] * share)),
     placesToPlant(wood).length + (how === "few" ? cut : 0),
   );
-  return { wood, cut, logs: cut * FROM_EACH[skill], planted, newWood };
+  return {
+    wood,
+    cut,
+    logs: Math.round(cut * FROM_EACH * shopShare(crew, "wood") * townSaws(wood) * 10) / 10,
+    planted,
+    newWood,
+  };
 }
 
 export const acaciaOnTheWay = () => loadsOnTheRiver().filter((load) => load.metal === "acacia");
@@ -220,9 +246,20 @@ export const furnacesBurnIt = () => !!state.woods?.burn;
 export function feedTheFurnaces(yes) {
   woods().burn = yes ? 1 : 0;
 }
+// Logs that the furnaces may not touch, because a boat could need them.
+export const FOR_BOATS = 2;
+export const boatsComeFirst = () => !!state.woods?.keep;
+export function keepForBoats(yes) {
+  woods().keep = yes ? 1 : 0;
+}
 // How many crews there is enough wood for.
 export const furnacesFed = () =>
-  furnacesBurnIt() ? Math.floor((state.acacia || 0) / furnaceBurns(BURNS)) : 0;
+  furnacesBurnIt()
+    ? Math.max(
+        0,
+        Math.floor(((state.acacia || 0) - (boatsComeFirst() ? FOR_BOATS : 0)) / furnaceBurns(BURNS)),
+      )
+    : 0;
 export function burnForOneCrew() {
   state.acacia = Math.round((state.acacia - furnaceBurns(BURNS)) * 10) / 10;
 }

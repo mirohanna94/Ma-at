@@ -12,9 +12,11 @@ import { makeRoomForMonuments } from "./monuments.js";
 import { buildOldTemple } from "./old-temple.js";
 import { buildIsland } from "./island.js";
 import { buildPalace, buildPalaceQuay } from "./palace.js";
+import { buildRoyalColour } from "./royal-colour.js";
 import { buildBlownSand } from "./blown-sand.js";
 import { buildBodies } from "./people-bodies.js";
-import { peopleFiles } from "./people-files.js";
+import { peopleFiles, templePicture } from "./people-files.js";
+import { hangCarvings } from "./temple-carvings.js";
 import { buildPeople } from "./people-models.js";
 import { loadRecordings } from "../movement/recordings.js";
 import { plantPalmsAndReeds } from "./plants.js";
@@ -31,10 +33,13 @@ import { buildWildAnimals } from "./wild-models.js";
 import { buildHippoPool } from "./hippo-pool.js";
 import { buildWorkplaces } from "./workplaces.js";
 import { buildBoats } from "../movement/boats.js";
+import { buildDistricts } from "../districts/draw-districts.js";
 import { buildCityPeople } from "../movement/city-people.js";
+import { buildTownLamps } from "./town-lamps.js";
 import { buildTorches } from "../movement/torch-bearers.js";
 import { buildFerries } from "../movement/ferries.js";
 import { buildDust } from "../movement/dust.js";
+import { buildGroundLights } from "../movement/ground-light.js";
 
 export function buildWorld() {
   buildStage();
@@ -58,10 +63,13 @@ export function buildWorld() {
   makeRoomForMonuments();
   buildPeople();
   buildBodies(peopleFiles);
+  hangCarvings(templePicture);
   loadRecordings(peopleFiles);
   buildDust();
+  buildGroundLights();
   buildBlownSand();
   buildPalaceQuay();
+  buildRoyalColour();
   buildBoats();
   buildFerries();
   buildLivingLand();
@@ -72,7 +80,9 @@ export function buildWorld() {
   buildWakes();
   buildGrowingCities();
   buildCityPeople();
+  buildDistricts();
   buildHippoPool();
   buildWildAnimals();
   buildTorches();
+  buildTownLamps();
 }

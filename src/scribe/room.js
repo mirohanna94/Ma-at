@@ -4,6 +4,7 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { byId, make } from "../lib/dom.js";
+import { lendForNow } from "../rules/placed-by-pharaoh.js";
 import { planNow, pharaohSent } from "../rules/vizier-plan.js";
 import { state } from "../rules/state.js";
 import { smallPortrait } from "../ui/small-portrait.js";
@@ -13,8 +14,9 @@ import { Scribe, POSES } from "./figure.js";
 import { files, getFile } from "./files.js";
 import { whatTheySay, whatTheyThink } from "./foremen.js";
 import { BLACK, dab, RED, setSigns, wetness, widthOf, words } from "./ink.js";
-import { Office } from "./office.js";
+import { Office, STEP } from "./office.js";
 import { makeBrush, NIB, overNib, Reach } from "./reach.js";
+import { papyrusIsFine } from "../guilds/benefits.js";
 import { Patch, Scroll, setPaper } from "./scroll.js";
 import {
   cannotGo,
@@ -68,6 +70,7 @@ import { ASK_AWAY, BUTTONS, HINTS, KEY, WHAT_TO_SEE } from "./text.js";
 import { explain, greeting, wishes, wishFor } from "./vizier.js";
 import { CITIES } from "../text/cities.js";
 
+const { smoothstep } = THREE.MathUtils;
 const $ = byId;
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 let still = false;
@@ -78,10 +81,11 @@ const waiting = []; // and what you touched
 const rest = (ms) => new Promise((done) => setTimeout(done, still || hurry ? 0 : ms));
 
 // ---------- the room ----------
+const LENS = 32;
 let renderer = null;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color("#140b05");
-const camera = new THREE.PerspectiveCamera(32, 1, 0.05, 60);
+const camera = new THREE.PerspectiveCamera(LENS, 1, 0.05, 60);
 scene.add(new THREE.HemisphereLight("#fff0d4", "#7a5230", 1.75));
 const lamp = new THREE.DirectionalLight("#ffe2b0", 2.1);
 lamp.position.set(-4.5, 7.5, -4);
@@ -115,7 +119,7 @@ function animate(ms, step, ease = (t) => t * t * (3 - 2 * t)) {
 let looping = false;
 function loop(now) {
   running.forEach((run) => run(now));
-  if (dirty && showing) {
+  if (dirty && showing && !walking) {
     dirty = false;
     settle();
     renderer.render(scene, camera);
@@ -131,6 +135,61 @@ function keepLooping() {
     requestAnimationFrame(loop);
   }
 }
+// ---------- the way in and out ----------
+let walking = false; // you see the room from the court, or are on your way to the scrolls
+const FACING = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -Math.PI / 2);
+const SOONER = 1.5;
+const soft = (t) => smoothstep(t, 0, 1);
+// Draws the room as you see it from the court. `court` is the camera there, measured from the foot of the door, and `gone` is how
+// much of the way from the door to the scrolls is behind you.
+export function seeFromTheCourt({ into, up, along, quaternion, lens }, gone) {
+  walking = true;
+  if (dirty) {
+    dirty = false;
+    settle();
+    renderer.shadowMap.needsUpdate = true;
+  }
+  renderer.shadowMap.autoUpdate = false; // nothing in the room moves
+  look(eye);
+  const there = camera.position.clone();
+  const here = new THREE.Vector3(door.x + along / STEP, up / STEP, door.z - into / STEP);
+  camera.position.lerpVectors(here, there, soft(gone));
+  // You rise over the scribe's head before you come close, and by then you're already looking at the scrolls.
+  camera.position.y = here.y + (there.y - here.y) * soft(gone * SOONER);
+  camera.quaternion.copy(quaternion).premultiply(FACING);
+  if (gone) {
+    const ahead = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+    ahead.multiplyScalar(here.distanceTo(eye.at)).add(here);
+    camera.lookAt(ahead.lerp(eye.at, soft(gone * SOONER)));
+  }
+  setLens(lens + (LENS - lens) * soft(gone));
+  renderer.render(scene, camera);
+}
+function setLens(lens) {
+  if (camera.fov !== lens) {
+    camera.fov = lens;
+    camera.updateProjectionMatrix();
+  }
+}
+// You're there, or you've left.
+export function standStill() {
+  walking = false;
+  if (renderer) {
+    renderer.shadowMap.autoUpdate = true;
+    setLens(LENS);
+    look(eye);
+  }
+  dirty = true;
+  keepLooping();
+}
+const door = { x: 0, z: 0 };
+// The door is behind the scribe, and never in front of where you stand to look at the scrolls.
+function hangDoor() {
+  door.x = scribe.seat.x;
+  door.z = Math.max(scribe.seat.z + 2.8, camera.position.z + 1.8);
+  office.doorway.position.set(door.x, 0, door.z);
+}
+
 const frame = () => new Promise(requestAnimationFrame);
 
 // ---------- the camera ----------
@@ -380,6 +439,7 @@ function heapDone() {
   patches.heap.mesh.visible = false;
 }
 function write(index, more = {}) {
+  const fine = papyrusIsFine();
   scrolls[index].draw(
     sharp,
     pictures["papyrus.webp"],
@@ -388,8 +448,8 @@ function write(index, more = {}) {
         ? drawCities(ctx, { held, growing: heapOf, ...more })
         : drawWork(ctx, index, { held, ...more }),
     index === CITIES_SCROLL
-      ? {}
-      : { name: (ctx) => drawLabel(ctx, index), crest: (ctx) => drawCrest(ctx, index) },
+      ? { fine }
+      : { fine, name: (ctx) => drawLabel(ctx, index), crest: (ctx) => drawCrest(ctx, index) },
   );
   dirty = true;
 }
@@ -639,7 +699,9 @@ function hintSoon() {
   hintTimer = setTimeout(() => $("asay").textContent === words && roomIsOpen() && hint(), 9000);
 }
 function hint() {
-  if (sealed) {
+  if (guided) {
+    say("");
+  } else if (sealed) {
     say(HINTS.given);
   } else if (open === null) {
     say(HINTS.all);
@@ -656,8 +718,8 @@ function hint() {
 // The two ways out of the season, and the button that takes you back to all five.
 function showButtons() {
   const going = busy && !writing;
-  $("all-five").hidden = open === null || sealed;
-  $("ask-vizier").hidden = sealed || asking || !!state.childhood;
+  $("all-five").hidden = open === null || sealed || guided;
+  $("ask-vizier").hidden = sealed || asking || guided || !!state.childhood;
   $("work").classList.toggle("all-five", open === null);
   $("work").classList.toggle("moving", going);
 }
@@ -815,7 +877,8 @@ async function press(spot, crew) {
   });
   left.goal = thumb(0.036);
 }
-async function giveOrder(crew, job) {
+// `lent` is true if they go back to their own trade when the season is over.
+async function giveOrder(crew, job, lent) {
   const was = jobOf(crew);
   if (job === was) {
     say(fill(HINTS[job === null ? "atHome" : "there"], { people: groupName(crew) }));
@@ -840,6 +903,9 @@ async function giveOrder(crew, job) {
   const places = new Map(groups().map((one) => [one, sealPlace(one)]));
   const helpers = send(crew, job);
   pharaohSent(crew, was, job);
+  if (lent) {
+    lendForNow({ id: crew });
+  }
   for (const one of helpers) {
     const from = places.get(one);
     sliding.add(one);
@@ -909,7 +975,7 @@ let cameIn = false; // at most one of them each season, and often nobody
 let visits = 0;
 async function somebodyComes(wait = 1600) {
   await rest(wait);
-  if (cameIn || !showing || visitor || asking || busy || held !== null || open === null || sealed) {
+  if (cameIn || guided || !showing || visitor || asking || busy || held !== null || open === null || sealed) {
     return;
   }
   visitor = whoComesIn();
@@ -971,6 +1037,65 @@ function tellWishes() {
   );
   $("wishes").hidden = false;
 }
+// ---------- the first morning ----------
+// Somebody shows you round, so the scrolls can't be touched until they've finished. src/ui/first-morning.js says who comes and what
+// is said.
+let guided = false;
+let replied = null; // told which answer was given, or null if you left the room
+export function showRound(on) {
+  guided = on;
+  $("work").classList.toggle("shown-round", on);
+  showButtons();
+  hint();
+}
+// Somebody speaks, and then waits for one of these answers. Gives back its number, or null.
+export function hear({ who, mood, text }, answers) {
+  replied?.(null);
+  if (!showing) {
+    return Promise.resolve(null);
+  }
+  visits++;
+  visitor = { who };
+  showVisitor(text, mood);
+  return new Promise((done) => {
+    replied = done;
+    $("wishes").replaceChildren(
+      ...answers.map((answer, which) => {
+        const button = make("button", "", answer);
+        button.type = "button";
+        button.onclick = () => {
+          replied = null;
+          done(which);
+        };
+        return button;
+      }),
+    );
+    $("wishes").hidden = false;
+  });
+}
+// They go out again after so long.
+export const goesOut = (wait) => visitorLeaves(wait);
+const untilFree = async () => {
+  while (busy && showing) {
+    await frame();
+  }
+};
+// Lays the scroll with this work beside the cities.
+export async function layOut(job) {
+  await untilFree();
+  if (showing && open !== partOf(job)) {
+    await workOn((last = partOf(job)));
+  }
+}
+// The scribe writes it down while you watch.
+export async function writeDown(crew, job) {
+  await layOut(job);
+  if (showing && !cannotGo(crew, job)) {
+    pickUp(crew);
+    await giveOrder(crew, job);
+  }
+  await untilFree();
+}
 // What you touched, for the vizier to explain.
 function askAbout(hit) {
   if (hit.index !== CITIES_SCROLL) {
@@ -1015,7 +1140,7 @@ async function answer(yes) {
   if (!visitor?.answers || busy) {
     return;
   }
-  const { answers, crew, job } = visitor;
+  const { answers, crew, job, lent } = visitor;
   showVisitor(answers[yes ? "yes" : "no"], yes ? "pleased" : "calm");
   visitorLeaves(3200);
   if (!yes) {
@@ -1033,7 +1158,7 @@ async function answer(yes) {
     pickUp(crew);
     await picking;
     if (held === crew && !busy) {
-      giveOrder(crew, job);
+      giveOrder(crew, job, lent);
     }
   }
 }
@@ -1132,6 +1257,9 @@ function sealAt({ index, x, y }) {
 }
 let last = 0; // the work you were on before you stepped back
 function tap(event) {
+  if (guided) {
+    return;
+  }
   // You go on working, so whoever came in goes away again.
   if (visitor && !asking) {
     visitorLeaves(0);
@@ -1207,7 +1335,7 @@ function listen() {
   });
   $("papyri").addEventListener("pointermove", (event) => {
     if (event.pointerType === "mouse") {
-      const hit = !busy && !sealed && touched(event);
+      const hit = !busy && !sealed && !guided && touched(event);
       $("papyri").style.cursor = hit ? "pointer" : "";
       const crew = !hit ? null : hit.index === CITIES_SCROLL ? rowAt(hit.x, hit.y)?.crew : sealAt(hit);
       if (crew != null || pointed) {
@@ -1222,7 +1350,7 @@ function listen() {
     (event) => {
       event.preventDefault();
       const now = performance.now();
-      if (busy || sealed || now - wheel < 500 || Math.abs(event.deltaY) < 6) {
+      if (busy || sealed || guided || now - wheel < 500 || Math.abs(event.deltaY) < 6) {
         return;
       }
       wheel = now;
@@ -1240,7 +1368,7 @@ function listen() {
     if (!showing || !$("trades").hidden || !$("guilds").hidden || !$("armies").hidden) {
       return;
     }
-    if (busy || open === null) {
+    if (busy || guided || open === null) {
       return;
     }
     if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
@@ -1273,7 +1401,7 @@ export function oneStepBack() {
     askAway(false);
   } else if (held !== null) {
     putDown();
-  } else if (open !== null && !busy) {
+  } else if (open !== null && !busy && !guided) {
     stepBack();
   } else {
     return false;
@@ -1378,8 +1506,12 @@ function fit() {
     layScrolls();
   }
   scribe.seat.copy(seatFor());
+  setLens(LENS);
   Object.assign(eye, view());
   look(eye);
+  if (open === null) {
+    hangDoor();
+  }
   dirty = true;
 }
 const loadPicture = async (file) => {
@@ -1403,6 +1535,7 @@ const asTexture = (file, repeat) => {
   return texture;
 };
 // ---------- coming in and going out ----------
+const MURAL = "../walls/scribes-old.webp"; // scribes counting the harvest, from the tomb of Menna
 let ready = null;
 // Fetches everything, so that nothing has to appear late. It begins as soon as the game is up.
 export function prepareRoom() {
@@ -1414,7 +1547,7 @@ export function prepareRoom() {
 }
 async function setUp() {
   await Promise.all([
-    ...["papyrus.webp", "floor.webp", "palette.webp", "closing.webp"].map(loadPicture),
+    ...["papyrus.webp", "floor.webp", "palette.webp", "closing.webp", MURAL].map(loadPicture),
     getFile("strokes.json").then(async (answer) => setSigns(await answer.json())),
     document.fonts.load("20px Hand"),
     document.fonts.load("20px Coil", "𓍢"),
@@ -1432,6 +1565,7 @@ async function setUp() {
     shine: new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.03).texture,
     paper: asTexture("papyrus.webp", [1, 0.2]),
     palette: asTexture("palette.webp"),
+    mural: asTexture(MURAL, [1, 1]),
   });
   scene.add(office.group);
   lamp.position.x += 3;
@@ -1467,14 +1601,16 @@ export async function enterRoom(given, whenChanged) {
   changed = whenChanged;
   sealed = given;
   open = held = inHand = pressed = pointed = visitor = heapOf = null;
-  hurry = asking = writing = false;
+  hurry = asking = writing = guided = false;
   waiting.length = 0;
   shown = null;
   visits++;
   cameIn = planNow().came === state.turn || Math.random() < NOBODY_COMES;
+  $("work").classList.remove("shown-round");
   $("visitor").hidden = $("sealkey").hidden = $("sealtag").hidden = true;
   narrow = null;
   showing = true;
+  walking = false;
   fit();
   lumps.forEach((lump) => {
     lump.visible = false;
@@ -1509,6 +1645,8 @@ function askedToLeave() {
 }
 export function leaveRoom() {
   showing = false;
+  replied?.(null);
+  replied = null;
   waiting.length = 0;
   hurry = busy;
   $("sealtag").hidden = true;

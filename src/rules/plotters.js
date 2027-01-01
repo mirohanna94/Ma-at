@@ -6,6 +6,7 @@ import { note, queueScene, shiftLoyalty } from "./chronicle.js";
 import { catchIllness } from "./doctor.js";
 import { FACTION_LEADER, FACTIONS } from "./factions.js";
 import { nameOfPost } from "./people-names.js";
+import { deedPullsKing } from "./nature.js";
 import { pick, random } from "./random.js";
 import { is, lineFor } from "./sliders.js";
 import { state } from "./state.js";
@@ -137,8 +138,10 @@ function tryEarly(faction) {
       },
       {
         t: "Send every guard home, and put the Medjay at my door.",
+        unlike: "very brave",
         f: () => {
           bringTheMedjay();
+          deedPullsKing("doublesTheGuard");
           return { mood: "calm", text: say.NEW_GUARDS };
         },
       },

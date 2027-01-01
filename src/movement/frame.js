@@ -1,5 +1,9 @@
 // One frame of the map. Each moving thing has its own function; this calls them in order.
 import { animateGreatWalls } from "../art/great-wall.js";
+import { animateAtABuilding } from "../center-stage/at-a-building.js";
+import { animateFestival } from "../center-stage/festival.js";
+import { animateHaulingStatue } from "../center-stage/hauling-statue.js";
+import { animateRaisingGods } from "../center-stage/raising-gods.js";
 import { animateArrivals } from "./arrival-people.js";
 import { animateWallBuilders } from "./wall-builders.js";
 import { animateSite } from "../art/show-state.js";
@@ -7,36 +11,46 @@ import { animateCanals } from "../art/canals.js";
 import { blowSand } from "../art/blown-sand.js";
 import { animateChannels } from "../art/channels.js";
 import { animateCities } from "../art/city-models.js";
+import { day } from "../art/daylight.js";
 import { animateFading } from "../art/fading.js";
 import { animateGrowingCities } from "../art/great-city.js";
 import { animateLand } from "../art/living-land.js";
 import { startBoats } from "./boats-afloat.js";
+import { drawSailors } from "./sail-crews.js";
 import { startThings } from "../art/river-life-models.js";
+import { animateRoyalColour } from "../art/royal-colour.js";
+import { animateSails } from "../art/sails.js";
 import { animateFlood, colourGrass, growCrops } from "../art/seasons.js";
-import { camera, renderer, stage } from "../art/stage.js";
+import { drawLand } from "../art/soft-shade.js";
+import { lightLamps } from "../art/town-lamps.js";
 import { waterClock } from "../art/water.js";
 import { showWind } from "../art/wind.js";
 import { animateOvenSmoke } from "../art/workplaces.js";
 import { riverZ } from "../map/geography.js";
-import { animateArmyBoats, animateBarge, animateRiverBoats, barge } from "./boats.js";
+import { animateArmyBoats, animateBarge, animateRiverBoats, barge, drawBargeCrew } from "./boats.js";
 import { calmDown } from "./calm.js";
 import { downBehindTheBarge, flying, gliding, moveCamera, view } from "./camera.js";
+import { campsStanding } from "./soldiers-camps.js";
+import { throughTheDoor } from "./court-flight.js";
 import { animateDockCrowds } from "./barge-watchers.js";
 import { animateDropRing, animateDust } from "./dust.js";
+import { animateGroundLights } from "./ground-light.js";
+import { animateDistricts } from "../districts/draw-districts.js";
 import { animateCityBuilders } from "./city-builders.js";
 import { animateCityPeople } from "./city-people.js";
 import { animateTorchBearers } from "./torch-bearers.js";
 import { animateFarmers, animateTownsfolk } from "./land-people.js";
 import { animateWakes } from "./wakes.js";
 import { animateRiverLife } from "./river-life.js";
+import { animateGrowingTowns } from "./growing-town-people.js";
 import { animateSettlements } from "./settlement-people.js";
+import { startNight } from "./going-home.js";
+import { awake } from "./skeleton.js";
+import { night, passNight } from "./night-clock.js";
 import { landHoldsStill, landTime } from "./raid-clock.js";
 import { animateHeldPeople, animateWalkers, finishCrowd, startCrowd } from "./people.js";
 
-export let frameCount = 0;
-
 export function drawFrame(seconds) {
-  frameCount++;
   moveCamera(seconds);
   const realSeconds = seconds;
   seconds *= calmDown(seconds, flying() || downBehindTheBarge(), flying() || gliding());
@@ -49,14 +63,23 @@ export function drawFrame(seconds) {
   startBoats();
   startThings(seconds);
   // While a city is being taken the people nearby have other things to do than their work.
-  const theirTime = landTime(seconds, time);
-  const theirSeconds = landHoldsStill() ? 0 : seconds;
+  // At night they are at home. Those who are up anyway go by `lateTime`.
+  passNight(seconds, day.at, landHoldsStill());
+  const lateTime = landTime(seconds, time, night.is);
+  const theirTime = lateTime - night.slept;
+  const theirSeconds = landHoldsStill() || night.is ? 0 : seconds;
+  const buildersSeconds = night.is ? 0 : seconds;
+  // The barge goes first, because the people on board have to be where it is in this picture.
+  animateBarge(realSeconds);
   startCrowd();
+  startNight();
+  drawBargeCrew();
   animateWalkers(theirSeconds, theirTime);
-  animateHeldPeople(time);
+  awake(() => animateHeldPeople(time));
   animateDockCrowds(theirSeconds, theirTime);
   animateDropRing(seconds, time);
   animateDust(seconds);
+  animateGroundLights(realSeconds, time);
   animateChannels(seconds);
   animateCanals(seconds);
   animateSite(seconds);
@@ -64,22 +87,35 @@ export function drawFrame(seconds) {
   animateFarmers(theirSeconds, theirTime);
   animateTownsfolk(theirTime);
   animateSettlements(theirTime);
-  animateCityBuilders(seconds, time);
+  animateGrowingTowns(theirTime);
+  animateCityBuilders(buildersSeconds, time - night.slept);
   animateGreatWalls(seconds);
   animateWallBuilders(theirSeconds, theirTime);
-  animateArrivals(theirSeconds, theirTime);
-  animateRiverLife(theirSeconds, theirTime, seconds, time);
+  awake(() => {
+    animateArrivals(seconds, lateTime);
+    animateRaisingGods(seconds, time);
+    animateHaulingStatue(seconds, time);
+    animateFestival(seconds, time);
+    animateAtABuilding(seconds, time);
+  });
+  animateRiverLife(theirSeconds, theirTime, seconds, time, lateTime);
   animateCityPeople(time);
-  animateTorchBearers(time);
+  awake(() => animateTorchBearers(time));
+  drawSailors(seconds, time);
   finishCrowd();
+  animateSails(seconds);
   animateRiverBoats(seconds, time);
-  animateBarge(realSeconds);
   animateArmyBoats(seconds, time);
   animateLand(seconds, barge.st.x);
   animateWakes(realSeconds);
   animateFading(seconds);
+  animateRoyalColour(seconds, time, campsStanding());
   animateGrowingCities(seconds, time);
+  animateDistricts(buildersSeconds);
   animateOvenSmoke(time);
   blowSand(view.x, riverZ(view.x) * 0.6 + view.z);
-  renderer.render(stage, camera);
+  lightLamps(day.dark);
+  if (!throughTheDoor()) {
+    drawLand();
+  }
 }

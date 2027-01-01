@@ -42,6 +42,9 @@ const WAYS = {
       "namingStone",
       "victoryStela",
     ],
+    ..."bastet ptah heryshef thoth amun neith osiris horus khnum hathor anubis"
+      .split(" ")
+      .map((god) => "townGod-" + god),
     ...["enemyStone", "memorialStone", "memorialStoneTall", "lossStone"],
   ],
   spread: [
@@ -59,7 +62,7 @@ const WAYS = {
       "garden",
       "road",
     ],
-    ...["roadShort", "roadCleared", "roadLaid", "roadPaved", "roadSand", "stump"],
+    ...["roadShort", "roadCleared", "roadLaid", "roadPaved", "roadSand", "stump", "freshTracks"],
   ],
 };
 const WAY_OF = Object.fromEntries(

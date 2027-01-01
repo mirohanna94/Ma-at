@@ -6,9 +6,14 @@ import { inTheScene, onTheLand, sceneSize } from "../art/small-scenes.js";
 const HULLS = {
   feluccaTiedUp: [1.9, 0.6],
   felucca: [1.9, 0.6],
+  feluccaFine: [1.9, 0.6],
   goodsBoat: [1.9, 0.6],
   canoe: [0.64, 0.16],
+  merchantBoat: [1.6, 0.4],
   cedarBoat: [2.95, 0.84],
+  cedarBoatFine: [2.95, 0.84],
+  cedarBoatTorn: [2.95, 0.84],
+  cedarBoatTornFine: [2.95, 0.84],
   cedarBoatTiedUp: [2.95, 0.84],
   cedarBoatRowing: [2.95, 0.84],
 };
@@ -70,4 +75,15 @@ export function roundBoats(x, z, room = 0.3) {
     ];
   }
   return inTheScene(place);
+}
+
+let manned = [];
+/** Says where a boat under sail is, so that her crew can be drawn (sail-crews.js). Her sail goes by her
+ * `name`, and the looks of her crew by `number`. */
+export const manBoat = (kind, name, number, x, y, z, heading, size) =>
+  manned.push({ kind, name, number, x, y, z, heading, size });
+export function boatsUnderSail() {
+  const boats = manned;
+  manned = [];
+  return boats;
 }

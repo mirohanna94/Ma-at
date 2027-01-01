@@ -15,6 +15,7 @@ import { crewsAt } from "./city-crews.js";
 import { peopleDie } from "./deaths.js";
 import { doDeed } from "./feelings.js";
 import { pleaseCity } from "./moods.js";
+import { deedPullsKing } from "./nature.js";
 import { pick, randInt, random } from "./random.js";
 import { state } from "./state.js";
 import { FIELDS } from "./work.js";
@@ -299,6 +300,7 @@ function theyAskForHelp(attack, shown, again) {
     },
     {
       t: hunt.t,
+      unlike: "timid",
       sub: "You could be hurt",
       f: () => {
         const now = store.now.find(({ id }) => id === shown.id);
@@ -309,6 +311,7 @@ function theyAskForHelp(attack, shown, again) {
         store.bold = Math.max(0, store.bold - 0.4);
         pleaseCity(attack.city, 16);
         shiftLoyalty("army", 4);
+        deedPullsKing("hunts");
         doDeed(said(hunt.deed), { mercy: 1 });
         if (random() < HUNT.hurt) {
           state.king.left -= HUNT.seasons;

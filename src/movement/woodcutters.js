@@ -7,11 +7,15 @@ import { felledSoFar, treeSize, treeTurn } from "../art/acacia-marks.js";
 import { clamp } from "../lib/maths.js";
 import { riverZ } from "../map/geography.js";
 import { fieldEdge } from "../map/river-shape.js";
+import { GROWING_SPOTS } from "../map/growing-town-spots.js";
 import { WOODS, woodSpot } from "../map/wood-spots.js";
 import { GROWN, placesToPlant, treesAt, treesToCut, woodWork } from "../rules/acacia.js";
 import { crewsOf } from "../rules/city-crews.js";
 import { workAt } from "./river-clock.js";
+import { tendingOf } from "../growing-towns/tending.js";
+import { livingGrowingTowns, wayOf } from "../growing-towns/store.js";
 import { drawAtWork, drawCarrier, drawWalking, landShows, peopleShow } from "./river-people.js";
+import { skillShown } from "./skill-shown.js";
 import { chopTree, logPlace, TREE_TAKES, treeBecomesLogs } from "./tree-felling.js";
 
 const A_MONTH = 60; // seconds that they need for a month's work while the pharaoh looks on
@@ -71,8 +75,8 @@ function logsGoToTheRiver(logs, edge, number, now) {
   });
 }
 
-function cutting(wood, spots, edge, number, time, { month, age }, count) {
-  const beat = time * 3 + number;
+function cutting(wood, spots, edge, number, time, { month, age }, count, { pace, children }) {
+  const beat = time * 3 * pace + number;
   const places = treesToCut(wood).slice(0, count);
   const felled = felledSoFar(wood);
   const standing = places.slice(felled.length).map((place) => spots[place]);
@@ -104,6 +108,12 @@ function cutting(wood, spots, edge, number, time, { month, age }, count) {
   near.slice(0, month > 1 ? 1 : 2).forEach((tree, i) => {
     chopTree(tree, number + (i ? 4 : 0), beat + i * 2, clamp(age / A_MONTH, 0.05, 1));
   });
+  // Their children try it on a branch, once there's something to learn.
+  for (let i = 0; i < children; i++) {
+    const [x, z] = [yard.x - 0.75 + i * 0.36, yard.z + 0.95 + (i % 2) * 0.12];
+    put("acaciaLog", x, z - 0.2, 0.4 + i, 0.45);
+    drawAtWork(x, z, Math.PI, "maul", FIRST_CHILD + number + 1 + i, (time - i * 0.4) * 2.2, { child: true });
+  }
   const scraps = spots[felled.at(-1)] ?? standing[0];
   const child = FIRST_CHILD + number;
   drawCarrier([scraps.x + 0.25, scraps.z + 0.3], [yard.x - 0.9, yard.z + 0.5], child, time, "basket", {
@@ -140,9 +150,40 @@ function newWoods(time) {
   });
 }
 
+// The people of a town beside a wood. They cut a tree now and then, and plant and water young ones all the year round. What they
+// cut goes to the town, and not to the river.
+function townsTend(time) {
+  livingGrowingTowns()
+    .filter((id) => wayOf(id) === "wood")
+    .forEach((id, index) => {
+      const { wood, cut, planted } = tendingOf(id);
+      const spots = WOODS[wood];
+      const middle = spots[0];
+      if (!landShows(middle.x) || !peopleShow(middle.x, 8)) {
+        return;
+      }
+      const town = GROWING_SPOTS[id];
+      const [awayX, awayZ] = [town.x - middle.x, town.z - middle.z];
+      const share = 1 - 3.3 / Math.hypot(awayX, awayZ);
+      const edge = [middle.x + awayX * share, middle.z + awayZ * share]; // between the trees and the houses
+      const number = FIRST_NUMBER + 700 + index * EACH * 2;
+      const crewCuts = crewsOf("wood").some((crew) => woodWork(crew).wood === wood && woodWork(crew).cut);
+      if (cut.length && !crewCuts) {
+        cutting(wood, spots, edge, number, time + index * 7, workAt(middle.x), cut.length, {
+          pace: 1,
+          children: 1,
+        });
+      }
+      if (planted.length) {
+        planting(planted, spots, treesAt(wood), edge, number, time + index * 5);
+      }
+    });
+}
+
 export function animateWoodcutters(time) {
   yards = [];
   newWoods(time);
+  townsTend(time);
   crewsOf("wood").forEach((crew, index) => {
     const { wood, cut, planted } = woodWork(crew);
     const spots = WOODS[wood];
@@ -156,7 +197,7 @@ export function animateWoodcutters(time) {
     // Where the fields end, on the way to the river.
     const edge = [x, riverZ(x) + middle.side * (fieldEdge(x) + 0.6)];
     if (cut) {
-      cutting(wood, spots, edge, number, time + index * 7, workAt(middle.x), cut);
+      cutting(wood, spots, edge, number, time + index * 7, workAt(middle.x), cut, skillShown(crew));
     }
     if (planted) {
       const places = placesToPlant(wood).slice(0, Math.max(2, planted));

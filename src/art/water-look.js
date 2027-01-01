@@ -126,14 +126,16 @@ const WITH_SHORES = `#include <color_fragment>
   vec2 at = waterPlace.xz;
   // The river runs north, towards smaller x, and carries the patterns with it.
   vec2 flow = vec2(time * FLOW, 0.0);
+  // The surface of a canal or an arm runs along with it, and its bed stays where it is.
+  vec2 on = ON;
   float grain = fwidth(at.x) + fwidth(at.y);
   float close = 1.0 - smoothstep(0.03, 0.11, grain);
-  float cloud = texture2D(ripples, at * 0.045 + flow * 0.02).g - 0.5;
-  float small = texture2D(ripples, (at + flow) * 0.17 + vec2(0.3, time * 0.004)).b - 0.5;
+  float cloud = texture2D(ripples, on * 0.045 + flow * 0.02).g - 0.5;
+  float small = texture2D(ripples, (on + flow) * 0.17 + vec2(0.3, time * 0.004)).b - 0.5;
   float fromShore = shoreLine.y - abs(shoreLine.x);
 
   // Small waves bend what is seen through them.
-  vec2 wavesAt = (at + flow * 1.5) * vec2(0.42, 1.7) + vec2(cloud * 1.5, small * 0.4);
+  vec2 wavesAt = (on + flow * 1.5) * vec2(0.42, 1.7) + vec2(cloud * 1.5, small * 0.4);
   float ripple = texture2D(ripples, wavesAt + vec2(0.0, time * 0.012)).b
     + texture2D(ripples, vec2(wavesAt.x * 1.3 + wavesAt.y * 0.37, wavesAt.y * 1.6 - wavesAt.x * 0.53) - vec2(time * 0.015, 0.2)).g - 1.0;
 
@@ -187,7 +189,7 @@ const WITH_SHORES = `#include <color_fragment>
   bed *= 1.0 + clamp(light, 0.0, 1.0) * LIGHT * 2.2;
 
   // Water takes the red out of the light first and then the rest, until only its own dark colour is left.
-  float path = here * (1.0 + 0.35 * length(lean));
+  float path = here * (1.0 + 0.35 * LEANS);
   vec3 stays = exp(-path * vec3(3.9, 1.9, 1.8));
   float depth = 1.0 - exp(-path * 1.7);
   vec3 painted = mix(mix(shallow, deep, depth), bed, stays);
@@ -197,25 +199,26 @@ const WITH_SHORES = `#include <color_fragment>
   float sky = smoothstep(0.08, 0.42, ripple + cloud * 0.5) * (1.0 - smoothstep(0.04, 0.12, grain));
   painted = mix(painted, vec3(0.42, 0.62, 0.66), sky * (0.12 - 0.08 * calm));
   painted *= 1.0 - smoothstep(0.02, 0.3, -ripple) * 0.1 * close;
-  float level = texture2D(ripples, (at + flow) * vec2(0.022, 0.13) + 0.37).g;
+  float level = texture2D(ripples, (on + flow) * vec2(0.022, 0.13) + 0.37).g;
   float off = abs(level - 0.5) / max(fwidth(level), 0.0006) * grain;
-  float some = smoothstep(0.02, 0.14, texture2D(ripples, (at + flow * 0.7) * 0.075 + 0.6).b - 0.5);
+  float some = smoothstep(0.02, 0.14, texture2D(ripples, (on + flow * 0.7) * 0.075 + 0.6).b - 0.5);
   float glint = (1.0 - smoothstep(0.0, 0.012 + 0.04 * some, off)) * some * smoothstep(0.35, 0.7, depth);
+  glint *= GLINTS;
   painted = mix(painted, foamColour, glint * (1.0 - calm) * 0.26 * (1.0 - smoothstep(0.08, 0.25, grain)));
 
   // Foam at the edge comes and goes with small waves, and has holes in it.
-  float wave = sin(time * 0.9 + at.x * 1.1 + cloud * 9.0) * 0.5 + 0.5;
+  float wave = sin(time * 0.9 + on.x * 1.1 + cloud * 9.0) * 0.5 + 0.5;
   float wide = max(FOAM_WIDTH * (0.35 + small * 1.7 + wave * 0.4), grain * 0.45);
   float edge = 1.0 - smoothstep(wide - grain * 0.6 - 0.03, wide + grain * 0.6 + 0.03, fromShore);
-  float hole = texture2D(ripples, at * 0.55 + vec2(time * 0.012, 0.0)).r;
-  edge *= mix(1.0, 1.0 - smoothstep(0.2, 0.5, hole) * smoothstep(wide * 0.1, wide * 0.6, fromShore), close);
+  float hole = texture2D(ripples, on * 0.55 + vec2(time * 0.012, 0.0)).r;
+  edge *= mix(1.0, 1.0 - smoothstep(0.2, 0.5, hole) * smoothstep(wide * 0.1, wide * 0.6, fromShore) * HOLES, close);
   // A thinner line further out, broken in places, that keeps running in to the bank.
   float run = fract(time * 0.055 + cloud * 0.8);
   float place = FOAM_WIDTH * mix(4.2, 1.5, run) + small * FOAM_WIDTH * 1.6;
   float thin = max(FOAM_WIDTH * 0.1, grain * 0.3);
   float second = 1.0 - smoothstep(thin, thin + grain * 0.7 + 0.012, abs(fromShore - place));
   second *= smoothstep(-0.05, 0.03, small + cloud * 0.4) * smoothstep(0.0, 0.2, run) * smoothstep(1.0, 0.75, run);
-  float foam = max(edge * 0.78, second * 0.4) * (1.0 - drowned);
+  float foam = max(edge * EDGE, second * SECOND) * (1.0 - drowned);
   diffuseColor.rgb = mix(painted, foamColour, foam);
   diffuseColor.a = mix(diffuseColor.a * mix(CLEAR, 1.0, depth), diffuseColor.a, foam);
 }`;
@@ -233,6 +236,7 @@ export function waterMaterial({
   flow = 0.12,
   clear = 1,
   light = 0.2,
+  runs = false, // has `current`: along it, across it, how much it's still like the river, and its shallows
   narrow = false, // too narrow to look down into, as the side channels are
   shallow = SHALLOW,
   deep = DEEP,
@@ -251,6 +255,7 @@ export function waterMaterial({
   look.onBeforeCompile = (shader) => {
     shader.uniforms.time = waterClock;
     shader.vertexShader =
+      (runs ? "attribute vec4 current;\nvarying vec4 currentLine;\n" : "") +
       (shores ? "attribute vec3 shore;\nvarying vec3 shoreLine;\n" : "") +
       "varying vec3 waterPlace;\nvarying vec3 waterRay;\n" +
       shader.vertexShader.replace(
@@ -258,7 +263,7 @@ export function waterMaterial({
         `#include <begin_vertex>\nwaterPlace = position;
 // The world is mirrored, and this is the line of sight before that.
 waterRay = (modelMatrix * vec4(position, 1.0)).xyz - cameraPosition;
-waterRay.x *= sign(modelMatrix[0][0]);${shores ? "\nshoreLine = shore;" : ""}`,
+waterRay.x *= sign(modelMatrix[0][0]);${shores ? "\nshoreLine = shore;" : ""}${runs ? "\ncurrentLine = current;" : ""}`,
       );
     let work = PLAIN;
     if (shores) {
@@ -272,8 +277,20 @@ waterRay.x *= sign(modelMatrix[0][0]);${shores ? "\nshoreLine = shore;" : ""}`,
         drowned,
         calm,
       });
-      work = WITH_SHORES.replaceAll("FOAM_WIDTH", decimal(foam))
-        .replaceAll("WIDTH", decimal(shallows))
+      work = WITH_SHORES.replaceAll(
+        "FOAM_WIDTH",
+        runs ? `mix(${decimal(foam)}, 0.06, currentLine.z)` : decimal(foam),
+      )
+        .replaceAll(
+          "LEANS",
+          runs ? "length(eye.xz / max(-eye.y, 0.35) * 0.85) * currentLine.z" : "length(lean)",
+        )
+        .replaceAll("HOLES", runs ? "currentLine.z" : "1.0")
+        .replaceAll("GLINTS", runs ? "(1.0 - smoothstep(0.3, 0.6, abs(currentLine.y)))" : "1.0")
+        .replaceAll("EDGE", runs ? "mix(0.16, 0.4, currentLine.z)" : "0.78")
+        .replaceAll("SECOND", runs ? "0.12" : "0.4")
+        .replaceAll("ON;", runs ? "vec2(-currentLine.x, currentLine.y);" : "at;")
+        .replaceAll("WIDTH", runs ? "currentLine.w" : decimal(shallows))
         .replaceAll("FLOW", decimal(flow))
         .replaceAll("CLEAR", decimal(clear))
         .replaceAll("LIGHT", decimal(light))
@@ -284,10 +301,12 @@ waterRay.x *= sign(modelMatrix[0][0]);${shores ? "\nshoreLine = shore;" : ""}`,
       (shores
         ? "uniform sampler2D ripples;\nuniform vec3 shallow;\nuniform vec3 deep;\nuniform vec3 sand;\nuniform vec3 weed;\nuniform vec3 foamColour;\n" +
           "uniform float drowned;\nuniform float calm;\nvarying vec3 shoreLine;\n" +
-          BED.replace("WIDTH", decimal(shallows))
+          (runs ? "varying vec4 currentLine;\n" : "") +
+          BED.replace("WIDTH", runs ? "currentLine.w" : decimal(shallows))
         : "") +
       shader.fragmentShader.replace("#include <color_fragment>", () => work);
   };
-  look.customProgramCacheKey = () => ["water", shores, shallows, foam, flow, clear, light, narrow].join();
+  look.customProgramCacheKey = () =>
+    ["water", shores, shallows, foam, flow, clear, light, narrow, runs].join();
   return look;
 }

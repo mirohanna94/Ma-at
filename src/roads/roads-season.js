@@ -6,6 +6,7 @@ import { expertsGoTo } from "../guilds/guild-tasks.js";
 import { guildPower } from "../guilds/guilds.js";
 import { note, queueScene, shiftLoyalty } from "../rules/chronicle.js";
 import { state } from "../rules/state.js";
+import { passFields } from "../canals/making-fields.js";
 import { clamp } from "../lib/maths.js";
 import {
   allRoads,
@@ -13,6 +14,7 @@ import {
   buildersGuild,
   buildersLove,
   DISLIKED,
+  eachSeason,
   isFinished,
   kindOf,
   LOVED,
@@ -22,7 +24,6 @@ import {
   nextShare,
   PAVED,
   paceOf,
-  ROAD_KINDS,
   roadBeingLaid,
   ROADS,
   roadStore,
@@ -46,6 +47,7 @@ import { ROAD_NOTES } from "./text.js";
 const QUIET_START = 5; // seasons before the master builder comes to court about roads
 const SAND = 0.25; // of a road, each year that nobody looks after it
 const SWEPT = 0.5;
+const BY_HAND = 0.1; // of a canal without a guild, because whoever has a field there clears some of the mud themselves
 const KEEPING = 0.3; // how much of a builders' guild it takes to keep them clear
 const LYING = 0.5;
 const FIRST_CARVED = 0.55; // of the work, before anybody carves something of their own
@@ -59,6 +61,9 @@ export function roadsPassSeason() {
   if (atHome() && !state.q.length) {
     somebodyOffers();
   }
+  allRoads()
+    .filter((road) => kindOf(road) === "canal")
+    .forEach(passFields);
   workGoesOn();
   if (state.season === 0) {
     sandBlows();
@@ -111,6 +116,9 @@ function workGoesOn() {
   if (!road) {
     return;
   }
+  if (kindOf(road) === "canal" && !state.guilds?.cityWork) {
+    expertsGoTo("works"); // a guild that began after the digging did, or has finished a wall
+  }
   if (needsCarvers(road)) {
     stopForCarvers(road);
     return;
@@ -118,7 +126,7 @@ function workGoesOn() {
   if (!paceOf(road)) {
     return;
   }
-  const { each } = ROAD_KINDS[kindOf(road)];
+  const each = eachSeason(road);
   const missing = missingFor(road);
   if (missing) {
     tell(road, "short", "bad", { thing: missing });
@@ -176,7 +184,8 @@ function sandBlows() {
   const kept = guildPower("builders") >= KEEPING;
   for (const road of allRoads().filter(isFinished)) {
     const before = road.sand;
-    road.sand = clamp(before + (kept ? -SWEPT : SAND), 0, 1);
+    const more = kept ? -SWEPT : kindOf(road) === "canal" ? BY_HAND : SAND;
+    road.sand = clamp(Math.round((before + more) * 100) / 100, 0, 1);
     if (before < LYING && road.sand >= LYING) {
       tell(road, "sand", "bad");
     } else if (before < 1 && road.sand >= 1) {

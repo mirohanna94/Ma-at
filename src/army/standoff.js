@@ -36,6 +36,7 @@ import { peopleDie } from "../rules/deaths.js";
 import { doDeed } from "../rules/feelings.js";
 import { comeBackLater, newGuest } from "../rules/later.js";
 import { withQuestions } from "../rules/questions.js";
+import { deedPullsKing } from "../rules/nature.js";
 import { random } from "../rules/random.js";
 import { is } from "../rules/sliders.js";
 import { state } from "../rules/state.js";
@@ -249,6 +250,7 @@ export function theyDefyYou({ who, fate = "exile", leaves, away = false }) {
       opts: [
         {
           t: SPLIT.let.t,
+          unlike: "very harsh",
           f: () => {
             theyAreSeenToLeave();
             left.forEach((company) => feel(company, { you: 6 }));
@@ -261,6 +263,7 @@ export function theyDefyYou({ who, fate = "exile", leaves, away = false }) {
         },
         {
           t: SPLIT.pardon.t,
+          unlike: "very harsh",
           f: () => {
             theyAreSeenToLeave();
             armyStore().left.pardon = 1;
@@ -351,8 +354,9 @@ export function theyDefyYou({ who, fate = "exile", leaves, away = false }) {
     }
     list.forEach((company) => feel(company, { you: -6 }));
     note(say(STANDOFF_NOTES.chained), "odd");
-    const end = ([t, text], does) => ({
+    const end = ([t, text], does, unlike) => ({
       t: say(t),
+      unlike,
       f: () => {
         does?.();
         emptied();
@@ -365,11 +369,15 @@ export function theyDefyYou({ who, fate = "exile", leaves, away = false }) {
       text: say(CHAINED.held),
       opts: [
         end(CHAINED.heldOpts.exile),
-        end(CHAINED.heldOpts.kill, () => {
-          recordDeed("kill");
-          list.forEach((company) => feel(company, { you: -8 }));
-          doDeed(say("You had {leader} put to death"), { mercy: -3, justice: 1 });
-        }),
+        end(
+          CHAINED.heldOpts.kill,
+          () => {
+            recordDeed("kill");
+            list.forEach((company) => feel(company, { you: -8 }));
+            doDeed(say("You had {leader} put to death"), { mercy: -3, justice: 1 });
+          },
+          "gentle",
+        ),
       ],
     };
   }
@@ -391,7 +399,10 @@ export function theyDefyYou({ who, fate = "exile", leaves, away = false }) {
       { t: DEFIES.ask.t, f: () => wait(away ? WAITING.away : WAITING.here, 0) },
       {
         ...(away ? DEFIES.selfAway : DEFIES.self),
-        f: () => wait(away ? WAITING.away : WAITING.selfHere, away ? yourWords / 2 : yourWords),
+        f: () => {
+          deedPullsKing("facesThem");
+          return wait(away ? WAITING.away : WAITING.selfHere, away ? yourWords / 2 : yourWords);
+        },
       },
       {
         ...DEFIES.chains,
@@ -407,6 +418,7 @@ export function theyDefyYou({ who, fate = "exile", leaves, away = false }) {
         f: () => {
           list.forEach((company) => feel(company, { his: 10, you: -6 }));
           shiftLoyalty("gov", -4);
+          deedPullsKing("backsDown");
           armyStore().dared = { ...armyStore().dared, [city]: state.turn };
           note(say(STANDOFF_NOTES.backed), "bad");
           return { who, ...answer("pleased", DEFIES.backed) };

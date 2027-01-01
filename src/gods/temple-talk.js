@@ -12,7 +12,9 @@ import {
   templePriest,
   THEBES,
 } from "./faith.js";
+import { whatTheyLove } from "./followings.js";
 import { choice, line } from "./hearing.js";
+import { fillIn } from "./names.js";
 
 const HOW_MANY = [
   [
@@ -58,6 +60,13 @@ export function askWhoComes(cityIndex) {
       if (cityIndex !== THEBES && kindness(templePriest(cityIndex)) < -0.2) {
         opts.unshift(choice(facts, HARD_ON_THEM));
       }
+      opts.unshift({
+        t: fillIn(facts, "What is it about {god} that they love here?"),
+        f: () =>
+          line(facts, "priest", "calm", whatTheyLove(cityIndex), [
+            { t: "Thank you for telling me.", f: () => null },
+          ]),
+      });
       if (came) {
         facts.now = came.from;
         opts.unshift(choice(facts, whatTheyPromise(cityIndex)));

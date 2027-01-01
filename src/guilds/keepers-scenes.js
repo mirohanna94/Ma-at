@@ -22,6 +22,7 @@ export function robbedTomb(guild) {
     says(thief, "afraid", say(ROBBED.thief), [
       {
         t: ROBBED.mercy,
+        unlike: "very harsh, very devout",
         f: () => {
           doDeed("You spared a keeper of the dead who had robbed a tomb to feed his family", {
             mercy: 2,
@@ -46,6 +47,7 @@ export function robbedTomb(guild) {
       },
       {
         t: ROBBED.gold,
+        unlike: "devout",
         f: () => {
           bringGold(2);
           doDeed("You kept the gold that was stolen from a dead man", { gods: -3, old: -2, wealth: 1 });

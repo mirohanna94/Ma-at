@@ -11,7 +11,9 @@ import { rock } from "./rock-model.js";
 import { WOOD_LAND } from "./acacia-models.js";
 import { DESERT_FLAT, DESERT_MODELS } from "./desert-models.js";
 import { ROAD_FLAT, ROAD_MODELS } from "./road-models.js";
+import { GROWING_HALLS, GROWING_MODELS } from "./growing-town-models.js";
 import { SETTLEMENT_FLAT, SETTLEMENT_MODELS } from "./settlement-models.js";
+import { SAILING_SHAPES, WORKING_SHAPES } from "./sails.js";
 import {
   box,
   cylinder,
@@ -104,6 +106,7 @@ export const watered = material("#8f9a52");
 // Each entry: the parts of the model, and what it is made of when that is not plain painted clay.
 const BUILDERS = {
   ...SETTLEMENT_MODELS,
+  ...GROWING_MODELS,
   ...DESERT_MODELS,
   ...ROAD_MODELS,
   ...WOOD_LAND,
@@ -300,9 +303,11 @@ const BUILDERS = {
     ),
     box(0.4, 0.02, 0.02, WOOD, 0.3, 0.16, 0),
   ],
-  felucca: { copy: "felucca", look: () => PAINTED },
+  // With each of their sails (sails.js).
+  ...Object.fromEntries(
+    [...SAILING_SHAPES, ...WORKING_SHAPES].map((name) => [name, { copy: name, look: () => PAINTED }]),
+  ),
   feluccaTiedUp: { copy: "feluccaTiedUp", look: () => PAINTED },
-  cedarBoat: { copy: "cedarBoat", look: () => PAINTED },
   cedarBoatTiedUp: { copy: "cedarBoatTiedUp", look: () => PAINTED },
   cedarBoatRowing: { copy: "cedarBoatRowing", look: () => PAINTED },
   canoe: { copy: "canoe", look: () => PAINTED },
@@ -349,6 +354,7 @@ const BUILT = [
   "shrine",
   "bin",
   "storeWall",
+  ...GROWING_HALLS,
   ...Object.keys(SETTLEMENT_MODELS).filter((kind) => kind.startsWith("landmark")),
 ];
 

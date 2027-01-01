@@ -2,7 +2,10 @@
 // why, or put a seal on it as it is. A vizier who can't be trusted plans for somebody else. Nobody says so, but the plan then
 // goes against something that the pharaoh can see. What is said about it is in src/scribe/vizier.js.
 //
-// state.plan is { turn, yours, claims, goal, kept }. See docs/STATE.md.
+// The people of a guild are never moved by the plan: they're at their own trade (own-trade.js), and if the vizier wants them for
+// something else, that goes into `wants`, and the vizier has to ask.
+//
+// state.plan is { turn, yours, lent, claims, goal, kept, wants }. See docs/STATE.md.
 import { canLay, layRoad } from "../roads/roads.js";
 import { guildOf } from "../guilds/guilds.js";
 import { guildTasksNow, jobAt, whyNotTo } from "../guilds/guild-tasks.js";
@@ -12,7 +15,9 @@ import { landOf } from "./city-land.js";
 import { cityCrews, crewsAt, crewsAtHome, crewsOf, crewsWorking, skillAt } from "./city-crews.js";
 import { mineGold } from "./mine.js";
 import { CREW_PLACES, crewPlacesNow, placeEveryone, sendCrew, spareGrain } from "./orders.js";
+import { isSpecialist, takeUpTheirTrades } from "./own-trade.js";
 import { nameOfPost } from "./people-names.js";
+import { isYours, planNow } from "./placed-by-pharaoh.js";
 import { state } from "./state.js";
 import { CREW_HUNDREDS, crewCost } from "./work.js";
 
@@ -20,15 +25,13 @@ const GREEDY = 0.6;
 const DISHONEST = 0.5;
 const TURNED = { loyalty: 35, plot: 25 }; // when the commander is working against the pharaoh
 const STAYS_GOOD = 9; // seasons that a crooked vizier behaves after you've forgiven them
-const A_YEAR = 3; // this long the vizier leaves people at home if the pharaoh sent them there
 const UNTIL_THE_HARVEST = [2, 1, 3]; // seasons
 const WORTH = { skill: 9, there: 4, homesick: 8, love: 0.05 }; // against hundreds of sacks lost at the harvest
 const RESERVE = 10; // hundreds of measures of grain that stay in the store in case the river is bad
 const HARVEST_LOST = 14; // hundreds of sacks, for the only group of a city with ordinary land
 const CRAFTSMEN_FARM = 0.4;
-const HOME_TRADES = { scrolls: "papyrusmakers", looms: "weavers", wood: "woodcutters", statues: "artists" };
 
-export const planNow = () => (state.plan ??= { turn: -1, yours: {}, claims: {}, goal: null, kept: 0 });
+export { pharaohSent, placedByPharaoh, planNow } from "./placed-by-pharaoh.js";
 
 // "honest" does it well. "gold" sends more people to the mine than the scroll says, and keeps what they bring. "army" gives a
 // commander who has turned against the pharaoh as many men as they ask for.
@@ -78,26 +81,12 @@ export function setGoal(which) {
 }
 
 // ---------- the plan ----------
-const isYours = ({ id, place }) => {
-  const since = planNow().yours[id];
-  return since !== undefined && (!!place || state.turn - since < A_YEAR);
-};
-export const placedByPharaoh = (id) => planNow().yours[id] !== undefined;
-// The pharaoh sends somebody somewhere, so the vizier leaves them there, and what was written about that work isn't true any more.
-export function pharaohSent(id, from, to) {
-  const { yours, claims } = planNow();
-  yours[id] = state.turn;
-  delete claims[from];
-  delete claims[to];
-}
-
 // About how many hundreds of sacks the harvest loses without them.
 export function missedAtHome(crew) {
   const own = cityCrews().filter(({ city }) => city === crew.city).length;
   return (HARVEST_LOST * landOf(crew.city) * (guildOf(crew) ? CRAFTSMEN_FARM : 1)) / own;
 }
 const open = (place) =>
-  place in HOME_TRADES ||
   crewPlacesNow().includes(place) ||
   (guildTasksNow().includes(place) && !!jobAt(place)) ||
   (place === "refine" && crewsAt("mine"));
@@ -105,21 +94,24 @@ const open = (place) =>
 export function writeAgain() {
   const plan = planNow();
   plan.claims = {};
+  delete plan.wants;
   cityCrews();
   const before = {};
   for (const crew of crewsWorking()) {
-    if (CREW_PLACES.includes(crew.place) && !isYours(crew)) {
+    if (CREW_PLACES.includes(crew.place) && !isYours(crew) && !isSpecialist(crew)) {
       before[crew.id] = crew.place;
       crew.place = null;
     }
   }
   placeEveryone();
+  takeUpTheirTrades();
+  placeEveryone();
   const goal = plan.goal && GOALS[plan.goal.which];
   const share = goal?.keep ?? 1;
-  let budget = ((spareGrain() - RESERVE) / UNTIL_THE_HARVEST[state.season]) * share;
+  let budget = ((spareGrain() - (state.opening ? 0 : RESERVE)) / UNTIL_THE_HARVEST[state.season]) * share;
   const badly = (crew, place) =>
     missedAtHome(crew) -
-    (skillAt(crew, place) === "best" ? WORTH.skill : 0) -
+    ({ best: 1, taught: 2 / 3 }[skillAt(crew, place)] || 0) * WORTH.skill -
     (before[crew.id] === place ? WORTH.there : 0) +
     (crew.out > 3 ? WORTH.homesick : 0) -
     crew.love * WORTH.love;
@@ -128,21 +120,39 @@ export function writeAgain() {
       return;
     }
     const [crew] = crewsAtHome()
-      .filter((one) => !isYours(one) && !(guildTasksNow().includes(place) && whyNotTo(one, place)))
-      .filter((one) => !(place in HOME_TRADES) || guildOf(one)?.trade === HOME_TRADES[place])
+      .filter(
+        (one) =>
+          !isYours(one) && !isSpecialist(one) && !(guildTasksNow().includes(place) && whyNotTo(one, place)),
+      )
       .sort((one, other) => choose(one, place) - choose(other, place));
     const cost = crewCost(place);
     if (crew && cost <= budget) {
       budget -= cost;
       sendCrew(crew, place);
+    } else if (!crew && matters(place) && !crewsAt(place)) {
+      plan.wants ??= place;
     }
   };
-  const farmersFirst = (crew) => (guildOf(crew) ? 99 : -missedAtHome(crew));
+  const farmersFirst = (crew) => -missedAtHome(crew);
 
-  goal?.jobs.forEach((place) => send(place));
-  const kind = kindOfVizier();
+  // Worth asking the pharaoh for people who have a trade of their own.
+  const matters = (place) => goal?.jobs.includes(place) || (place === "canals" && state.dyke < 0.5);
+
+  // Whoever is there already because it's their trade counts as one of those.
+  const there = {};
+  goal?.jobs.forEach((place) => {
+    there[place] ??= crewsAt(place);
+    if (there[place]-- <= 0) {
+      send(place);
+    }
+  });
+  const kind = state.opening ? "honest" : kindOfVizier();
   if (kind === "gold" && open("mine")) {
-    while (crewsAt("mine") < 2 && budget >= crewCost("mine") && crewsAtHome().some((one) => !isYours(one))) {
+    while (
+      crewsAt("mine") < 2 &&
+      budget >= crewCost("mine") &&
+      crewsAtHome().some((one) => !isYours(one) && !isSpecialist(one))
+    ) {
       const there = crewsAt("mine");
       send("mine", there ? farmersFirst : badly);
       if (crewsAt("mine") === there) {
@@ -155,7 +165,8 @@ export function writeAgain() {
   } else if (kind === "army") {
     ["barracks", "barracks", "barracks"].forEach((place, turn) => send(place, turn ? farmersFirst : badly));
   }
-  for (const place of usualWork()) {
+  // On the first morning there’s one group to talk about, so that there isn’t too much to look at.
+  for (const place of state.opening ? ["canals"] : usualWork()) {
     if (!crewsAt(place)) {
       send(place);
     }
@@ -171,7 +182,6 @@ const usualWork = () => [
   ...(state.gold < 15 ? ["mine"] : []),
   ...(state.season > 0 ? ["vines"] : []),
   ...(state.training < 0.6 ? ["barracks"] : []),
-  ...Object.keys(HOME_TRADES).filter((place) => place !== "statues" || state.stone >= 2),
 ];
 
 // Once a season, and never over orders that were given already or a plan that the pharaoh has just agreed to.

@@ -52,8 +52,9 @@ const says = (text, mood = "calm", opts, more) => ({
   ...(opts ? { opts } : {}),
 });
 
-const choice = ({ t, sub, text }, does, { mood, ok, more, cost } = {}) => ({
+const choice = ({ t, sub, text, unlike }, does, { mood, ok, more, cost } = {}) => ({
   t: fill(t, more),
+  unlike,
   ...((cost ?? sub) ? { sub: cost ?? sub } : {}),
   ...(ok ? { ok } : {}),
   f: () => {

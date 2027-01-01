@@ -18,7 +18,7 @@ import { setUpBook } from "./ui/scribe-book.js";
 import { setUpSebayt } from "./ui/sebayt.js";
 import { setUpSheets } from "./ui/sheets.js";
 import { scrollIsOpen } from "./ui/scroll.js";
-import { scribeIsOpen } from "./ui/scribe-visit.js";
+import { lookThroughTheDoor, scribeIsOpen } from "./ui/scribe-visit.js";
 import { setUpStart } from "./ui/start-game.js";
 import { setUpTitle, titleOpen } from "./ui/title-wall.js";
 import { loadWallsEarly } from "./ui/wall-picture.js";
@@ -26,6 +26,7 @@ import { senetTable, setUpTurnButtons } from "./ui/turn.js";
 import { setUpQuay } from "./ui/quay-view.js";
 import { setUpWorkersSheet } from "./ui/workers-sheet.js";
 import "./ui/try-mines.js";
+import { keepSpeed } from "./art/steady-speed.js";
 
 let framesDrawn = 0;
 let lastFrame = 0;
@@ -37,9 +38,12 @@ function loop(now) {
     return;
   }
   const seconds = Math.min(0.05, (now - lastFrame) / 1e3 || 0.016);
+  const before = lastFrame;
   lastFrame = now;
   if (!titleOpen || (framesDrawn = framesDrawn + 1) < 5) {
+    keepSpeed((now - before) / 1e3);
     drawFrame(seconds);
+    lookThroughTheDoor();
     positionLabels();
   }
   requestAnimationFrame(loop);

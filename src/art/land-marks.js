@@ -5,19 +5,25 @@ import { berth, clearBerths, hullSize } from "../movement/river-traffic.js";
 import { WOODS, woodSpot } from "../map/wood-spots.js";
 import { cityModels } from "./city-models.js";
 import { canalRuns, markCanals } from "./canals.js";
-import { cityCovers } from "./great-city.js";
+import { cityCovers, drawAgain } from "./great-city.js";
 import { groundHeight } from "./ground.js";
+import { floorUnder } from "./city-floor.js";
 import { boatHeightThisSeason } from "./seasons.js";
 import { isBoat, moorBoats } from "../movement/boats-afloat.js";
 import { markWoods } from "./acacia-marks.js";
 import { markDesert } from "./desert-marks.js";
+import { markMedjay } from "./medjay-marks.js";
 import { markSettlements, townStandsOn } from "./settlement-marks.js";
+import { markGrowingTowns } from "./growing-town-marks.js";
+import { GROWING_SPOTS } from "../map/growing-town-spots.js";
 import { smallMark } from "./small-scenes.js";
 import { markRoads } from "./road-marks.js";
 import { lossStoneSpot, siteSpot } from "./spots.js";
 import { LOT_DEPTH, LOT_WIDTH } from "../map/city-lots.js";
 import { GREAT_CITY } from "../map/great-city.js";
 import { lotsOf, sizeNear } from "../map/growing-cities.js";
+import { keepsOff, makeWayFor, NARROW, spotOfWork } from "../map/statue-ground.js";
+import { clearRubble, layRubble } from "../map/rubble.js";
 import { ENEMY_STONE_SPOTS } from "../map/foreign-lands.js";
 import { fromRiver, riverZ, SITE_SPOTS, stretchX, workSpot } from "../map/geography.js";
 import { memorialSpot } from "../map/memorial-spots.js";
@@ -31,6 +37,9 @@ import { march, marching } from "../invasion/enemies.js";
 import { craftSize, craftSizeOf, farmDecay, farmSize, landMemory, templeAt, VILLAGE } from "../rules/land.js";
 import { stonesOnTheMap } from "../rules/enemy-stones.js";
 import { isDry, leftBehind, PLACE_OF, seamOf } from "../mines/mines.js";
+import { signsOnTheMap } from "../mines/shut-mines.js";
+import { SHAFTS } from "../map/mine-spots.js";
+import { secretWay } from "../map/secret-way.js";
 import { lostStones } from "../rules/lost-temples.js";
 import { memorials } from "../rules/memorials.js";
 import { beforeFire, beforeGodFalls, isFallingNow } from "../movement/raid-clock.js";
@@ -341,22 +350,65 @@ export const STATUE_SIZE = {
   enemyStone: 1.3,
 };
 
-// What a city has put up for itself outside its walls. Gives back what houses have to make way for.
+/** How a statue that the pharaoh placed is drawn: { model, size, plinth, lift }, and the floor that it stands on. */
+export function lookOfPlaced({ kind, much, spot: [x, z] }) {
+  return {
+    model: kind === "pharaoh" ? "seatedPharaoh" : kind,
+    size: STATUE_SIZE[kind] * much,
+    plinth: much * NARROW,
+    lift: 0.12 * much * NARROW,
+    floor: floorUnder(x, z),
+  };
+}
+
+// Everybody who comes past walks round what the pharaoh has placed.
+const walkedRound = new Set();
+function goRoundPlaced(name, work, index) {
+  const [x, z] = work.spot;
+  const { x: cityX, z: cityZ } = cityModels[index];
+  const far = Math.hypot(x - cityX, z - cityZ) || 1;
+  const half = keepsOff(work.much);
+  const out = { x: (x - cityX) / far, z: (z - cityZ) / far };
+  layRubble(name, { x, z, side: { x: 1, z: 0 }, out, long: half, wide: half, share: 1 });
+  walkedRound.add(name);
+}
+
+// What a city has put up for itself outside its walls, and what the pharaoh placed in it. Gives back what houses have to make
+// way for.
 function markCityWorks(name, lots, memory, index) {
   const city = state.cities[index];
   const taken = [];
-  for (const work of memory.works ?? []) {
+  const works = city.dead ? [] : (memory.works ?? []);
+  const placed = works.filter((work) => work.spot);
+  if (makeWayFor(index, city.at ? [] : placed.map((work) => spotOfWork(index, city.at, work)))) {
+    drawAgain(index);
+  }
+  for (const work of works) {
     const { kind, list, place } = work;
     const fallen = work.fallen && !beforeGodFalls(index);
-    const lot = lots[list][place];
-    if (!lot || city.dead) {
+    const lot = work.spot ? spotOfWork(index, city.at, work) : lots[list][place];
+    if (!lot) {
       continue;
     }
     const { x, z } = lot;
+    if (work.spot && !fallen) {
+      const { size, plinth, lift, floor, model } = lookOfPlaced(work);
+      const up = floor - groundHeight(x, z);
+      const { turn } = lot;
+      const looks = howWorn(work) ? model + howWorn(work) : model;
+      marks.push(
+        { name: name + "plinth" + place, kind: "statuePlinth", x, z, size: plinth, turn, lift: up },
+        { name: name + list + place, kind: looks, x, z, size, turn, lift: up + lift },
+      );
+      goRoundPlaced(name + "round" + place, work, index);
+      taken.push((spot) => Math.hypot(spot.x - x, spot.z - z) < 0.5 + keepsOff(work.much));
+      continue;
+    }
     const whole = kind === "pharaoh" ? "seatedPharaoh" : kind;
     const drawn = list === "statues" && howWorn(work) ? whole + howWorn(work) : whole;
     if (STATUE_SIZE[kind]) {
-      mark(name + "plinth" + place, "statuePlinth", x, z, lot.size);
+      const much = work.spot ? lot.size * NARROW : lot.size;
+      mark(name + "plinth" + place, "statuePlinth", x, z, much, lot.turn ?? 0);
     }
     const much = lot.size ?? 1;
     if (fallen) {
@@ -372,6 +424,7 @@ function markCityWorks(name, lots, memory, index) {
         seed,
         index,
         place,
+        ...(work.spot ? { turn: lot.turn, narrow: NARROW, floor: floorUnder(x, z) } : {}),
       });
     } else {
       mark(
@@ -401,6 +454,8 @@ function markCityWorks(name, lots, memory, index) {
 }
 
 function markCities(land) {
+  walkedRound.forEach(clearRubble);
+  walkedRound.clear();
   state.cities.forEach((city, index) => {
     const memory = land.cities[index];
     const model = cityModels[index];
@@ -539,7 +594,7 @@ function markQuarry() {
       "quarryBlock" + i,
       "graniteBlock",
       x - 1.4 + (i % 7) * 0.46,
-      z - 1.15,
+      z - 1.03,
       1,
       unevenness(i, 1) * 0.5,
       Math.floor(i / 7) * 0.22,
@@ -547,15 +602,7 @@ function markQuarry() {
   }
 }
 
-const SHAFTS = [
-  [2.4, -0.7],
-  [-2.5, -0.5],
-  [4.1, 0.5],
-  [-4.2, 0.7],
-  [2.7, 2.1],
-  [-2.6, 2.3],
-];
-
+const TRACKS_EVERY = 5; // spots of the way
 const DESERTED = 20; // seasons that nobody has been to a mine
 
 function markMine(land, metal) {
@@ -574,7 +621,7 @@ function markCamp(metal, seam, size, idle) {
   }
   SHAFTS.slice(0, size).forEach(([along, away], i) => {
     mark(place + "shaft" + i, "shaft", x + along, z + away, 0.95 + unevenness(i, 2) * 0.3, 0);
-    mark(place + "spoil" + i, "spoil", x + along + 0.75, z + away + 0.75, 0.7 + size * 0.09, i);
+    mark(place + "spoil" + i, "spoil", x + along + 1, z + away + 0.8, 0.7 + size * 0.09, 0);
     if (idle > 5) {
       mark(place + "mineSand" + i, "drift", x + along, z + away + 0.45, 1, i);
     } else {
@@ -596,6 +643,18 @@ function markCamp(metal, seam, size, idle) {
     markMineTrack(seam, name, size, idle > 5);
   } else {
     markCopperTrack(seam, name, size, idle > 5);
+  }
+}
+
+// Fresh tracks from a mine where nobody should be, a longer line of them the longer it goes on.
+function markSecretWays() {
+  for (const seam of signsOnTheMap()) {
+    secretWay(seam)
+      .filter((spot, i) => i % TRACKS_EVERY === 0)
+      .slice(0, 4 + seam.seasons * 4)
+      .forEach(({ x, z, dx, dz }, i) =>
+        mark("secretTracks" + seam.id + i, "freshTracks", x, z, 1, -Math.atan2(dz, dx), 0.03),
+      );
   }
 }
 
@@ -889,13 +948,16 @@ export function landMarks() {
   markLossStones();
   markMemphisYard();
   markSettlements(mark);
+  markGrowingTowns(mark);
   markQuarry();
   markMine(land, "gold");
   markMine(land, "copper");
   for (const seam of leftBehind()) {
     markCamp(seam.metal, seam, craftSizeOf(seam.work), DESERTED);
   }
+  markSecretWays();
   markDesert(mark);
+  markMedjay(mark);
   markRoads(mark);
   markWoods(mark);
   markVines();
@@ -948,6 +1010,9 @@ export function newsSpot([type, id, index]) {
   }
   if (type === "desert") {
     return { x: DESERT_PLACES[id].x, z: DESERT_PLACES[id].z };
+  }
+  if (type === "growing") {
+    return { x: GROWING_SPOTS[id].x, z: GROWING_SPOTS[id].z };
   }
   if (type === "settlement") {
     return { x: SETTLEMENT_SPOTS[id].x, z: SETTLEMENT_SPOTS[id].z };

@@ -13,8 +13,10 @@ import {
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { enemyClothes, enemyThings } from "./enemy-models.js";
 import { CARRIED_BUILDERS, goodsMaterial } from "./carried-goods.js";
+import { CRAFT_TOOLS } from "./craft-models.js";
 import { PACKED_BUILDERS } from "./packed-models.js";
 import { PAPYRUS_BUILDERS } from "./papyrus-models.js";
+import { smallCrowns } from "./small-crowns.js";
 import { box, cylinder, material, paint, placeShape } from "./shapes.js";
 import { world } from "./stage.js";
 
@@ -75,6 +77,7 @@ const packed = (name) => mergeGeometries({ ...PACKED_BUILDERS, ...PAPYRUS_BUILDE
 
 // Tools lie along the upright line, with the hand at 0 and the working end up.
 export const toolShapes = {
+  ...smallCrowns,
   hoe: mergeGeometries([
     cylinder(0.0095, 0.0095, 0.42, WOOD, 0, -0.09, 0, 6),
     placeShape(box(0.075, 0.17, 0.014, "#8d6236"), 0, 0.335, 0, Math.PI - 0.75),
@@ -172,6 +175,7 @@ export const toolShapes = {
   ]),
   plank: box(0.055, 0.022, 0.72, "#b98a55", 0, 0, 0),
   stick: cylinder(0.007, 0.008, 0.66, WOOD, 0, -0.38, 0, 5),
+  cudgel: cylinder(0.009, 0.013, 0.43, WOOD, 0, -0.07, 0, 7), // for a fight in the street
   winnowFan: box(0.07, 0.17, 0.02, "#8d6236", 0, 0.02, 0),
   // What people eat, drink and play with (src/daily-life/).
   loaf: ball(0.034, 0.026, 0.026, "#c98d4a", 0, 0.004, 0, 8, 6),
@@ -197,6 +201,22 @@ export const toolShapes = {
     cylinder(0.024, 0.03, 0.06, "#a8603f", 0, 0.03, 0, 9),
     cylinder(0.028, 0.024, 0.012, "#c77a55", 0, 0.088, 0, 9),
   ]),
+  // For the festival of drunkenness: a round drum of skin on a hoop, a lamp in the palm of a hand, and the rattle of Hathor.
+  frameDrum: mergeGeometries([
+    placeShape(cylinder(0.105, 0.105, 0.026, "#8d3b26", 0, -0.013, 0, 18), 0, 0.05, 0, Math.PI / 2),
+    placeShape(cylinder(0.097, 0.097, 0.03, "#f0dfbd", 0, -0.015, 0, 18), 0, 0.05, 0, Math.PI / 2),
+  ]),
+  lampInHand: mergeGeometries([
+    cylinder(0.022, 0.036, 0.02, "#b8623c", 0, -0.01, 0, 10),
+    box(0.012, 0.01, 0.02, "#b8623c", 0, 0.002, 0.036),
+  ]),
+  sistrum: mergeGeometries([
+    cylinder(0.008, 0.008, 0.1, "#d8a63c", 0, -0.03, 0, 7),
+    ball(0.02, 0.022, 0.012, "#e7bb52", 0, 0.08, 0),
+    ...[-1, 1].map((side) => box(0.006, 0.075, 0.012, "#d8a63c", side * 0.024, 0.09, 0)),
+    box(0.054, 0.007, 0.012, "#d8a63c", 0, 0.162, 0),
+    ...[0.11, 0.135].map((y) => box(0.072, 0.004, 0.004, "#8a6238", 0, y, 0)),
+  ]),
   copperPiece: box(0.045, 0.02, 0.028, COPPER, 0, 0, 0),
   flute: cylinder(0.0065, 0.0065, 0.5, "#b98a4e", 0, -0.13, 0, 6),
   longPole: cylinder(0.008, 0.01, 1.05, "#c9a266", 0, -0.32, 0, 6),
@@ -212,6 +232,7 @@ export const toolShapes = {
     placeShape(box(0.12, 0.05, 0.26, "#a89a88"), 0, 0.0, 0, 0.14),
     placeShape(cylinder(0.018, 0.018, 0.13, "#8d8072", 0, -0.065, 0, 7), 0, 0.075, -0.02, 0, 0, Math.PI / 2),
   ]),
+  ...CRAFT_TOOLS,
   ...enemyThings,
   ...enemyClothes,
 };

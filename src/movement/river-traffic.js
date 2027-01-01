@@ -158,7 +158,12 @@ const APART = 0.09;
 const THINK_AGAIN = 0.12; // seconds
 const SEES = 9;
 
-const sideways = (vx) => 0.28 + Math.min(0.5, Math.abs(vx) * 0.45);
+// A hull goes where its bow points, so a boat gets sideways only as far as she gets on.
+const sideways = (vx) => Math.min(0.7, Math.abs(vx) * 0.75);
+const LEANS = 6; // how quickly the bow comes round,
+const TURNS = 1.6; // and at most
+const driftOf = ({ vx, vd, slope = 0 }, way) =>
+  clamp(((vd - slope * vx) * (vx * way < 0 ? -1 : 1)) / Math.max(0.08, Math.abs(vx)), -0.8, 0.8);
 
 // How deep a ship at this place is in something else.
 const inside = (dx, dd, long, wide) => Math.max(0, Math.min(long - Math.abs(dx), wide - Math.abs(dd)));
@@ -306,7 +311,14 @@ export function sail(name, { x, d, speed, long, wide, seconds, lane = null }) {
   const goalD = bend(ship.x, ship.goal);
   ship.slope = (bend(ship.x + 0.3, ship.goal) - bend(ship.x - 0.3, ship.goal)) / 0.6;
   const goalSpeed = clamp((goalD - ship.d) * 2.5, -rate, rate) + ship.slope * ship.vx;
-  ship.vd += (goalSpeed - ship.vd) * Math.min(1, seconds * 6);
+  // First the bow comes round, and then she goes that way.
+  const way = (ship.way = Math.sign(speed) || ship.way || Math.sign(ship.lane) || 1);
+  const ahead = ship.vx * way;
+  const wantedLean = Math.abs(ahead) < 0.05 ? 0 : (goalSpeed - ship.slope * ship.vx) / ahead;
+  ship.lean ??= 0;
+  const turns = (wantedLean - ship.lean) * Math.min(1, seconds * LEANS);
+  ship.lean += clamp(turns, -seconds * TURNS, seconds * TURNS);
+  ship.vd = ship.slope * ship.vx + ship.lean * ahead;
   moveOn(ship, name, seconds);
   ship.waits = Math.abs(speed) > 0.1 && Math.abs(ship.vx) < 0.03 ? (ship.waits || 0) + seconds : 0;
   return ship;
@@ -336,11 +348,14 @@ export function clearWater(name, x, d, long, wide) {
   );
 }
 
-// Which way she points: along the river, and a little to the side that she's steering to.
-export function headingOf({ x, vx, vd, slope: bends = 0 }, way) {
+// Which way she points: along the river, and towards the side that she's steering to.
+export function headingOf(ship, way) {
+  if (ship.turn !== undefined) {
+    return ship.turn; // she is landing (landing.js)
+  }
+  const { x, slope: bends = 0, lean = driftOf(ship, way) } = ship;
   const slope = (riverZ(x + 0.1) - riverZ(x - 0.1)) * 5;
-  const drift = clamp((vd - bends * vx) / Math.max(0.6, Math.abs(vx)), -0.16, 0.16);
-  return Math.atan2(way, way * (slope + bends) + drift);
+  return Math.atan2(way, way * (slope + bends) + lean);
 }
 
 export const forgetShips = () => ships.clear();

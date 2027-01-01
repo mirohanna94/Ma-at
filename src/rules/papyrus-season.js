@@ -1,6 +1,8 @@
 // What happens to the palace's papyrus as each season ends: the scribes use some, crews send more, and when there's none
 // left, things go missing from the stores.
+import { papyrusIsFine } from "../guilds/benefits.js";
 import { guildsNeed } from "../guilds/guilds.js";
+import { abroadPays } from "../guilds/sold-abroad.js";
 import { note, queueScene } from "./chronicle.js";
 import { cityName, crewsAtHome, crewsOf } from "./city-crews.js";
 import { bringGold, sendLoad, TO_THE_PALACE } from "./metals.js";
@@ -11,8 +13,9 @@ import { practise } from "./workshops.js";
 import { countedAgain, papyrusIsGone, papyrusIsLow } from "../events/papyrus.js";
 import { PAPYRUS_NOTES } from "../text/papyrus.js";
 
-export const KEPT = 6; // what the palace has room for. The rest is sold abroad
-export const WORTH = 0.2; // gold for each hundred rolls
+const KEPT = 6; // what the palace has room for. The rest is sold
+const KEPT_FOR_CEDAR = 6; // more, of what a guild makes: enough to have two loads of cedar brought
+const WORTH = 0.2; // gold for each hundred rolls
 const LOW = 2;
 const GRAIN_TAKEN = 0.04; // of what is in the store, for each season that nobody writes it down
 const MOST_GRAIN = 8;
@@ -46,15 +49,16 @@ function nobodyIsWriting(store) {
 }
 
 function sellTheRest(store) {
-  const keeps = KEPT + guildsNeed("papyrus");
+  const fine = papyrusIsFine();
+  const keeps = KEPT + (fine ? KEPT_FOR_CEDAR : 0) + guildsNeed("papyrus");
   const spare = round(store.n - keeps);
   if (spare < 1) {
     return;
   }
   store.n = keeps;
-  const gold = round(spare * WORTH);
+  const gold = round(spare * WORTH * abroadPays());
   bringGold(gold);
-  note(fill(PAPYRUS_NOTES.sold, { spare, gold }), "good");
+  note(fill(PAPYRUS_NOTES[fine ? "soldAbroad" : "sold"], { spare, gold }), "good");
 }
 
 function writeItDown(store) {

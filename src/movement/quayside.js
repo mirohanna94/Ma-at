@@ -2,20 +2,21 @@
 // their heads. If the pharaoh changes what goes on her (src/rules/loading.js), they carry it off again, or bring something
 // else. When the month is over she leaves (metal-boats.js).
 import { putThing } from "../art/river-life-models.js";
+import { underSail } from "../art/sails.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { CITY_SPOTS, riverZ } from "../map/geography.js";
-import { boatOf } from "../rules/boats.js";
+import { boatOf, sailIsTorn } from "../rules/boats.js";
 import { CARGO, CEDAR, CEDAR_SIZE, lowWhenWorn, placeInHold, sizeAboard } from "./cargo.js";
+import { beginLanding, land, TURNS_IN } from "./landing.js";
 import { mooredAt } from "./moorings.js";
 import { PERSON_SIZE } from "./people.js";
 import { workAt } from "./river-clock.js";
 import { drawAtWork, drawWalking, landShows, standingHeight, waterTop } from "./river-people.js";
-import { berth, berthOf, headingOf, hullSize, sail } from "./river-traffic.js";
+import { berth, berthOf, headingOf, hullSize, passes, sail } from "./river-traffic.js";
 
 const EAST = 1; // the mines are on this side
 const HOME = CITY_SPOTS[1].x + 3.4; // where the cedar boats are tied up at Memphis (boatyard.js)
 const SPEED = 4.5; // she's empty
-const TIES_UP = 3; // seconds
 const FAR = 4; // she may tie up this far from where the goods are
 const EACH = 1.1; // seconds between one carrier and the next
 const WALKS = 0.55;
@@ -46,7 +47,15 @@ export function startLoading(boat, id, atOnce) {
 }
 
 export function moveQuay(quay, from) {
-  Object.assign(quay, { from, tied: false, tying: undefined, carriers: [], ashore: [], aboard: [] });
+  Object.assign(quay, {
+    from,
+    tied: false,
+    tying: undefined,
+    lies: undefined,
+    carriers: [],
+    ashore: [],
+    aboard: [],
+  });
 }
 
 // She leaves with everything that belongs on her.
@@ -57,19 +66,17 @@ const bankAt = (x, side) => mooredAt(x, side, WIDE, workAt(x).season);
 function comes(quay, place, seconds) {
   const name = "quay of " + quay.boat;
   if (quay.tying !== undefined) {
-    quay.tying += seconds / TIES_UP;
-    const share = clamp(quay.tying, 0, 1);
-    const eased = share * share * (3 - 2 * share);
-    quay.x = lerp(quay.start.x, place.x, eased);
-    quay.d = lerp(quay.start.d, place.d, eased);
-    quay.tied = share >= 1;
-    return { x: quay.x, d: quay.d, vx: 0, vd: 0 };
+    const ship = land(quay.tying, seconds);
+    passes(name, ship.x, ship.d, HALF, WIDE, seconds);
+    quay.tied = ship.done;
+    quay.lies = ship.turn;
+    return ship;
   }
   const left = place.x - quay.x;
   const ship = sail(name, {
     x: quay.x,
     d: quay.d,
-    speed: clamp(left * 1.5, -SPEED, SPEED),
+    speed: (Math.sign(left) || 1) * SPEED,
     long: HALF,
     wide: WIDE,
     seconds,
@@ -77,9 +84,9 @@ function comes(quay, place, seconds) {
   quay.x = ship.x;
   quay.d = ship.d;
   quay.way = Math.sign(left) || quay.way || 1;
-  if (Math.abs(left) < 0.5) {
-    quay.tying = 0;
-    quay.start = { x: ship.x, d: ship.d };
+  if (Math.abs(place.x - ship.x) < TURNS_IN) {
+    const from = { x: ship.x, d: ship.d, turn: headingOf(ship, quay.way) };
+    quay.tying = beginLanding(from, place, ship.vx || SPEED / 2);
   }
   return ship;
 }
@@ -177,8 +184,7 @@ export function animateLoading(boat, seconds, time) {
     Object.assign(quay, {
       ...place,
       tied: true,
-      tying: 1,
-      start: place,
+      tying: beginLanding(place, place, SPEED),
       aboard: [...boat.pieces],
       atOnce: false,
     });
@@ -201,8 +207,9 @@ export function animateLoading(boat, seconds, time) {
   const own = boatOf({ boat: id });
   const z = riverZ(ship.x) + ship.d;
   const y = waterTop() + Math.sin(time * 1.4 + id * 2) * 0.015 - lowWhenWorn(own);
-  const turn = headingOf(ship, quay.way ?? 1);
-  putThing(quay.tying === undefined ? "cedarBoat" : "cedarBoatTiedUp", ship.x, y, z, turn, CEDAR_SIZE);
+  const turn = quay.lies ?? headingOf(ship, quay.way ?? 1);
+  const comesAs = underSail(own && sailIsTorn(own) ? "cedarBoatTorn" : "cedarBoat", "quay of " + id);
+  putThing(quay.tying === undefined ? comesAs : "cedarBoatTiedUp", ship.x, y, z, turn, CEDAR_SIZE);
   const [sin, cos] = [Math.sin(turn), Math.cos(turn)];
   quay.settling = Math.min(1, (quay.settling ?? 1) + seconds / SETTLES);
   quay.aboard.forEach((thing, index) => {

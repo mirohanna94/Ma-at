@@ -1,11 +1,13 @@
-// The roads that a pharaoh has laid, and the canals, which are the same people's work. Only a builders' guild can lay one, one
-// at a time, and the desert takes back one that nobody looks after. This file knows which roads there are and what each is worth, and imports as little as it can, because the
+// The roads that a pharaoh has laid, and the canals. Only a builders' guild can lay a road. Anybody can dig a canal, but a
+// guild is about five times as fast. There is one at a time, and the desert takes back one that nobody looks after. This file knows which roads there are and what each is worth, and imports as little as it can, because the
 // mine, the border and the drawing all ask it. roads-season.js is what happens as a season ends, and scenes.js what people say.
-import { crewOfGuild, guildPower, guildsOf } from "../guilds/guilds.js";
+import { crewOfGuild, guildPower, guildsOf, isWholeGuild } from "../guilds/guilds.js";
 import { expertsGoTo, jobAt, nobodyStaysForNothing, taskPower } from "../guilds/guild-tasks.js";
 import { cuttingTakes } from "../canals/woods-in-the-way.js";
 import { state } from "../rules/state.js";
 import { MINE_ROADS } from "../map/mine-road-ids.js";
+import { WOOD_ROADS } from "../map/far-woods.js";
+import { TOWN_CANALS } from "../map/town-canal-lines.js";
 import { roadHelps } from "../mines/mines.js";
 
 // `each` is what the crews use up in a season, and `first` what it takes to begin. The seasons are for a full guild that has
@@ -13,6 +15,7 @@ import { roadHelps } from "../mines/mines.js";
 export const ROAD_KINDS = {
   desert: { seasons: 4, each: { stone: 1, grain: 2 }, first: {} },
   army: { seasons: 6, each: { stone: 2, grain: 2 }, first: {} },
+  wood: { seasons: 3, each: { stone: 1, grain: 1 }, first: {} },
   canal: { seasons: 5, each: { grain: 3 }, first: {} },
   sphinx: { seasons: 9, each: { stone: 2, grain: 1 }, first: { gold: 3 } },
 };
@@ -22,6 +25,7 @@ export const ROAD_KINDS = {
 export const ROADS = {
   ...MINE_ROADS, // to any mine there could be. `to` is the mine, and `on` the one where the road before it ends
   mine: { ...MINE_ROADS.mine, from: 4 },
+  ...WOOD_ROADS, // to any far wood there could be. `wood` is where it goes
   libya: { kind: "army", foe: "libya", from: 1 },
   kush: { kind: "army", foe: "kush", from: 8 },
   coast: { kind: "army", foe: "coast", from: 0 },
@@ -35,9 +39,18 @@ export const ROADS = {
   karnak: { kind: "canal", long: 1.4 },
   // The old arm, dug further, so it has to be there first.
   fayum: { kind: "canal", long: 1.2, after: "arm" },
+  // To a town that grew far from the river and has no water of its own (src/growing-towns/). `town` is its id.
+  ...Object.fromEntries(
+    Object.entries(TOWN_CANALS).map(([id, { town, long, after }]) => [
+      id,
+      { kind: "canal", long, after, town },
+    ]),
+  ),
 };
 export const ROAD_IDS = Object.keys(ROADS);
 export const PAVED = 0.35; // of a sphinx road's work is the road itself, and the rest is the sphinxes
+const BY_HAND = 0.2; // of what a full guild digs in a season, when farmers and villagers dig a canal without one
+const BY_HAND_EATS = 1 / 3; // of the grain
 const SLOWER_WITH_A_BUILDING = 0.6;
 const CARVERS_NEEDED = 0.15; // of a full guild of artists
 const TAKEN_SEASONS = 3; // to drag somebody else’s sphinxes here
@@ -68,18 +81,22 @@ export function roadIsWorth(id) {
 
 export const buildersGuild = () =>
   guildsOf("builders")
-    .filter((guild) => guild.how !== "learning" && !guild.closed && crewOfGuild(guild))
+    .filter((guild) => isWholeGuild(guild) && !guild.closed && crewOfGuild(guild))
     .sort((one, other) => crewOfGuild(other).men - crewOfGuild(one).men)[0];
 
 export const buildersLove = () => crewOfGuild(buildersGuild() || {})?.love ?? 0;
 export const LOVED = 70;
 export const DISLIKED = 38;
 
+// People without a guild dig a canal themselves, and go on beside the guild when there is one.
+export const paceOf = (road) => guildPace(road) + (kindOf(road) === "canal" ? BY_HAND : 0);
+
 // How much of a full guild's work goes into the road. Those who were sent there do it, with whoever helps them, or else the ones
 // who are at a building do a little beside that.
-export function paceOf(road) {
+function guildPace(road) {
   const guild = buildersGuild();
-  if (!guild) {
+  // A wall takes all of them, but people can be digging meanwhile.
+  if (!guild || state.guilds?.cityWork) {
     return 0;
   }
   const love = buildersLove();
@@ -92,8 +109,12 @@ export function paceOf(road) {
 }
 
 // What the crews use up in a season and don't have now.
-export const missingFor = (road) => {
+export const eachSeason = (road, withGuild = guildPace(road) > 0) => {
   const { each } = ROAD_KINDS[kindOf(road)];
+  return withGuild || kindOf(road) !== "canal" ? each : { grain: each.grain * BY_HAND_EATS };
+};
+export const missingFor = (road) => {
+  const each = eachSeason(road);
   return Object.keys(each).find((thing) => state[thing] < each[thing]);
 };
 
@@ -116,8 +137,20 @@ export function seasonsToGo(road) {
 }
 
 export const buildersAreFree = () => !!buildersGuild() && !jobAt("works");
+/** Whether the guild would do the work, if it began now. */
+export const guildWouldDig = (road) => buildersAreFree() || guildPace(road) > 0;
+/** How many seasons it takes from now, with the guild or without. */
+export const seasonsWith = (road, guild) =>
+  Math.max(1, Math.ceil(((1 - road.done) * seasonsOf(road)) / (guild ? 1 : BY_HAND)));
+// A canal needs no guild, and only waits for whatever else is being dug or laid.
+const somebodyIsFree = (id) =>
+  ROADS[id].kind === "canal" ? !roadBeingLaid() && isReady(id) : buildersAreFree();
+export const isReady = (id) => {
+  const before = ROADS[id].after && roadOf(ROADS[id].after);
+  return !ROADS[id].after || (!!before && isFinished(before));
+};
 export const canLay = (id) =>
-  buildersAreFree() &&
+  somebodyIsFree(id) &&
   !roadOf(id)?.going &&
   !(roadOf(id) && (isFinished(roadOf(id)) || needsCarvers(roadOf(id)))) &&
   Object.entries(ROAD_KINDS[ROADS[id].kind].first).every(
@@ -136,6 +169,9 @@ export function layRoad(id) {
       state[thing] -= first[thing];
     }
     road = { id, done: 0, sand: 0, begun: state.turn, reign: state.reign, king: state.king.n };
+    if (kindOf(road) === "canal") {
+      road.fields = 0;
+    }
     store.list.push(road);
   }
   store.now = id;
@@ -165,5 +201,8 @@ export function takeOldSphinxes(id) {
 
 const FEWER_DIE = 0.5;
 const MORE_GOLD = 0.15; // what used to be lost with the donkeys on the way
+const WITHOUT_A_ROAD = 0.5; // of the digging, because the rest of the time goes on carrying
+/** How much of their time the people at a mine can dig. */
+export const desertPace = (metal = "gold") => WITHOUT_A_ROAD + (1 - WITHOUT_A_ROAD) * roadHelps(metal);
 export const desertRoadKills = () => 1 - FEWER_DIE * roadHelps("gold");
 export const desertRoadBrings = (metal = "gold") => 1 + MORE_GOLD * roadHelps(metal);

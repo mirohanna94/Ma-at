@@ -6,6 +6,7 @@ import { RED } from "./palette.js";
 import { addMesh, box, cylinder, material, models, paint, paintedMaterial, placeShape } from "./shapes.js";
 import { rock } from "./rock-model.js";
 import { clamp, TAU } from "../lib/maths.js";
+import { farFromTownCanals } from "../map/canal-lines.js";
 import { roadMayPass } from "../map/road-lines.js";
 import { SEAMS } from "../map/mine-spots.js";
 import { outInRedSea } from "../map/waters.js";
@@ -14,6 +15,7 @@ import { copperFound } from "../rules/metals.js";
 import { unevenness } from "../map/land-spots.js";
 import { groundHeight } from "./ground.js";
 import { mayBeCity } from "../map/growing-cities.js";
+import { GROWING_SPOTS } from "../map/growing-town-spots.js";
 import { workSpot } from "../map/geography.js";
 import { MINE_HILLS as GOLD_HILLS } from "../map/desert-spots.js";
 import { YARDS } from "../map/river-life-spots.js";
@@ -43,6 +45,9 @@ const beforeAnotherMine = (x, z, here) =>
 // Nor does one stand where people thresh and make bricks. The cows would walk through the rock.
 const onAYard = (x, z, width) =>
   YARDS.some((yard) => Math.abs(yard.x - x) < width * 1.2 + 1.3 && Math.abs(yard.z - z) < width * 0.85 + 1.3);
+// Nor where a town may grow by itself.
+const onATown = (x, z, width) =>
+  Object.values(GROWING_SPOTS).some((town) => Math.hypot(town.x - x, town.z - z) < width * 1.1 + 3);
 function goldHills(spot, colours = HILL_COLOURS) {
   const free = [];
   for (const hill of MORE_HILLS) {
@@ -53,6 +58,8 @@ function goldHills(spot, colours = HILL_COLOURS) {
       clear &&
       !beforeAnotherMine(x, z, spot) &&
       !onAYard(x, z, width) &&
+      !onATown(x, z, width) &&
+      farFromTownCanals(x, z) > width * 1.2 + 0.7 &&
       (away < -2 || Math.abs(along) - width * 1.2 > 3.6) &&
       free.length < GOLD_HILLS.length &&
       free.every((other) => Math.hypot(along - other[0], away - other[1]) > (width + other[2]) * 0.55)

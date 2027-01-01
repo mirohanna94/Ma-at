@@ -2,20 +2,26 @@
 // cedar boat is, what the donkeys carry instead, and building another.
 import { workTime } from "./city-work-panel.js";
 import { byId, make } from "../lib/dom.js";
-import { acaciaCanBeBoats, boatmenAtWork } from "../guilds/benefits.js";
+import { acaciaCanBeBoats, boatmenBuild } from "../guilds/benefits.js";
 import {
   boatOf,
   boatsKnown,
   boatReadyIn,
   boatTakes,
   boatToMend,
+  boatWithTornSail,
   buildBoat,
   canBuild,
+  canMakeSail,
   canMendWith,
+  canShape,
   fleet,
   freeBoats,
   goalName,
+  letHerSail,
   mendBoat,
+  newSail,
+  sailTakes,
   TO_MEND,
 } from "../rules/boats.js";
 import {
@@ -142,7 +148,9 @@ export function showBoats() {
   });
   const lines = [
     ...loads.filter(boatOf).map((load) => fill(BAND.sailing, { ...about(load), boat: boatOf(load).n })),
-    ...freeBoats().map((boat) => fill(BAND[boat.plain ? "waitingPlain" : "waiting"], { boat: boat.n })),
+    ...freeBoats().map((boat) =>
+      fill(BAND[boat.waits ? "waits" : boat.plain ? "waitingPlain" : "waiting"], { boat: boat.n }),
+    ),
     ...(fleet().boats.length ? [] : [BAND.none]),
     ...loads.filter(({ by }) => by === "donkey").map((load) => fill(BAND.donkeys, about(load))),
     ...(waitingAtQuarry() ? [fill(BAND.stone, { things: things("stone", waitingAtQuarry()) })] : []),
@@ -174,14 +182,27 @@ export function showBoats() {
   const worn = boatToMend();
   if (worn) {
     band.append(
-      line(fill(BAND.worn, { boat: worn.n })),
+      ...(worn.waits ? [] : [line(fill(BAND.worn, { boat: worn.n }))]),
       ...Object.keys(TO_MEND).map((wood) =>
         choice(
           fill(BAND.mendWith, { wood }),
-          fill(BAND.mendTakes, { things: things(wood, TO_MEND[wood]) }),
+          fill(BAND[canShape(wood) ? "mendTakes" : "unshaped"], { things: things(wood, TO_MEND[wood]) }),
           canMendWith(wood),
           () => mendBoat(worn, wood),
         ),
+      ),
+      ...(worn.waits ? [choice(BAND.letHerSail, BAND.letHerSailTakes, true, () => letHerSail(worn))] : []),
+    );
+  }
+  const torn = boatWithTornSail();
+  if (torn) {
+    band.append(
+      line(fill(BAND.torn, { boat: torn.n })),
+      choice(
+        BAND.newSail,
+        fill(BAND.mendTakes, { things: things("linen", sailTakes()) }),
+        canMakeSail(),
+        () => newSail(torn),
       ),
     );
   }
@@ -189,7 +210,7 @@ export function showBoats() {
     band.append(
       choice(
         BAND.build,
-        fill(BAND[boatmenAtWork() ? "needs" : "needsPlain"], wood(boatTakes("cedar"))),
+        fill(BAND[boatmenBuild() ? "needs" : "needsPlain"], wood(boatTakes("cedar"))),
         canBuild(),
         () => buildBoat(),
       ),
@@ -204,7 +225,7 @@ export function showBoats() {
           ]
         : []),
       line(`${fill(BAND.have, wood(state))} ${canBuild() ? "" : BAND.where}`),
-      ...(boatmenAtWork() ? [] : [line(BAND.boatmen)]),
+      ...(boatmenBuild() ? [] : [line(BAND.boatmen)]),
     );
   }
   return true;

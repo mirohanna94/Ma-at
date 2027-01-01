@@ -27,7 +27,7 @@ function shrink(spot) {
     spot.x = frame.toX + (x - frame.x) * frame.size;
     spot.z = frame.toZ + (z - frame.z) * frame.size;
   }
-  spot.y = land(spot.x, spot.z) + (spot.y - land(x, z)) * frame.size;
+  spot.y = land(spot.x, spot.z) + (spot.y - land(x, z)) * frame.size + (frame.raised ?? 0);
   spot.size *= frame.size;
 }
 /** Moves a place on the land to one side, if somebody who looks this way would walk into a heap there. */
@@ -57,6 +57,14 @@ export function asHigh(x, z, height) {
   const [drawnX, drawnZ] = onTheLand([x, z]);
   return land(x, z) + (height - land(drawnX, drawnZ)) / frame.size;
 }
+/** The other way round: how high on the map something is drawn that has this height at this place in the scene. */
+export function asDrawn(x, z, height) {
+  if (!frame) {
+    return height;
+  }
+  const [drawnX, drawnZ] = onTheLand([x, z]);
+  return land(drawnX, drawnZ) + (height - land(x, z)) * frame.size;
+}
 export const sceneSize = () => frame?.size ?? 1;
 /** Whether the scene stands on the open ground of a city that has grown over the place, such as its quay. */
 export const inOpenCity = () => !!frame?.openCity;
@@ -78,11 +86,12 @@ function within(next, draw) {
 export const drawSmall = (draw, size = COUNTRY) => within({ size }, draw);
 
 /** The whole scene shrinks around its own middle. `copies` says how far along the river and away from it each more of them lies. */
-export function drawScene({ x, z, side = 1, openCity }, draw, copies = [[0, 0]], size = COUNTRY) {
+/** `raised` is how much higher than the land the floor is there. */
+export function drawScene({ x, z, side = 1, openCity, raised }, draw, copies = [[0, 0]], size = COUNTRY) {
   copies.forEach(([along, away], number) => {
     const toX = x + along;
     const toZ = z + riverZ(toX) - riverZ(x) + side * away;
-    within({ x, z, toX, toZ, size, openCity }, () => draw(number));
+    within({ x, z, toX, toZ, size, openCity, raised }, () => draw(number));
   });
 }
 

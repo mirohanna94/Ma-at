@@ -4,6 +4,7 @@ import { ConeGeometry, InstancedMesh, MeshBasicMaterial, Object3D } from "three"
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { dome, smokePuff } from "./round-shapes.js";
 import { box, builtMaterial, paint } from "./shapes.js";
+import { dimAtNight } from "./daylight.js";
 import { world } from "./stage.js";
 import { aged } from "./worn.js";
 import { chance } from "../lib/chance.js";
@@ -109,6 +110,7 @@ export function buildRuins(most) {
     new MeshBasicMaterial({ color: "#4d4640", transparent: true, opacity: 0.13, depthWrite: false }),
     MOST_SMOKES * PUFFS,
   );
+  dimAtNight(smoke.material.color);
 }
 
 const place = new Object3D();

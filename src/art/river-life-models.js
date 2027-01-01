@@ -13,14 +13,17 @@ import { landKinds } from "./land-models.js";
 import { inRubble } from "../map/rubble.js";
 import { BLUE, RED } from "./palette.js";
 import { CARRIED_BUILDERS, goodsMaterial } from "./carried-goods.js";
+import { CRAFT_BUILDERS } from "./craft-models.js";
 import { CARVING_BUILDERS } from "./carving-models.js";
 import { LINEN_BUILDERS } from "./linen-models.js";
 import { PACKED_BUILDERS } from "./packed-models.js";
 import { PAPYRUS_BUILDERS } from "./papyrus-models.js";
 import { toolShapes } from "./people-models.js";
 import { cone, dome } from "./round-shapes.js";
+import { merchantBoat } from "./merchant-boat.js";
 import { goodsBoat, oar } from "./sailing-boats.js";
 import { BLOCK_BUILDERS } from "./small-blocks.js";
+import { SAILING_SHAPES } from "./sails.js";
 import { box, cylinder, paintedMaterial, placeShape } from "./shapes.js";
 import { world } from "./stage.js";
 import { WRECK_MODELS } from "./wreck-models.js";
@@ -29,6 +32,7 @@ import { isBoat, noteBoat } from "../movement/boats-afloat.js";
 import { TAU } from "../lib/maths.js";
 import { WORSHIP_MODELS } from "./worship-models.js";
 import { DAILY_LIFE_MODELS } from "../daily-life/models.js";
+import { FESTIVAL_MODELS } from "./festival-models.js";
 import { YARD_BUILDERS } from "./yard-models.js";
 
 const WOOD = "#7a4a26";
@@ -102,6 +106,7 @@ const LYING_TOOLS = Object.fromEntries(
 const BUILDERS = {
   ...PAPYRUS_BUILDERS,
   ...LINEN_BUILDERS,
+  ...CRAFT_BUILDERS,
   ...PACKED_BUILDERS,
   ...CARRIED_BUILDERS,
   ...LYING_TOOLS,
@@ -114,6 +119,7 @@ const BUILDERS = {
   ...WORSHIP_MODELS,
   ...WRECK_MODELS,
   ...DAILY_LIFE_MODELS,
+  ...FESTIVAL_MODELS,
   ...YARD_BUILDERS,
   // What flies up when a tool lands (src/movement/strokes.js).
   earthPiece: { parts: () => [box(0.034, 0.026, 0.03, BLACK_LAND)], flat: true },
@@ -336,6 +342,7 @@ const BUILDERS = {
   stoneOnRaft: {
     parts: () => [box(0.3, 0.27, 0.42, "#e2cda3"), box(0.32, 0.012, 0.44, "#f0e0ba", 0, 0.27, 0)],
   },
+  merchantBoat: { parts: merchantBoat },
   gangplank: { parts: () => [box(0.14, 0.025, 0.72, PALE_WOOD)] },
   marketMat: {
     parts: () => [
@@ -408,9 +415,8 @@ const BUILDERS = {
 
 // Things that src/art/land-models.js has already made.
 const BORROWED = [
-  "felucca",
+  ...SAILING_SHAPES,
   "feluccaTiedUp",
-  "cedarBoat",
   "cedarBoatTiedUp",
   "cedarBoatRowing",
   "canoe",
@@ -549,6 +555,18 @@ export function putThing(name, x, y, z, turn = 0, size = 1, tilt = 0, lean = 0) 
 export const putInPlace = (name, x, y, z, turn = 0, size = 1, tilt = 0, lean = 0) =>
   put(name, { x, y, z, size: 1 }, turn, size, tilt, lean);
 
+// At night people put down what they carry, and fires shine (src/movement/going-home.js). This finds how far down something
+// is by now.
+let whoPutsDown = null;
+export const lowerThings = (find) => (whoPutsDown = find);
+/** What lies in a stack is in nobody's hands, however close they stand, so it stays where it is. */
+export function lyingStill(draw) {
+  const find = whoPutsDown;
+  whoPutsDown = null;
+  draw();
+  whoPutsDown = find;
+}
+
 function put(name, spot, turn, size, tilt, lean) {
   if (TAME[name]) {
     putTame(name, spot.x, spot.y, spot.z, turn, size * spot.size);
@@ -568,6 +586,10 @@ function put(name, spot, turn, size, tilt, lean) {
     );
   }
   const pool = pools[name];
+  const lowered = whoPutsDown?.(name, spot, size);
+  if (lowered) {
+    spot.y += (lowered.ground - spot.y) * lowered.down;
+  }
   place.position.set(spot.x, spot.y, spot.z);
   place.rotation.set(tilt, turn, lean, "YXZ");
   if (typeof size === "number") {

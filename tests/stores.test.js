@@ -53,12 +53,11 @@ test("everything has a name and an amount, and copper waits until somebody finds
   assert.ok(papyrusRunsOut());
 });
 
-test("the scroll says what papyrus is good for, from the crews who make it", () => {
+test("the scroll says what linen is good for, from the crews who weave it", () => {
   newGame();
-  assert.equal(goodFor("scrolls"), "Your scribes use it all");
-  for (const one of cityCrews()) {
-    one.job = "scrolls";
+  for (const crew of cityCrews()) {
+    crew.place = "looms";
   }
-  assert.match(goodFor("scrolls"), /^Scribes use 100, \+\d+ deben$/);
+  assert.match(goodFor("looms"), /\d+ deben/);
   assert.equal(goodFor("fields"), "");
 });

@@ -6,6 +6,7 @@ import { putThing, putWalking } from "../art/river-life-models.js";
 import { stamp } from "../art/shapes.js";
 import { NEW_WALL_Z } from "../map/city-lots.js";
 import { lotsOf } from "../map/growing-cities.js";
+import { keepsOff, spotOfWork } from "../map/statue-ground.js";
 import { riverZ } from "../map/geography.js";
 import { unevenness } from "../map/land-spots.js";
 import { fieldEdge, outOnRiver, standsOnIsland } from "../map/river-shape.js";
@@ -56,8 +57,10 @@ export function roomAt(index, x, z) {
   return (
     isDry(x, z) &&
     (!onlyThePavedWay(index) || Math.abs(x - middle.x) < 0.3 || riverZ(x) - z > fieldEdge(x) + 0.08) &&
-    works.every(({ list, place, fallen }) =>
-      clear(lots[list][place], list === "statues" && !fallen ? 0.5 : 0.62),
+    works.every(({ list, place, fallen, spot, much }) =>
+      spot
+        ? Math.hypot(spot[0] - x, spot[1] - z) > (fallen ? 0.8 * much : keepsOff(much))
+        : clear(lots[list][place], list === "statues" && !fallen ? 0.5 : 0.62),
     ) &&
     lots.wall.slice(0, wall).every((piece) => clear(piece, 0.42)) &&
     (!state.cities[index].statue || Math.abs(x - middle.x - 1.25) > 0.5 || z > middle.z + 2.7)
@@ -151,7 +154,7 @@ const POLE_PLACES = [
 // The nearest thing with the pharaoh's mark on it: his fallen statue, or the poles from the gate.
 function whatTheyPelt(index, x, z) {
   const fallen = landMemory().cities[index].works?.find((work) => work.kind === "pharaoh" && work.fallen);
-  const lot = fallen && lotsOf(index, state.cities[index].at).statues[fallen.place];
+  const lot = fallen && spotOfWork(index, state.cities[index].at, fallen);
   if (lot) {
     return { x: lot.x - 0.05, z: lot.z, height: 0.33 };
   }

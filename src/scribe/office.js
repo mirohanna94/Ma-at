@@ -1,9 +1,13 @@
 // The room that the scribe works in: a floor of alabaster, a reed mat, the wall with its shelves of scrolls, jars, and what a scribe keeps
 // at hand.
 import * as THREE from "three";
+import { SCRIBES_DOOR } from "../map/palace-spot.js";
 
-const PLASTER = "#a98a63";
+const PLASTER = "#c9a878";
 const FLOOR = 0;
+export const STEP = 0.108; // how long a step on the table is in the court
+const CEILING = 8.2;
+const MURAL = { foot: 1.9, high: 4 }; // the old painting over the shelves
 const SLABS = 5.4; // how much of the floor one picture covers
 
 // Plaster, earth and matting are drawn: a picture of how light each point is, and how far it stands out.
@@ -67,7 +71,8 @@ const turned = (points, look) => {
 };
 
 export class Office {
-  constructor({ stone, shine, paper, palette }) {
+  constructor({ stone, shine, paper, palette, mural }) {
+    this.mural = mural;
     this.group = new THREE.Group();
     this.stone = new THREE.MeshStandardMaterial({
       map: stone,
@@ -87,6 +92,26 @@ export class Office {
     this.palette = palette;
     this.pot = this.makePot();
     this.tools = new THREE.Group();
+    this.doorway = this.makeDoorway();
+  }
+  // The thickness of the wall that you walk through on the way in from the court, as wide and high as the door there.
+  makeDoorway() {
+    const doorway = new THREE.Group();
+    const look = new THREE.MeshStandardMaterial({ color: "#c79f69", roughness: 1 });
+    const [wide, high, thick] = [
+      SCRIBES_DOOR.halfWidth / STEP,
+      SCRIBES_DOOR.height / STEP,
+      SCRIBES_DOOR.thick / STEP,
+    ];
+    const slab = (x, y, across, up) => {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(across, up, thick), look);
+      mesh.position.set(x, y, -thick / 2);
+      doorway.add(mesh);
+    };
+    slab(-wide - 0.5, high / 2, 1, high);
+    slab(wide + 0.5, high / 2, 1, high);
+    slab(0, high + 0.5, wide * 2 + 2, 1);
+    return doorway;
   }
   roll(long, thick) {
     const mesh = new THREE.Mesh(new THREE.CylinderGeometry(thick, thick, long, 20), [
@@ -173,14 +198,14 @@ export class Office {
     this.group.add(floor, mat);
 
     // The wall, with low openings that hold scrolls. A painted band runs over them.
-    const plaster = drawn(512, (ctx, size) => speckled(ctx, size, "#ffffff", 1800, 9));
+    const plaster = drawn(512, (ctx, size) => speckled(ctx, size, "#ffffff", 900, 7));
     plaster.repeat.set(0.35, 0.35);
     const wall = new THREE.Shape(
       [
         [-13, FLOOR],
         [13, FLOOR],
-        [13, 5],
-        [-13, 5],
+        [13, CEILING],
+        [-13, CEILING],
       ].map(([x, y]) => new THREE.Vector2(x, y)),
     );
     const [holeWide, holeLow, holeHigh] = [1.9, 0.28, 1.35];
@@ -219,6 +244,10 @@ export class Office {
       [0.44, 0.05, "#2f6673"],
       [0.36, 0.07, "#c69a3a"],
       [0.27, 0.05, "#8c3420"],
+      [MURAL.foot - 0.09, 0.1, "#2f6673"],
+      [MURAL.foot - 0.2, 0.09, "#8c3420"],
+      [MURAL.foot + MURAL.high + 0.09, 0.1, "#2f6673"],
+      [MURAL.foot + MURAL.high + 0.2, 0.09, "#c69a3a"],
     ]) {
       const stripe = new THREE.Mesh(
         new THREE.PlaneGeometry(26, high),
@@ -228,6 +257,26 @@ export class Office {
       stripe.receiveShadow = true;
       this.group.add(stripe);
     }
+    // The ceiling and the two ends of the room, which you only see on the way in. They have no back, so they never hide the scrolls.
+    const inside = new THREE.MeshStandardMaterial({ color: "#8a6a45", roughness: 1 });
+    const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(26, 20).rotateX(Math.PI / 2), inside);
+    ceiling.position.set(middle, CEILING, back + 9.5);
+    this.group.add(ceiling, this.doorway);
+    for (const side of [-1, 1]) {
+      const end = new THREE.Mesh(new THREE.PlaneGeometry(20, CEILING).rotateY((-side * Math.PI) / 2), inside);
+      end.position.set(middle + side * 13, CEILING / 2, back + 9.5);
+      this.group.add(end);
+    }
+    // As many times along the wall as it fits, with one in the middle.
+    const times = (26 * 577) / (2424 * MURAL.high);
+    this.mural.repeat.set(times, 1);
+    this.mural.offset.x = 0.5 - times / 2;
+    const mural = new THREE.Mesh(
+      new THREE.PlaneGeometry(26, MURAL.high),
+      new THREE.MeshBasicMaterial({ map: this.mural, color: "#c4ad8c" }),
+    );
+    mural.position.set(middle, MURAL.foot + MURAL.high / 2, back + 0.024);
+    this.group.add(mural);
     let seed = 3;
     const some = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     for (const x of holes) {

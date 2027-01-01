@@ -1,7 +1,7 @@
 // What the stones say about specialists: crews who refine gold, make weapons or papyrus, weave, cut acacia or carve stone in their own
 // city. They stay there until the pharaoh takes them out, so they are kept apart from the season's orders.
 import { byId, make } from "../lib/dom.js";
-import { furnaceBurns } from "../guilds/benefits.js";
+import { furnaceBurns, papyrusIsFine } from "../guilds/benefits.js";
 import { cityName, crewsOf } from "../rules/city-crews.js";
 import {
   copperFound,
@@ -17,7 +17,10 @@ import {
   acaciaOnTheWay,
   BURNS,
   cutTheWoods,
+  boatsComeFirst,
   feedTheFurnaces,
+  FOR_BOATS,
+  keepForBoats,
   furnacesBurnIt,
   grownAt,
   HOW,
@@ -39,10 +42,18 @@ import {
   sendLinenTo,
   WHO_IT_IS_FOR,
 } from "../rules/linen.js";
-import { papyrusMade, papyrusOnTheWay, seasonsOfPapyrus } from "../rules/papyrus.js";
+import { cedarFromByblos, CEDAR_COSTS } from "../rules/trade.js";
+import { papyrusMade, papyrusOnTheWay, SCRIBES_USE, seasonsOfPapyrus } from "../rules/papyrus.js";
 import { state } from "../rules/state.js";
 import { countCellar, JARS, sendWineTo, WHO_DRINKS, wineGoesTo } from "../rules/wine.js";
-import { blockOf, carvedNext, carveNext, seasonsLeft, WHAT_TO_CARVE } from "../rules/statues.js";
+import {
+  blockOf,
+  carvedNext,
+  carveNext,
+  giantsCanBeCarved,
+  seasonsLeft,
+  WHAT_TO_CARVE,
+} from "../rules/statues.js";
 import { copperMakes, makeFromCopper, toolsAddNow, WHAT_COPPER_MAKES } from "../rules/copper-goods.js";
 import { GOODS_SHOP } from "../text/copper-goods.js";
 import { STATUE_SHOP } from "../text/statues.js";
@@ -164,8 +175,21 @@ function papyrusLines() {
     ...papyrusOnTheWay().map((load) =>
       line(fill(PAPYRUS_SHOP.coming, { things: inRolls(load.n), when: WHEN[load.months] })),
     ),
-    ...(made ? [line(fill(PAPYRUS_SHOP.gain, { things: inRolls(made) }), "gain")] : []),
+    ...(made ? [line(fill(PAPYRUS_SHOP.gain, { things: inRolls(made) }), "gain"), ...whatItBuys(made)] : []),
   ];
+}
+// Said before anybody is sent there, so that the pharaoh knows what the people would be giving up their harvest for.
+function whatItBuys(made) {
+  const spare = made - SCRIBES_USE;
+  if (spare < 0.1) {
+    return [make("small", "gain", PAPYRUS_SHOP[spare < 0 ? "fewer" : "scribes"])];
+  }
+  const buys = papyrusIsFine()
+    ? fill(PAPYRUS_SHOP.cedar, {
+        cedar: amountOf("cedar", (cedarFromByblos() * spare) / CEDAR_COSTS.papyrus),
+      })
+    : PAPYRUS_SHOP.gold;
+  return [make("small", "gain", buys), make("small", "gain", PAPYRUS_SHOP.scribes)];
 }
 function linenLines() {
   const line = (text, kind = "") => make("small", kind, text);
@@ -243,7 +267,7 @@ function statueLines() {
     ...crews.map((crew) => {
       const block = blockOf(crew);
       if (!block) {
-        return line(STATUE_SHOP.begins[carvedNext()], "gain");
+        return line(STATUE_SHOP.begins[carvedNext(crew)], "gain");
       }
       const seasons = seasonsLeft(crew, block);
       const words = seasons === 1 ? STATUE_SHOP.lastOne : STATUE_SHOP.left;
@@ -254,7 +278,13 @@ function statueLines() {
 }
 
 const whatToCarveNext = () =>
-  carvedChoice(STATUE_SHOP.what, WHAT_TO_CARVE, STATUE_SHOP.makes, carvedNext, carveNext);
+  carvedChoice(
+    STATUE_SHOP.what,
+    WHAT_TO_CARVE.filter((what) => what !== "giant" || giantsCanBeCarved()),
+    STATUE_SHOP.makes,
+    () => carvedNext(),
+    carveNext,
+  );
 
 // What the way of cutting does to a wood, said while there is still time to change it.
 function howLong(city) {
@@ -324,10 +354,13 @@ function aboutNewWoods() {
 const whatTheFurnacesBurn = () =>
   carvedChoice(
     ACACIA_SHOP.furnaces,
-    ["no", "yes"],
+    ["no", "yes", "keep"],
     ACACIA_SHOP.fires,
-    () => (furnacesBurnIt() ? "yes" : "no"),
-    (answer) => feedTheFurnaces(answer === "yes"),
+    () => (furnacesBurnIt() ? (boatsComeFirst() ? "keep" : "yes") : "no"),
+    (answer) => {
+      feedTheFurnaces(answer !== "no");
+      keepForBoats(answer === "keep");
+    },
   );
 
 // A row of carved choices. What is chosen holds until the pharaoh changes it.
@@ -339,7 +372,16 @@ export function carvedChoice(question, choices, words, chosen, choose, after = a
     const button = make("button", "", name);
     button.type = "button";
     button.setAttribute("aria-pressed", String(choice === chosen()));
-    button.append(make("small", "", fill(about, { acacia: inBars("acacia", furnaceBurns(BURNS)) })));
+    button.append(
+      make(
+        "small",
+        "",
+        fill(about, {
+          acacia: inBars("acacia", furnaceBurns(BURNS)),
+          boats: inBars("acacia", FOR_BOATS),
+        }),
+      ),
+    );
     button.onclick = () => {
       choose(choice);
       sound.sfx("drop");

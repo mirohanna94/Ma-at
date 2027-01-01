@@ -1,7 +1,7 @@
 // The small windows about a city, a ruin, a building or a workplace.
 import { drawFace } from "../art/faces.js";
 import { citySpot, oldCitySpot } from "../art/spots.js";
-import { campText } from "../army/words.js";
+import { campText, fill } from "../army/words.js";
 import { THE_CITY } from "../text/childhood.js";
 import { stepAway } from "./beside-you.js";
 import { sayOnBoard } from "./on-the-water.js";
@@ -21,6 +21,7 @@ import { moodText, whyLines } from "../rules/city-moods.js";
 import { refusesToWork } from "../rules/cities.js";
 import { mineCost } from "../rules/mine.js";
 import { WINDOW } from "../mines/text.js";
+import { WAITING } from "../text/first-morning.js";
 import { isEmptyMine, mineLines } from "./mine-lines.js";
 import { siteHasWater } from "../rules/river.js";
 import { estimateText } from "../rules/orders.js";
@@ -43,9 +44,12 @@ import { CARE } from "../text/upkeep.js";
 import { osiris, stillServes } from "../rules/upkeep.js";
 import { lostTemple } from "../events/lost-temple.js";
 import { canBeReached, hasItsStone, isDestroyed, stoneAt, wordsOnStone } from "../rules/lost-temples.js";
+import { CITY_STATUES } from "../text/placed-statues.js";
 import { GREATER_TEMPLE, LOSS_STONE, PANEL as LOST_PANEL } from "../text/lost-temple.js";
+import { COLOUR_NAMES, ON_THE_QUAY } from "../regalia/text.js";
 import { careFor } from "./upkeep-panel.js";
 import { cityWorkFor } from "./city-work-panel.js";
+import { noteChanges, rememberEgypt, showChanges } from "./center-stage.js";
 import { showDialog } from "./dialog.js";
 import { refreshHud } from "./hud.js";
 import { personFor } from "./people.js";
@@ -63,15 +67,17 @@ const capital = (text) => text[0].toUpperCase() + text.slice(1);
 function whyNoBoat(cityIndex) {
   return state.childhood
     ? "Your father isn’t going there today"
-    : state.away && state.away.king
-      ? "You are at war"
-      : state.cities[cityIndex].held
-        ? "You can’t sail there now"
-        : seenThisSeason(cityIndex)
-          ? "You’ve been here this season"
-          : monthsLeft()
-            ? "You’re resting this season"
-            : "No time left this season";
+    : state.opening
+      ? WAITING.noBoat
+      : state.away && state.away.king
+        ? "You are at war"
+        : state.cities[cityIndex].held
+          ? "You can’t sail there now"
+          : seenThisSeason(cityIndex)
+            ? "You’ve been here this season"
+            : monthsLeft()
+              ? "You’re resting this season"
+              : "No time left this season";
 }
 
 // "Its people refine gold for you. They know how to do it now."
@@ -81,7 +87,18 @@ const shopText = (index) =>
     .map((crew) => `${CITY_WORKS[crew.place]} ${craftText(crew)}`);
 
 // What people there think of the pharaoh, and what they remember. Never as a number.
-const feelingLines = (city) => (state.childhood || city.held ? [] : [moodText(city), ...whyLines(city)]);
+const feelingLines = (city) =>
+  state.childhood || city.held ? [] : [moodText(city), ...colourLine(city), ...whyLines(city)];
+// Whose colour the city has hung along the river.
+const colourLine = ({ colour, dead }) =>
+  colour && !dead
+    ? [
+        ON_THE_QUAY[colour.reign === state.reign ? "yours" : "old"].replace(
+          "{colour}",
+          COLOUR_NAMES[colour.is],
+        ),
+      ]
+    : [];
 
 export function showCityInfo(index, x, y) {
   const place = CITIES[index];
@@ -295,6 +312,25 @@ export function showLossStoneInfo(stone, x, y) {
   placePopup(infoEl, x, y);
 }
 
+// A statue that a pharaoh had put in a city.
+export function showStatueInfo({ work }, x, y) {
+  const { name, kind, giant, reign, king, was, turned, fallen } = work;
+  const what = fill(CITY_STATUES[giant ? "giant" : kind === "pharaoh" ? "title" : kind], { pharaoh: king });
+  const line = (text, look = "", facts = {}) => make("div", look, fill(text, facts));
+  const infoEl = byId("info");
+  infoEl.replaceChildren(
+    make("h3", "", name || what),
+    ...(name ? [line(what)] : []),
+    reign === state.reign && !was
+      ? line(CITY_STATUES.yours)
+      : line(CITY_STATUES.by, "", { pharaoh: was ?? king }),
+    ...(was ? [line(CITY_STATUES.was, "", { pharaoh: was })] : []),
+    ...(turned ? [line(CITY_STATUES.turned, "ill")] : []),
+    ...(fallen ? [line(CITY_STATUES.fallen, "ill")] : []),
+  );
+  placePopup(infoEl, x, y);
+}
+
 // The great statue outside Abydos.
 export function showOsirisInfo(x, y) {
   const infoEl = byId("info");
@@ -334,9 +370,12 @@ function buildingButton(building, index) {
         return;
       }
       byId("info").hidden = true;
+      const before = rememberEgypt();
       pullDownOwn(index);
       sound.sfx("heavy");
       refreshHud();
+      noteChanges(before);
+      showChanges();
     }
   };
   return button;

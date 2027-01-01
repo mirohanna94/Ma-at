@@ -27,7 +27,7 @@ export const TABLET = {
     gold: "It pays for whatever Egypt can’t grow or make.",
     wine: "It’s for feasts and temples, and some of the guilds want it too.",
     papyrus:
-      "Your scribes use {used} rolls each season to keep count of your stores. The palace has room for {room}, and sells the rest for {price} deben of gold per hundred.",
+      "Your scribes use {used} rolls each season to keep count of your stores. The palace sells what it has no room for, and the finest rolls can buy cedar in Byblos.",
     linen: "Sails are made from it, and the dead are wrapped in it.",
     acacia: "It mends boats, and it burns hot enough for the furnaces.",
     cedar: "It comes from Byblos, over the sea. A big boat takes {boat} beams.",

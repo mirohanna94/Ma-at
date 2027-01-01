@@ -1,4 +1,5 @@
 // Where the people stand and how they walk to work.
+import { besideCanals } from "../art/canals.js";
 import { channels } from "../art/channels.js";
 import { groundHeight } from "../art/ground.js";
 import { drawScene, drawSmall } from "../art/small-scenes.js";
@@ -33,7 +34,7 @@ import { soldierLook, workerLook } from "./looks.js";
 import { passFieldTime, workInField } from "./great-fields.js";
 import { turnBetween } from "./noticing.js";
 import { groundThing, jobPose, walkPose, watchPose } from "./poses.js";
-import { drawPerson, drawThing, finishPeople, roomForMore, startPeople } from "./skeleton.js";
+import { awake, drawPerson, drawThing, finishPeople, roomForMore, startPeople } from "./skeleton.js";
 import { drawStroke } from "./strokes.js";
 
 export const PERSON_SIZE = 1.18;
@@ -257,7 +258,7 @@ export function animateWalkers(seconds, time) {
         ({ x: goalX, z: goalZ, turn: goalTurn } = inField);
       }
       if (farming) {
-        goalX = clearOfQuays(goalX, goalZ);
+        goalX = besideCanals(clearOfQuays(goalX, goalZ), goalZ);
       }
       const work = inField ? inField.job : planned;
       const bank = goalZ - riverZ(goalX);
@@ -391,7 +392,13 @@ export function animateWalkers(seconds, time) {
       stamp.rotation.set(0, facing, 0);
       stamp.scale.setScalar(size);
       stamp.updateMatrix();
-      drawSmall(() => drawPerson(stamp.matrix, pose, lookFor(place, walkerCount)), small);
+      const draw = () => drawSmall(() => drawPerson(stamp.matrix, pose, lookFor(place, walkerCount)), small);
+      // The guards at the border stay at their post all night.
+      if (place === "border") {
+        awake(draw);
+      } else {
+        draw();
+      }
     }
   }
   walkers.length = ordinary;

@@ -24,8 +24,6 @@ export const COMES_TO = {
 };
 // What the things that come of it are good for. Each has to fit on a line or two beside the signs.
 export const WORTH = {
-  scribes: "Your scribes use it all",
-  papyrus: "Scribes use {used}, +{gold} deben",
   linen: "Sells for {gold} deben",
   stone: "{building} takes {stone}",
   copper: "Makes weapons for {men} men",
@@ -96,6 +94,8 @@ export const WISHES = {
   canal: {
     want: "A new canal",
     thing: "the canal",
+    byHand:
+      "A canal, Pharaoh? There are no builders free to dig it, but anybody can hold a hoe. People can begin on {name} by hand, and it’ll take them about five times as long.",
     says: "A canal, Pharaoh? Then the builders can begin on {name}, and I’ll give them whoever I can spare to carry the mud away. It’ll take a while.",
   },
   building: {

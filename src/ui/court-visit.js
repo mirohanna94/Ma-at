@@ -7,7 +7,8 @@ import { clamp } from "../lib/maths.js";
 import { COURT } from "../map/palace-spot.js";
 import { flyBack, flyToCourt } from "../movement/camera.js";
 import { awayInPalace, comeDown } from "../movement/palace-camera.js";
-import { atTheWall, flight, hurryFlight, inTheAir, standBefore } from "../movement/court-flight.js";
+import { atTheWall, flight, hurryFlight, inTheAir, standBefore, turn } from "../movement/court-flight.js";
+import { showChanges } from "./center-stage.js";
 import { drawPagePart } from "./draw-page-part.js";
 import { readyCourt } from "./wall-picture.js";
 
@@ -38,10 +39,10 @@ function measure() {
   page.style.removeProperty("--stand");
   if (spare() < 0) {
     const tall = parseFloat(getComputedStyle(page).getPropertyValue("--stand"));
-    const rows = [...page.querySelectorAll(".register, #sail:not([hidden])")].reduce(
-      (sum, { style }) => sum + Number(style.getPropertyValue("--tallest")),
-      0,
-    );
+    const rows = [...page.querySelectorAll(".register, #waysout")].reduce((sum, row) => {
+      const share = Number(getComputedStyle(row).getPropertyValue("--share")) || 1;
+      return sum + Number(row.style.getPropertyValue("--tallest")) * share;
+    }, 0);
     page.style.setProperty("--stand", Math.max(tall * SMALLEST, tall + spare() / Math.max(1, rows)) + "px");
   }
   page.style.setProperty("--lifted", clamp(spare() * 0.45, 0, 200) + "px");
@@ -98,9 +99,12 @@ export function keepWallFresh() {
   }, 400);
 }
 
+// The top corners come back once you're out of the scribe's door.
+export const leftTheScribe = () => !turn.at && document.body.classList.remove("at-the-scribe");
+
 // Finishes in front of the wall, from the Nile or from above the rooms of the palace. Says whether you got there, because you can turn back on the way.
 export async function flyIn() {
-  document.body.classList.remove("at-the-scribe");
+  leftTheScribe();
   document.body.classList.add("at-court");
   carveIntoWall();
   showPage(false);
@@ -127,10 +131,11 @@ export function turnAway() {
 }
 
 export async function flyOut() {
-  document.body.classList.remove("at-the-scribe");
+  leftTheScribe();
   await flyBack();
   if (!atTheWall()) {
     document.body.classList.remove("at-court"); // the names on the map come back once the map is there again
+    await showChanges(); // what was decided in front of the wall
   }
 }
 

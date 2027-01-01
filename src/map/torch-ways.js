@@ -21,6 +21,7 @@ const MOST = 60;
 const LEAST = 24; // torches
 const QUICKEST = 9; // seconds from the first torch to the last, and more in a big city
 const LEADS = { raid: 8.6, revolt: 11 }; // seconds until the first torch lands
+const FEW = 8;
 const FURTHEST = 30;
 const MOST_WAYS_IN = 60; // it takes long to look whether each of them is open
 const FARTHEST_THROW = 1.1;
@@ -162,15 +163,25 @@ function waysIn(plan, size, side, ground, share) {
  * seconds later, and each trip is { way, starts, throws, lands, back, ends, target }, all in seconds.
  */
 export function planTorches(night) {
-  const plan = planFrom(night, OUTSIDE);
+  const plan = planNearEnough(night);
+  if (night.kind !== "raid" || plan.trips.length >= FEW) {
+    return plan;
+  }
+  // If hardly anybody gets in from that side, they look for a better way in.
+  const other = planNearEnough(night, true);
+  return other.trips.length > plan.trips.length ? other : plan;
+}
+
+function planNearEnough(night, anywhere) {
+  const plan = planFrom(night, OUTSIDE, anywhere);
   // If the first of them would come late, the band is first seen nearer to the city.
   const late = plan.needed - LEADS[night.kind];
   return night.kind === "raid" && late > 0.1
-    ? planFrom(night, Math.max(NEAREST, OUTSIDE - late * RUN * FASTEST - 0.2))
+    ? planFrom(night, Math.max(NEAREST, OUTSIDE - late * RUN * FASTEST - 0.2), anywhere)
     : plan;
 }
 
-function planFrom({ plan, size, ground, kind, side, fires, from, to, isDry }, outside) {
+function planFrom({ plan, size, ground, kind, side, fires, from, to, isDry }, outside, anywhere) {
   const none = { lead: 0, lasts: QUICKEST, needed: 0, trips: [] };
   const wanted = fires.filter(({ order, plot }) => order >= from && order < to && plot.from < size);
   if (!ground || !wanted.length) {
@@ -180,7 +191,8 @@ function planFrom({ plan, size, ground, kind, side, fires, from, to, isDry }, ou
   const square = plan.toMap(0, plan.templeFront - 1.4);
   const come = (share, out, round = 3) =>
     comeFrom(waysIn(plan, size, side, ground, share), ground, side, { plan, size, isDry }, out, round);
-  const band = isRaid ? (come(0.4, outside) ?? come(0.9, outside) ?? come(1, outside * 0.6, 10)) : null;
+  const narrow = anywhere ? null : (come(0.4, outside) ?? come(0.9, outside));
+  const band = isRaid ? (narrow ?? come(1, outside * 0.6, 10)) : null;
   const root = isRaid
     ? band && { steps: stepsTo(ground, band.open, FURTHEST) }
     : openCell([square.x, square.z], ground);

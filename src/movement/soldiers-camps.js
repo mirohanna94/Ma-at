@@ -5,13 +5,16 @@ import { noteBoat } from "./boats-afloat.js";
 import { companiesAt, companies, menIn, onTheRiver, shoots } from "../army/companies.js";
 import { citiesWithSoldiers } from "../army/army-season.js";
 import { CARGO_DECK } from "../art/sailing-boats.js";
+import { underSail } from "../art/sails.js";
+import { groundHeight } from "../art/ground.js";
 import { addMesh, models, paintedMaterial } from "../art/shapes.js";
-import { clamp } from "../lib/maths.js";
+import { clamp, lerp } from "../lib/maths.js";
 import { CITY_SPOTS, RIVER_END, riverZ, VIEW_MIN_X } from "../map/geography.js";
 import { riverHalfWidth } from "../map/river-shape.js";
 import { islandKeepsOff } from "../map/island.js";
 import { state } from "../rules/state.js";
 import { at, bankOf, bankWork, put, work } from "./bank-work.js";
+import { bowAlong, smooth, TURNS_IN } from "./landing.js";
 import { workAt } from "./river-clock.js";
 import { drawAtWork, drawCarrier, drawWalking, landShows, peopleShow, waterTop } from "./river-people.js";
 
@@ -69,15 +72,31 @@ const arrived = (from, to, seconds) => {
   return clamp(Math.floor((seconds * WALK - length) / APART) + 1, 0, ABOARD);
 };
 
+// How far from the middle of the river a boat is at each place on its way from one bank to another, as a share of half the river.
+const AT_THE_QUAY = 0.72;
+const ON_THE_WAY = 0.37;
+const wayBetween = (start, startSide, end, endSide) => (x) => {
+  const long = Math.abs(end - start);
+  const gone = clamp(Math.abs(x - start), 0, long);
+  const turnsIn = Math.min(TURNS_IN, long / 3);
+  const crosses = smooth(clamp((gone - turnsIn) / Math.max(0.1, long - turnsIn * 2), 0, 1));
+  const out = smooth(clamp(Math.min(gone, long - gone) / Math.max(0.1, turnsIn), 0, 1));
+  return lerp(startSide, endSide, crosses) * lerp(AT_THE_QUAY, ON_THE_WAY, out);
+};
+
 function drawBoat(x, across, way, men, number, time) {
+  const outAt = (there) => {
+    const keepsOff = islandKeepsOff(there) && islandKeepsOff(there) + 0.5;
+    const share = across(there);
+    return Math.sign(share) * Math.max(keepsOff, Math.abs(share) * riverHalfWidth(there));
+  };
   const hull = (hulls[drawn++] ??= addMesh(models.cedarBoat, paintedMaterial));
-  const keepsOff = islandKeepsOff(x) && islandKeepsOff(x) + 0.5;
-  const z = riverZ(x) + Math.sign(across) * Math.max(keepsOff, Math.abs(across) * riverHalfWidth(x));
+  hull.geometry = models[underSail("cedarBoat", "company " + number)];
+  const z = riverZ(x) + outAt(x);
   const y = waterTop() + Math.sin(time * 1.4 + number) * 0.02;
-  const slope = riverZ(x + 0.1) - riverZ(x);
   hull.scale.setScalar(SIZE);
   hull.position.set(x, y, z);
-  hull.rotation.y = Math.atan2(way, way * slope * 10);
+  hull.rotation.y = bowAlong(outAt, x, way);
   noteBoat("cedarBoat", x, z, hull.rotation.y, SIZE);
   hull.visible = true;
   const [sin, cos] = [Math.sin(hull.rotation.y), Math.cos(hull.rotation.y)];
@@ -125,12 +144,13 @@ function sail(id, boat, seconds, time) {
   const end = to ? quay(to)[0] : (boat.end ?? start);
   boat.x ??= boat.boarding ? start + (end - start) * ((boat.of - boat.months) / boat.of) : start;
   const way = Math.sign(end - start) || 1;
+  const across = wayBetween(start, from?.side ?? to?.side ?? 1, end, to?.side ?? from?.side ?? 1);
   if (from && boat.boarding < walkTime(gate(from), quay(from))) {
     boat.boarding += seconds;
     if (landShows(boat.x)) {
       file(gate(from), quay(from), boat.boarding, number, "spear");
       const men = arrived(gate(from), quay(from), boat.boarding);
-      drawBoat(start, from.side * 0.72, way, men, number, time);
+      drawBoat(start, across, way, men, number, time);
     }
     return true;
   }
@@ -138,10 +158,9 @@ function sail(id, boat, seconds, time) {
   const drifted = 0.9 * (1 - Math.exp(-boat.age / A_MONTH));
   const wants = boat.here ? start + (end - start) * ((boat.of - boat.months + drifted) / boat.of) : end;
   const left = wants - boat.x;
-  boat.x += Math.sign(left) * Math.min(Math.abs(left), SPEED * seconds);
-  const side = Math.abs(boat.x - end) < Math.abs(boat.x - start) ? to?.side : from?.side;
-  const near = clamp(Math.min(Math.abs(boat.x - start), Math.abs(boat.x - end)) / 3, 0, 1);
-  const across = (side ?? 1) * (0.72 - 0.35 * near);
+  // She gathers way, and slows down again before the bank.
+  const fast = Math.min(SPEED, 0.3 + Math.min(Math.abs(boat.x - start), Math.abs(boat.x - end)));
+  boat.x += Math.sign(left) * Math.min(Math.abs(left), fast * seconds);
   if (!boat.here && Math.abs(end - boat.x) < 0.05) {
     boat.ashore = (boat.ashore ?? 0) + seconds;
     if (!to || boat.ashore > walkTime(quay(to), gate(to))) {
@@ -149,7 +168,7 @@ function sail(id, boat, seconds, time) {
     }
     if (landShows(boat.x)) {
       file(quay(to), gate(to), boat.ashore, number, "spear");
-      drawBoat(end, to.side * 0.72, way, 0, number, time);
+      drawBoat(end, across, way, 0, number, time);
     }
     return true;
   }
@@ -193,7 +212,7 @@ function exilesLeave(seconds, time) {
     }
     if (landShows(x)) {
       const men = since > 0 ? arrived(gate(place), beside, since) : 0;
-      drawBoat(x, place.side * (0.72 - 0.4 * clamp(sailed / 3, 0, 1)), way, men, number, time);
+      drawBoat(x, wayBetween(beside[0], place.side, end, place.side), way, men, number, time);
     }
   }
   exiles.gone = !still;
@@ -315,3 +334,17 @@ export function animateCamps(seconds, time) {
 
 // Where the camps are, for the labels and for trying things out.
 export const campsNow = () => [...tents].map(([city, { place }]) => ({ city, place }));
+
+/** Where poles can stand at the two ends of every camp whose tents are up. */
+export const campsStanding = () =>
+  new Map(
+    [...tents]
+      .filter(([, { up }]) => up >= 1)
+      .map(([city, { place }]) => [
+        city,
+        [-1.75, 1.6].map((along) => {
+          const [x, z] = at(place, along, 0.35);
+          return [x, groundHeight(x, z), z];
+        }),
+      ]),
+  );

@@ -7,6 +7,8 @@ export const GOODS_NOTES = {
       "The coppersmiths of {city} have made chisels and saws out of {copper} copper for the people who build and carve for you.",
     temples:
       "The coppersmiths of {city} have made doors and vessels for the temples out of {copper} copper, with your name on them.",
+    abroad:
+      "The coppersmiths of {city} have made plates out of {copper} copper, and they’ve been sold abroad for {gold} gold.",
   },
   good: "The coppersmiths of {city} have stopped burning their fingers. People have begun to ask for their work by name.",
   best: "{city} has become known for its copper. It’s said that a bowl from there rings for as long as you can hold your breath.",
@@ -19,6 +21,7 @@ export const GOODS_SHOP = {
     homes: "+bowls and mirrors from {things}",
     tools: "+tools from {things}",
     temples: "+doors and vessels from {things}",
+    abroad: "+plates to sell, from {things}",
   },
   tools: "Good tools help your builders, stonecutters and carvers do {more}% more",
   share: "They share the copper with the people who make your weapons",
@@ -27,6 +30,7 @@ export const GOODS_SHOP = {
     homes: ["Bowls and mirrors", "For people’s homes. People everywhere will be happier"],
     tools: ["Tools", "Your builders, stonecutters and carvers get more done, until the tools wear out"],
     temples: ["Doors and vessels for temples", "The priests will be pleased, and so will the gods"],
+    abroad: ["Plates to sell abroad", "Brings in gold, and more of it if your merchants do the selling"],
   },
 };
 

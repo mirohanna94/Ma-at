@@ -112,8 +112,8 @@ export const PAGES = [
     t: "The word pharaoh",
     opens: "always",
     wall: "thutmose-old",
-    real: "It comes from two Egyptian words, per aa, that mean “great house”. For a long time it meant the palace, and not the person who lived in it. The first letter that we’re sure used it for the ruler was sent nearly three hundred years before this game begins.",
-    made: "In the game, everybody calls you Pharaoh to your face, and every earlier ruler is a pharaoh too. The people who built the pyramids wouldn’t have used the word like that. We did it to keep one word for the rulers of Egypt, and “king” for foreign ones.",
+    real: "It comes from two Egyptian words, per aa, that mean “great house”. For a long time it meant the palace, and not the person who lived in it, which is why your own palace is called Per-aa. The first letter that we’re sure used it for the ruler was sent nearly three hundred years before this game begins.",
+    made: "In the game, everybody calls you Pharaoh to your face, and every earlier ruler is a pharaoh too. The people who built the pyramids wouldn’t have used the word like that. We did it to keep one word for the rulers of Egypt, and “king” for foreign ones. We don’t know that Per-aa was ever used as a name, the way you’d name a house, and you can change it while you walk through the rooms.",
     from: [wiki("Pharaoh")],
   },
   {
@@ -146,7 +146,7 @@ export const PAGES = [
     real: "There is a real second arm. It’s called Bahr Yussef, it runs beside the Nile for a long way, and it carries water to the Fayum. It began as a natural branch, and pharaohs of the Twelfth Dynasty, about 900 years before this game, had it made wider and deeper. Digging was something to be proud of. Khety, who ruled the city of Asyut about a thousand years before this game, had written in his tomb that he dug canals to land that had been dry, and that he gave grain to his people when the river was too low. Down the dry valley behind Bubastis there was a canal too, from the Nile towards the Red Sea. It was probably begun by the pharaoh Necho, about 460 years after this game begins, and Darius of Persia dug it again or finished it.",
     guess:
       "How much of the arm was full of sand in the time of this game isn’t known. Greek and Roman writers believed that a much older pharaoh, Sesostris, had been the first to try to reach the Red Sea, but nobody has shown that he did.",
-    made: "In truth it leaves the Nile between Abydos and Hermopolis, and doesn’t run behind Abydos. The canals at Edfu, Thebes, Sais and opposite Memphis are our invention, and so are the lake at the end of the one behind Bubastis, how many seasons the digging takes, how much more grain it brings, and that a builders’ guild does it. In Egypt it was ordinary people who were called up to dig.",
+    made: "In truth it leaves the Nile between Abydos and Hermopolis, and doesn’t run behind Abydos. The canals at Edfu, Thebes, Sais and opposite Memphis are our invention, and so are the lake at the end of the one behind Bubastis, how many seasons the digging takes, how much more grain it brings, and that a builders’ guild is five times as fast as anybody else. In Egypt it was ordinary people who were called up to dig.",
     from: [
       wiki("Bahr_Yussef", "Bahr Yussef"),
       wiki("Khety_I_(nomarch)", "Khety I of Asyut"),
@@ -200,7 +200,7 @@ export const PAGES = [
     real: "Nearly everything heavy in Egypt went by river, and donkeys carried goods along the roads and down to the boats. Herodotus, who came about six hundred years after this game, watched cargo boats being built from short planks of acacia, a tree that grows in Egypt, with papyrus pushed into the joints. Divers have since found one like it at the mouth of the Nile. An official called Weni, more than a thousand years before this game, wrote that he built a cargo boat of acacia, about thirty metres long, in only seventeen days. Boats made of cedar had acacia in them too, because the long tongues that held their planks together were cut from it. Boats had names. A soldier called Ahmose, son of Ebana, had his life carved in his tomb, and he served on the Wild Bull, the Northern and Rising in Memphis. Pieces of pottery from the time of Ramesses the Second list ten boats that brought 64 blocks of sandstone to a temple, with five to seven blocks on each. Those were big. About three hundred years before the game, one pharaoh was in a hurry with his temples, and his builders used small blocks instead, all of one size, about half a metre long.",
     guess:
       "Cedar gives longer and straighter planks than acacia, so it was wanted for the finest boats. How many ordinary cargo boats had any of it in them, nobody can say.",
-    made: "In the game a big cargo boat takes cedar, and only woodcutters can get timbers for one out of acacia. In truth most were built from the wood at home. How soon a boat wears out, and how much wood mends her, are ours. The boats you lose, their captains, and how long each journey takes are ours too. A boat with a good wind was much faster than ours. How often a boat goes to Aswan for stone, and that she takes thirty-six small blocks each time, are our guesses as well. The headman of the river and everything about him is made up, and so are the numbers: how many feluccas there are, what five of them are built from, and that they must be mended every year. The small boats with one slanted sail are feluccas, and no pharaoh ever saw one. That sail came more than a thousand years later, and boats of this time had square sails, like the big cedar boats here.",
+    made: "In the game a big cargo boat takes cedar, and only woodcutters can get timbers for one out of acacia, or cut it to mend her. In truth most were built from the wood at home. How soon a boat wears out, and how much wood mends her, are ours. The boats you lose, their captains, and how long each journey takes are ours too. A boat with a good wind was much faster than ours. The sails are partly ours. Patched ones without a weavers’ guild, and big white ones with a blue and a red edge when there is one, are there so that you can see from far away how your weavers are doing. How often a boat goes to Aswan for stone, and that she takes thirty-six small blocks each time, are our guesses as well. The headman of the river and everything about him is made up, and so are the numbers: how many feluccas there are, what five of them are built from, and that they must be mended every year. The small boats with one slanted sail are feluccas, and no pharaoh ever saw one. That sail came more than a thousand years later, and boats of this time had square sails, like the big cedar boats here.",
     from: [
       wiki("Baris_(ship)", "Baris (ship)"),
       { t: "The autobiography of Weni", u: "https://www.ganino.com/anteanus/autobiography_weni" },
@@ -238,10 +238,10 @@ export const PAGES = [
     part: "people",
     t: "How was a statue made, and whose face did it have?",
     opens: /\b(carvers?|sphinx|chisels?|statue of you)\b/i,
-    real: "Carvers drew on every side of a block and worked inwards from each side. Soft stone such as limestone was cut with copper and bronze chisels. Hard stone was pounded with harder stones and rubbed with sand. Most pharaohs were shown young and strong, but Senusret III, more than 700 years before this game, was shown with heavy eyes and hollow cheeks. Later pharaohs often put their own names on older statues. Ramesses II did it more than anybody, and sometimes the old name can still be seen underneath. Artists also drew on flakes of stone, and one of those drawings shows a pharaoh who hasn’t shaved.",
+    real: "Carvers drew on every side of a block and worked inwards from each side. Soft stone such as limestone was cut with copper and bronze chisels. Hard stone was pounded with harder stones and rubbed with sand. Most pharaohs were shown young and strong, but Senusret III, more than 700 years before this game, was shown with heavy eyes and hollow cheeks. Later pharaohs often put their own names on older statues. Ramesses II did it more than anybody, and sometimes the old name can still be seen underneath. Artists also drew on flakes of stone, and one of those drawings shows a pharaoh who hasn’t shaved. Great statues had names of their own. Ordinary people in one of Ramesses II’s cities put up small stones that show them praying to his statues, and call each by its name. Two seated giants of him still sit on either side of the gate at Luxor. A painting in the tomb of Djehutihotep shows a giant on a sledge, pulled by many rows of men on ropes, while one pours something wet in front of the runners. And at Aswan the largest obelisk that anybody ever began still lies in the rock where it cracked.",
     guess:
       "Nobody knows why Senusret III looks so tired. It may show his age, or it may be a way of showing that he watched over people. The unshaven pharaoh is often explained as somebody in mourning, and not as a joke.",
-    made: "The master, the boy who draws and everybody who comes to talk about a statue are ours. We’ve found no record of a carver telling a pharaoh about a crack, and none of a stone in the road with the names of poor people who couldn’t pay for one. People who could pay did put up stones with their names, so that somebody would say them.",
+    made: "A pharaoh who chooses to the hand where each statue stands is our idea, and so are the sizes and how many seasons they take. The master, the boy who draws and everybody who comes to talk about a statue are ours. We’ve found no record of a carver telling a pharaoh about a crack, and none of a stone in the road with the names of poor people who couldn’t pay for one. People who could pay did put up stones with their names, so that somebody would say them.",
     from: [
       {
         t: "Reading tool marks on Egyptian stone sculpture, Museo Egizio, Turin",
@@ -258,6 +258,14 @@ export const PAGES = [
       {
         t: "A pharaoh with a stubbled beard, Walters Art Museum 32.1",
         u: "https://egypt-museum.com/king-with-a-stubbled-beard",
+      },
+      {
+        t: "The giants in front of the temple at Luxor, University of Memphis",
+        u: "https://www.memphis.edu/egypt/resources/colortour/luxor4.php",
+      },
+      {
+        t: "The stones of people who prayed to the statues of Ramesses II",
+        u: "https://escholarship.org/content/qt1jc6q155/qt1jc6q155.pdf",
       },
     ],
   },
@@ -376,7 +384,7 @@ export const PAGES = [
     real: "The village where the royal tomb builders lived, opposite Thebes, is the best example that we have of a place with a trade. About 120 workmen lived there at its largest, with their families, and the palace kept them supplied with water, food, wood and pots, because nothing grew there. Foremen were often the sons of foremen. There were fewer places than sons, though, and people kept lists of the presents that they’d given to whoever did the choosing.",
     guess:
       "We don’t know much about how most trades were taught. It must often have been at home, by a parent, which is something that nobody writes down.",
-    made: "Egypt had no guilds like those of Europe two thousand years later. That word is ours, and so are the schools, the two years of learning, the rule about how many trades a city has room for, and what each one costs. We also chose which city has which. The masters and everything they say are made up.",
+    made: "Egypt had no guilds like those of Europe two thousand years later. That word is ours, and so are the schools, the two years of learning, the way that a school can become a guild, the rule about how many trades a city has room for, and what each one costs. We also chose which city has which. The merchants’ guild is made up too. The traders that we know of mostly worked for temples and rich households, and nobody wrote down a tax on what a guild had left over, or a merchant who hid some of it. The masters and everything they say are made up.",
     from: [
       {
         t: "Encyclopedia.com, “Skilled Workers at Deir el Medina”",
@@ -440,7 +448,7 @@ export const PAGES = [
     real: "Papyrus was made from reeds that were cut while they were green. The inside of the stalk was sliced into strips, one layer was laid across another, and the sheet was pressed and dried. Sheets were pasted into rolls, often of twenty. It was dear, so pupils and scribes used broken pots and flakes of stone for small things. Around the time of this game, a story tells of five hundred rolls sent to the prince of Byblos as part of the price of cedar. And a papyrus in Turin accuses the captain of a grain boat of stealing about 5,000 sacks over nearly ten years.",
     guess:
       "Nobody knows exactly how the Egyptians pressed and dried their sheets. A Roman, Pliny, wrote that it was done in the sun, but he lived more than a thousand years after this game begins.",
-    made: "Hermopolis as the best place for it is ours. It was the city of Thoth, the god of scribes, but the reeds grew in many places. So are the amounts that your scribes use, the number of rolls that a crew can make, and the thefts at your own stores.",
+    made: "Hermopolis as the best place for it is ours. It was the city of Thoth, the god of scribes, but the reeds grew in many places. The painted edges are borrowed from the finest books of the dead, where such borders are real, and your scribes’ daily lists would have been plain. The yard by the houses, where a guild makes what others have cut on the bank, is our guess. So are the amounts that your scribes use, the number of rolls that a crew can make, and the thefts at your own stores.",
     from: [
       {
         t: "The Met, “Papyrus Making in Egypt”",
@@ -465,7 +473,7 @@ export const PAGES = [
     real: "The Medjay were first a people of the desert east of Nubia. The pharaohs used them as scouts and soldiers, and in time the word stopped meaning a people and became the name of a job. They guarded the borders, the palaces and the royal tombs, and many of them were born in Egypt.",
     guess:
       "The word drops out of the records just as this game begins, and nobody knows why. They may only have been given another name. In the game they’re still here.",
-    made: "Their chief, and his visits to your court, are invented.",
+    made: "Their chief, his visits to your court, the orders that you give him and the school for scouts are invented.",
     from: [wiki("Medjay")],
   },
   {
@@ -1682,6 +1690,103 @@ export const PAGES = [
     ],
   },
   {
+    id: "festival-of-drunkenness",
+    part: "gods",
+    t: "The festival of drunkenness",
+    opens: /festival of drunkenness/i,
+    real: "It was held for Hathor, and also for Mut and Sekhmet, in the first month of the year, when the river was up. People lit lamps, drank until they slept, and were woken by drums, so that they could see the goddess and she could see them. Behind it was the story of how the angry goddess was sent to kill everybody, and was stopped with red beer that she took for blood. In about 1470 BC the pharaoh added a porch of drunkenness to a temple at Karnak, and a hymn from Dendera shows that the festival was still held about 1,400 years later. It went on in private houses and at shrines as well as in the great temples, and people of every rank drank together.",
+    guess:
+      "It seems to have gone in and out of fashion, and we’ve found nothing that ties it to the years of this game. It’s thought that a few people stayed sober to look after the rest, and that people asked the goddess for something for everybody, and not only for themselves.",
+    made: "The winemakers asking for it, what it costs, the pharaoh in a borrowed cloak, everything that people say that night, the goose, and what it does to a city that has turned against you.",
+    from: [
+      {
+        t: "Harvard Gazette, a talk by Betsy Bryan, who dug up the porch",
+        u: "https://news.harvard.edu/gazette/story/2026/11/a-nice-orderly-festival-of-drunkenness/",
+      },
+      {
+        t: "NBC News, “Sex and booze figured in Egyptian rites”",
+        u: "https://www.nbcnews.com/id/15475319/page/2/",
+      },
+      {
+        t: "American Research Center in Egypt, Betsy Bryan in her own words",
+        u: "https://arce.org/wp-content/uploads/files-imported/documents/Bryan%20Transcript.pdf",
+      },
+    ],
+  },
+  {
+    id: "poems-and-tales",
+    part: "people",
+    t: "The poems and tales in your rooms",
+    opens:
+      /Before he died my people went to him|by the third year they’d stopped|washed up on an island|runs away on the night|beside a man with a harp|a crocodile would kill him|A man named Amenemope/i,
+    real: "All seven are real, and most are older than this game. What you read is what the Egyptians wrote, in translations from 1895 to 1926, shortened where you see three dots. The love songs, the harper’s song and the Doomed Prince all survive on one papyrus, and the prince’s tale is broken off just where it stops here. The Shipwrecked Sailor is known from a single scroll. Schoolboys copied pieces of Sinuhe for centuries, on bits of stone and pottery. In a village of tomb builders at Thebes, one family kept a whole collection of scrolls at home.",
+    guess:
+      "Whether Wenamun was a real man. His report is set in the years when this game begins, and it may be a true account or a very good story. The Teaching of Amenemope may be older than the only complete copy, and nobody is sure when it was written.",
+    made: "Everything that the master of the scribes says about how they were collected, and both endings that your scribes can write for the Doomed Prince. The handwriting on the screen is real, but it isn’t from these works. It’s from a Book of the Dead made for a man named Imhotep about 800 years later.",
+    from: [
+      {
+        t: "Library of the World’s Best Literature, volume 13, for the songs, Sinuhe and the prince",
+        u: "https://www.gutenberg.org/ebooks/34408",
+      },
+      {
+        t: "Petrie, Egyptian Tales, 1895, for the sailor",
+        u: "https://archive.org/details/egyptiantalestra07386gut",
+      },
+      {
+        t: "Griffith on the Teaching of Amenemope, 1926",
+        u: "https://archive.org/details/in.gov.ignca.26521",
+      },
+      wiki("Papyrus_Harris_500", "Papyrus Harris 500"),
+      {
+        t: "University College London, the scrolls of one family at Deir el-Medina",
+        u: "https://www.ucl.ac.uk/museums-static/digitalegypt/writing/library/dem.html",
+      },
+      {
+        t: "The Met, Book of the Dead of Imhotep",
+        u: "https://www.metmuseum.org/art/collection/search/551786",
+      },
+    ],
+  },
+  {
+    id: "scrolls-abroad",
+    part: "people",
+    t: "Did anybody abroad read Egypt’s stories?",
+    opens:
+      /he told it at my lord’s table|he missed the wind because|One of our boys was herding near your canals|a new scroll in Egypt with a prince of Byblos in it/i,
+    real: "Yes, in Nubia. Pieces of a famous Egyptian teaching were found at Amara West, far up the river, and the people who study them call it the first evidence of such works being read outside Egypt. In the report of Wenamun the prince of Byblos says that skill and learning came to his land from Egypt, and he keeps an Egyptian singer named Tentno.",
+    guess:
+      "Parts of the Teaching of Amenemope are so close to the Book of Proverbs in the Bible that most scholars think that one drew on the other, and usually that the Egyptian text came first. That would mean that it travelled to Canaan somehow.",
+    made: "Rulers sending for a scroll, the gifts that they send back, and the ones who come to Egypt to listen. For the Meshwesh we found nothing at all. We also found no sign that anybody sold poems abroad, so nobody does it here.",
+    from: [
+      {
+        t: "Oxford University Research Archive, on the teaching found at Amara West",
+        u: "https://ora.ox.ac.uk/objects/uuid:7e028381-3b14-43b4-b7bb-c554e39bb039",
+      },
+      {
+        t: "The Report of Wenamun, translated by Edward Wente",
+        u: "https://mqtrinh.github.io/other/egyptian/late-egyptian/wenamun_trans-wente.pdf",
+      },
+      wiki("Instruction_of_Amenemope", "Instruction of Amenemope"),
+    ],
+  },
+  {
+    id: "shedeh",
+    part: "people",
+    t: "What was shedeh?",
+    opens: /\bshedeh\b/i,
+    real: "Shedeh was a red drink that was given to gods and to the dead, and love songs compare a girl’s voice to it. For a long time people thought that it was made from pomegranates. In 2006 scientists tested what was left in a jar of it from the tomb of Tutankhamun, and it was made from red grapes.",
+    guess:
+      "What made it different from other red wine. A late papyrus seems to say that it was strained and heated.",
+    made: "The scribes finding out how to make it from the winemakers, and what strangers pay for it.",
+    from: [
+      wiki("Shedeh"),
+      {
+        t: "Maria Rosa Guasch-Jané, on the wine in the tomb of Tutankhamun, University of Barcelona",
+        u: "https://diposit.ub.edu/handle/2445/42495",
+      },
+    ],
+  },
+  {
     id: "boats-to-bubastis",
     part: "gods",
     t: "The boats to Bubastis",
@@ -1737,6 +1842,45 @@ export const PAGES = [
       {
         t: "James Henry Breasted, “Ancient Records of Egypt”, volume 2, 649 and 650",
         u: "https://archive.org/details/ancientrecordsof02brea",
+      },
+    ],
+  },
+  {
+    id: "stone-and-the-flood",
+    part: "land",
+    t: "Stone and the flood",
+    opens: /stone at Aswan that my people can’t get at/i,
+    wall: "ships-worn2",
+    real: "The oldest diary that we have on papyrus was written by an official called Merer, about 1,500 years before this game. He and his crew brought limestone by boat to the Great Pyramid, in the months of the flood. They opened the dykes so that the water filled the canals and basins, and boats could come right up to the building site. When the water had gone down again, heavy loads couldn’t be brought there by boat any more, and the crew was sent to do other work. At Aswan, a trench beside the unfinished obelisk may have been a canal that the flood filled, so that big stones could float away from the quarry.",
+    guess:
+      "The people who measured the trench at Aswan think that it reached the Nile, but nobody has dug all of it. The river itself could be sailed all year, so some stone must have moved in the dry months too. When the flood was at its very highest the current may have been too strong for a loaded boat, and the weeks after it may have been the best.",
+    made: "How much more a boat brings in the flood, that the stone is dragged down to the bank before it, and what that costs are ours. So is the master of the boatmen.",
+    from: [
+      wiki("Diary_of_Merer", "Diary of Merer"),
+      {
+        t: "Timekeeping at Akhet Khufu, as shown by the Diary of Merer",
+        u: "https://arxiv.org/abs/2411.08061",
+      },
+      {
+        t: "Penn State, “Aswan obelisk quarry more than meets the eye”",
+        u: "https://www.sciencedaily.com/releases/2007/10/071016131326.htm",
+      },
+    ],
+  },
+  {
+    id: "mine-props",
+    part: "land",
+    t: "What held the roof up",
+    opens: /pillars of rock (standing|all) (all )?through (the|that) hill/i,
+    wall: "smiths-worn1",
+    real: "In the gold mines of the eastern desert, miners of the New Kingdom left pillars of rock standing, close enough together to hold the roof up. Many of the mines from the oldest times have fallen in. Most of the mines didn’t go deeper than about thirty metres, because there wasn’t enough air below that.",
+    guess:
+      "Good rock must have been left behind in those pillars. Miners in other times and places have dug such pillars out at the very end, and let timber hold the roof instead.",
+    made: "We found no sign that Egyptian miners used timber in this way. The woodcutters’ props, the years that they add to a mine, and the prop that creaks are ours.",
+    from: [
+      {
+        t: "Klemm, Klemm and Murr, “Gold of the Pharaohs”, Journal of African Earth Sciences, 2001",
+        u: "https://personal.utdallas.edu/~rjstern/egypt/PDFs/CE%20Desert/KlemmAU.JAES01.pdf",
       },
     ],
   },

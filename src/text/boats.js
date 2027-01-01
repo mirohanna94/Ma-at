@@ -43,8 +43,14 @@ export const BAND = {
   needsAcacia: "Takes {acacia} and {linen}. Your woodcutters know how to get timbers for her out of acacia",
   beingBuilt: "The carpenters at Memphis are building a new one. They’ll need {time}.",
   worn: "The boatmen say that the {boat} needs mending before she sails again.",
+  waits: "The {boat} is staying at home until she’s mended.",
   mendWith: "Mend her with {wood}",
   mendTakes: "Takes {things}",
+  unshaped: "Takes {things}, and a woodcutters’ guild to cut it into pieces that fit",
+  letHerSail: "Let her sail as she is",
+  letHerSailTakes: "She may not come home",
+  torn: "The sail of the {boat} is torn. Each of her journeys takes a month longer.",
+  newSail: "Give her a new sail",
   have: "You have {cedar} and {linen}.",
   boatmen:
     "You have no guild of boatmen at home. The carpenters can build you a boat, but they waste a third of the wood, and she’ll be smaller and easier to lose. Nobody will tell you when she needs mending, either.",
@@ -61,7 +67,7 @@ export const WORN = {
     {
       t: "Which wood is better for it?",
       mood: "calm",
-      text: "Neither of them, once it’s in and wet, Pharaoh. Cedar comes in long planks, so I’d only need a couple of beams. Acacia comes in short pieces, and I’d have to fit a great many of them together, so I’d need a whole stack of logs. She’ll last just as long either way.",
+      text: "Neither of them, once it’s in and wet, Pharaoh. Cedar comes in long planks, so I’d only need a couple of beams. Acacia grows as crooked as an old man’s finger, so somebody has to cut it into hundreds of small pieces that fit each other, and my people can’t do that. Woodcutters can, if they’ve learned it in a guild. She’ll last just as long either way.",
     },
     {
       t: "How bad is she?",
@@ -77,6 +83,28 @@ export const WORN = {
     acacia:
       "It’ll look like a mended pot, Pharaoh, but she’ll hold. My grandfather used to say that a boat of acacia is really four hundred small boats that have agreed to go the same way.",
   },
+  // When nothing in the store would mend her.
+  noWood: "I don’t have the wood. What can we do?",
+  getWood: {
+    none: "Then it has to come from Byblos, Pharaoh, and that’s eight months, if nobody robs them on the way. The prince there takes gold, and he takes papyrus if it’s the kind that a guild makes. He won’t look at the other sort.",
+    coming:
+      "There’s cedar on its way from Byblos already, Pharaoh, so I’d only ask you to let her wait for it. She’d be tied up until then, and somebody else would have to carry what she carries.",
+    logs: " It’s a pity, because there’s acacia lying in your store. But it’s only logs, and we’ve no guild of woodcutters to make anything else out of it.",
+  },
+  sendPapyrus: "Send the guild’s papyrus to Byblos.",
+  sendGold: "Send gold to Byblos.",
+  sent: "I’ll tell the trader tonight, Pharaoh. And until the cedar’s here? I can keep her tied up, and then nobody drowns, but nothing gets carried either.",
+  keep: "Keep her at home until there’s wood.",
+  kept: "Thank you, Pharaoh. I’ll tie her up in the shade, so that she doesn’t dry out and open any further. Whatever she’d have carried will have to go some other way.",
+  ready:
+    "There’s wood for the {boat} now, Pharaoh. She’s been tied up all this time, and there are ducks living under her steering oar. I can begin on her in the morning, if you’ll let me have it.",
+  herSail: "Is there anything else wrong with her?",
+  sail: "Her sail’s in rags as well, Pharaoh. It won’t sink her, but it makes her slow. While I’ve got her out of the water, shall I ask for linen?",
+  newSail: "Yes. Give her a new sail.",
+  sailed:
+    "Then she’ll come round the bend looking like a bride, Pharaoh, and I’ll have to tell my men to stop touching it.",
+  oldSail: "The old one will do.",
+  oldSailed: "It’ll do, Pharaoh. She’ll only be late.",
   risk: "She got home today. Let her sail as she is.",
   risked: [
     "Then I’ll put my best swimmers on her, Pharaoh, and I’ll look at her again when she’s back.",

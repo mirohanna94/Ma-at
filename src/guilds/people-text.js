@@ -8,7 +8,7 @@ export const GUILD_PEOPLE = {
   },
   builders: {
     n: "builders",
-    note: "Best at building, at the quarry, on the canals and at taking an old wall apart. While they’re at home, you can have them put a high wall round a city, or put it up again after a raid",
+    note: "Best at building, at the quarry, on the canals and at taking an old wall apart. You can also have them put a high wall round a city, or put it up again after a raid",
     homeNote: "At home they look after the ditches, so a bad flood does less harm",
   },
   artists: {
@@ -39,7 +39,7 @@ export const GUILD_PEOPLE = {
   },
   merchants: {
     n: "merchants",
-    note: "While they’re at home, they bring in gold, cedar from Byblos, and myrrh from the south",
+    note: "While they’re at home, they sell what your other guilds make and pay you tax on it, and they bring in cedar from Byblos and myrrh from the south",
     homeNote: "At home they buy and sell",
   },
   keepers: {

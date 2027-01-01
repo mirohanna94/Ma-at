@@ -55,6 +55,7 @@ function aboutTheBoy() {
             ours().past.boy.fate = "home";
             doDeed("You let your dead husband’s child go home", { mercy: 2 });
           },
+          unlike: "very harsh",
         }),
         ask(say.BOY.stay, say.BOY.stayText(f), { mood: "afraid" }),
       ],

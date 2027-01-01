@@ -1,12 +1,15 @@
 // Where each kind of wild animal lives. Birds that wade or swim are at the water, ibexes on the stony hills of the east,
 // ostriches out on the open sand, and jackals near the graves. Everybody keeps clear of people's farms, tracks and towns.
+import { farFromTownCanals } from "./canal-lines.js";
 import { alongTrack, COPPER_TRACK, DESERT_PLACES, MINE_TRACK, wayToFields } from "./desert-spots.js";
 import { GIZA_SHIFT, riverZ } from "./geography.js";
+import { farFromWoodRoads } from "./far-woods.js";
 import { easternHills } from "./heights.js";
 import { NUBIAN_PLACES, RAPIDS } from "./foreign-lands.js";
 import { FARM_SPOTS, freeLand, unevenness } from "./land-spots.js";
 import { atLanding, BANK_SPOTS, CAMPS, PASTURES, YARDS } from "./river-life-spots.js";
 import { fieldEdge } from "./river-shape.js";
+import { GROWING_SPOTS } from "./growing-town-spots.js";
 import { SETTLEMENT_SPOTS } from "./settlement-spots.js";
 import { ARMS, coastAt, FAYUM_LAKE, HIPPO_POOL, isDry, outInRedSea } from "./waters.js";
 import { WOODS } from "./wood-spots.js";
@@ -154,6 +157,7 @@ const lived = [
   [Object.values(FARM_SPOTS).flat(), 2.2],
   [Object.values(WOODS).flat(), 1.8],
   [Object.values(SETTLEMENT_SPOTS), 5],
+  [Object.values(GROWING_SPOTS), 3.3],
   [DESERT_PLACES, 5.4],
   [CAMPS, 4.6],
   [PASTURES, 2.8],
@@ -176,6 +180,8 @@ const isWild = (x, z) =>
   x > coastAt(z) + 5 &&
   !besideGiza(x, z) &&
   Math.abs(z - riverZ(x)) > fieldEdge(x) + 8 &&
+  farFromTownCanals(x, z) > 2.8 &&
+  farFromWoodRoads(x, z) > 1.6 &&
   lived.every(([things, room]) => things.every((thing) => Math.hypot(thing.x - x, thing.z - z) > room));
 
 const taken = [];
@@ -245,6 +251,8 @@ export const FOXES = herds([
   [64, -15],
   [86, 14],
   [48, 16],
+  [108, -20],
+  [68, -30],
 ]);
 export const HARES = herds([
   [34, 16],
@@ -261,6 +269,7 @@ const crowded = [
   [Object.values(FARM_SPOTS).flat(), 2],
   [Object.values(WOODS).flat(), 1.7],
   [Object.values(SETTLEMENT_SPOTS), 4.6],
+  [Object.values(GROWING_SPOTS), 3.8],
   [DESERT_PLACES, 4.6],
   [CAMPS, 3.3],
   [PASTURES, 2.6],
@@ -282,6 +291,7 @@ for (let n = 0; n < 3424; n++) {
     freeLand(x, z, 1.5) &&
     isDry(x, z, 1.4) &&
     !besideGiza(x, z) &&
+    farFromTownCanals(x, z) > 2.7 &&
     crowded.every(([things, room]) => things.every((thing) => Math.hypot(thing.x - x, thing.z - z) > room)) &&
     HERD_GROUNDS.every((other) => Math.hypot(other.x - x, other.z - z) > 7) &&
     // Gazelles run up and down beside the camps.

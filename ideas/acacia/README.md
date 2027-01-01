@@ -35,8 +35,8 @@
 ## Numbers (Claude's choice, not reviewed)
 
 - A wood has 240 trees when the game begins, and room for 480 wild ones, 120 in the grove and 80 on the banks. A full crew cuts
-  20, 30 or 40 in a season, for beginners, good people and the best, and eats 800 sacks. Nobody is raised to it.
-  Herakleopolis and Edfu are good at it.
+  20 in a season and eats 800 sacks. Beginners get 8 good logs out of those, people who have practised 13, a school 27 and a
+  guild 40.
 - Cutting a few takes 10 and plants 20. Only planting puts in 40. A tree takes 18 seasons.
 - A flood brings 20 or 50 trees to each city's banks. In each season there's a 7% chance that a new valley turns green, about one
   in five years, with 60 young trees and room for 120.

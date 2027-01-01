@@ -11,6 +11,8 @@ import {
   WebGLRenderer,
 } from "three";
 import { byId } from "../lib/dom.js";
+import { isRich } from "./detail.js";
+import { keepStillShadows } from "./still-shadows.js";
 
 export let renderer;
 export const stage = new Scene();
@@ -37,7 +39,7 @@ export function buildStage() {
   stage.add(skyLight);
   sunLight = new DirectionalLight("#fff0d2", 2.3);
   sunLight.castShadow = true;
-  sunLight.shadow.mapSize.set(2048, 2048);
+  sunLight.shadow.mapSize.setScalar(isRich ? 4096 : 2048);
   Object.assign(sunLight.shadow.camera, {
     left: -17,
     right: 17,
@@ -49,4 +51,5 @@ export function buildStage() {
   sunLight.shadow.normalBias = 0.05;
   sunLight.shadow.bias = -5e-4;
   stage.add(sunLight, sunLight.target);
+  keepStillShadows(renderer, stage, sunLight);
 }

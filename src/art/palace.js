@@ -9,7 +9,16 @@ import { BLUE, RED } from "./palette.js";
 import { addMesh, box, builtMaterial } from "./shapes.js";
 import { aged } from "./worn.js";
 import { fromRiver, PALACE_QUAY_X, riverZ } from "../map/geography.js";
-import { COURT, FLOOR, GARDEN_MIDDLE, GATE, PALACE_SPOT, ROOMS_SIDE } from "../map/palace-spot.js";
+import {
+  COURT,
+  FLOOR,
+  GARDEN_MIDDLE,
+  GATE,
+  PALACE_SPOT,
+  ROOMS_SIDE,
+  SCRIBES_DOOR,
+  SCRIBES_SIDE,
+} from "../map/palace-spot.js";
 import { riverHalfWidth } from "../map/river-shape.js";
 
 const STONE = "#ecd2a0";
@@ -47,6 +56,29 @@ function gate() {
   ];
 }
 
+// The frame of the door to the scribe's room. What you see through it is the room itself: src/ui/scribe-visit.js.
+function scribesDoor(wall) {
+  const { height, halfWidth, face } = SCRIBES_DOOR;
+  const [deep, middle] = [wall + face, SCRIBES_SIDE.middle];
+  const x = wall - deep / 2;
+  const front = -face - 0.004;
+  return [
+    box(0.02, height, halfWidth * 2, "#2a190c", -face + 0.05, 0, middle),
+    box(deep, 0.13, halfWidth * 2 + 0.24, PALE, x, height, middle),
+    ...cornice(deep, halfWidth * 2 + 0.24, PALE, x, height + 0.13, middle, 0.08),
+    box(0.012, 0.022, halfWidth * 2 + 0.24, RED, front, height + 0.012, middle),
+    box(0.012, 0.022, halfWidth * 2 + 0.24, BLUE, front, height + 0.098, middle),
+    // The sun with its wings, as over the gate.
+    box(0.012, 0.024, 0.36, BLUE, front, height + 0.053, middle),
+    box(0.024, 0.05, 0.05, GOLD, front, height + 0.04, middle),
+    ...[-1, 1].flatMap((side) => [
+      box(deep, height, 0.12, PALE, x, 0, middle + side * (halfWidth + 0.06)),
+      box(0.012, height, 0.022, BLUE, front, 0, middle + side * (halfWidth + 0.04)),
+      box(0.012, height, 0.022, RED, front, 0, middle + side * (halfWidth + 0.08)),
+    ]),
+  ];
+}
+
 function court() {
   const { back, halfWidth, open, wallHeight } = COURT;
   const front = -TOWER.depth / 2;
@@ -68,6 +100,7 @@ function court() {
       parts.push(
         box(0.16, wallHeight, deep, STONE, side * halfWidth, 0, middle),
         ...cornice(0.16, deep, PALE, side * halfWidth, wallHeight, middle, 0.05),
+        ...scribesDoor(halfWidth),
       );
       continue;
     }

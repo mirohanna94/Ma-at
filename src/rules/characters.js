@@ -1,6 +1,7 @@
 // The people who hold the jobs: what kind of person each one is, growing old, dying, being sent away and replaced.
 import { commandsSoldiers, placesAreEmptiedBy, somebodyElseLeads, theyDefyYou } from "../army/standoff.js";
 import { spiesArePunishedBy } from "../army/spy.js";
+import { swears } from "../gods/beliefs.js";
 import { familyHears } from "../families/kinship.js";
 import { clamp } from "../lib/maths.js";
 import { note, queueScene, recordDeed } from "./chronicle.js";
@@ -235,7 +236,7 @@ const choicesOfFate = (send, stay) => [
     f: () => send("dismiss"),
   },
   { t: "You’re to leave Egypt, and you won’t come back to it.", f: () => send("exile") },
-  { t: "Take this one away to be put to death.", sub: "Death", f: () => send("execute") },
+  { t: "Take this one away to be put to death.", unlike: "gentle", sub: "Death", f: () => send("execute") },
   { t: "I’ve changed my mind. Go back to your work.", f: stay },
 ];
 
@@ -288,6 +289,7 @@ function accuse(post, fates) {
       opts: [
         {
           t: "Tell me who they are, and you can keep your place.",
+          unlike: "very harsh",
           f: () => {
             faction.plot *= 0.4;
             comeBackLater("forgivenPlotter", [1, 3], {
@@ -305,7 +307,7 @@ function accuse(post, fates) {
   }
   return {
     mood: guilty ? "calm" : "afraid",
-    text: ACCUSED[guilty ? "guiltyLiar" : isHonest ? "innocentHonest" : "innocentLiar"],
+    text: ACCUSED[guilty ? "guiltyLiar" : isHonest ? "innocentHonest" : "innocentLiar"] + swears(post),
     opts: [{ t: "Have the house searched.", f: () => searchHouse(post, guilty, faction, fates) }, decide],
   };
 }

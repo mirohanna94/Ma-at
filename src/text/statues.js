@@ -6,14 +6,11 @@ export const STATUE_NOTES = {
   best: "{city} has become known for its carvers. People say that you can tell their work by the hands.",
   done: {
     pharaoh: "The statue of you is finished at {city}, and it’s waiting to be told where to go.",
+    giant:
+      "The giant is finished at {city}. Everybody has come to look at it, and nobody knows where to stand.",
     god: "The sphinx is finished at {city}, and it’s waiting to be told where to go.",
     names:
       "The stone with the names of the dead is finished at {city}, and it’s waiting to be told where to go.",
-  },
-  put: {
-    pharaoh: "A statue of you stands in {city} now.",
-    god: "A new sphinx guards the temple road at {city}.",
-    names: "The names of the dead stand by the road at {city}, where everybody can read them.",
   },
 };
 
@@ -22,10 +19,16 @@ export const STATUE_SHOP = {
   empty: "Nobody carves for the palace.",
   begins: {
     pharaoh: "They’ll begin a statue of you",
+    giant: "They’ll begin a giant statue of you",
     god: "They’ll begin a sphinx",
     names: "They’ll begin a stone with names",
   },
-  going: { pharaoh: "A statue of you", god: "A sphinx", names: "A stone with names" },
+  going: {
+    pharaoh: "A statue of you",
+    giant: "A giant statue of you",
+    god: "A sphinx",
+    names: "A stone with names",
+  },
   left: "{what}, ready in {seasons} seasons",
   lastOne: "{what}, ready this season",
   noStone: "They can’t go on, because there’s no stone in the store.",
@@ -33,7 +36,11 @@ export const STATUE_SHOP = {
   makes: {
     pharaoh: [
       "A statue of you",
-      "200 blocks. Cities that like you, soldiers and officials will like you better. A city that hates you may pull it down",
+      "80 blocks. Twice as tall as a person, and quickly made. A city that hates you may pull it down",
+    ],
+    giant: [
+      "A giant statue of you",
+      "600 blocks, and it takes years. Eight times as tall as a person. Only a big boat can take it to another city",
     ],
     god: [
       "A sphinx for a temple",

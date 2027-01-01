@@ -1,8 +1,7 @@
 // What the pharaoh pays for a guild, where he can see it go. In the first month it's carried up from the river to a row behind the
 // yard. In the other three, one thing after another is fetched from there: the grain goes to the cook and into everybody's bowls,
 // and the wood, linen or stone to the people who work it. A guild that goes short has a short row.
-import { guildById } from "../guilds/guilds.js";
-import { TRADES } from "../guilds/trades.js";
+import { guildById, yearlyOf } from "../guilds/guilds.js";
 import { clamp } from "../lib/maths.js";
 import { crewsOf } from "../rules/city-crews.js";
 import { state } from "../rules/state.js";
@@ -38,7 +37,7 @@ const COOK = [1.55, 0.95];
 // Grain first, because that's what everybody needs, and at least one of everything.
 function rowOf(guild) {
   const share = { thriving: 2, struggling: 1.2, fading: 0.7 }[guild.how] ?? 1;
-  const needs = Object.entries(TRADES[guild.trade].yearly).sort(
+  const needs = Object.entries(yearlyOf(guild)).sort(
     ([one], [other]) => (other === "grain") - (one === "grain"),
   );
   const all = needs.flatMap(([thing, amount]) =>
@@ -71,8 +70,12 @@ export function drawGuildStores(place, number, { month, age, time, length }) {
   }
   const row = rowOf(guild);
   const lies = (n) => at(place, -1.2 + n * 0.3, ROW);
+  // The merchants need the middle of their yard for what they sell.
+  const usedAt = guild.trade === "merchants" ? [-1.35, 0.25, 0.9] : [-0.3, 0.3, 0.6];
   const into = (n) =>
-    row[n] === "sack" ? at(place, COOK[0] - 0.25, COOK[1] + 0.2) : at(place, -0.3 + (n % 3) * 0.3, 0.6);
+    row[n] === "sack"
+      ? at(place, COOK[0] - 0.25, COOK[1] + 0.2)
+      : at(place, usedAt[0] + (n % 3) * usedAt[1], usedAt[2]);
   const share = { count: row.length, number, thing: (n) => row[n] };
   const sized = (n) => SIZES[row[n]] ?? 1.25;
   if (month === 1) {
@@ -80,7 +83,7 @@ export function drawGuildStores(place, number, { month, age, time, length }) {
       ...share,
       size: sized,
       people: 2,
-      from: () => bankOf(place, -0.6),
+      from: (n) => bankOf(place, -0.6 - (n % 2) * 0.35),
       to: lies,
       drawn: { from: false },
     });

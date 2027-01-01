@@ -9,6 +9,7 @@ import { workAt } from "../river-clock.js";
 import { landShows, peopleShow } from "../river-people.js";
 import { roadGoesRound } from "../road.js";
 import { drawSmithy } from "../smiths.js";
+import { childrenCopy, skillShown } from "../skill-shown.js";
 import { worked } from "../trade-times.js";
 import { JOB_NUMBERS, put } from "./job-tools.js";
 
@@ -47,6 +48,18 @@ export function animateMetalShops(time) {
       continue;
     }
     const making = metal === "gold" ? "gold" : crew.place === "crafts" ? copperMakes() : "spears";
-    drawSmithy(place, making, JOB_NUMBERS + 330 + crew.id * 3, time, worked(workAt(x)), peopleShow(x, 4));
+    const crowd = peopleShow(x, 4);
+    // Whoever is slow has fewer pieces to show at the end of a season.
+    const skill = skillShown({ id });
+    const number = JOB_NUMBERS + 330 + crew.id * 3;
+    drawSmithy(place, making, number, time, worked(workAt(x)) * skill.pace, crowd);
+    if (crowd) {
+      childrenCopy(
+        { ...place, id },
+        skill,
+        { from: [-1.2, 1.12], job: "hammerOnGround", thing: "childsAnvil" },
+        time,
+      );
+    }
   }
 }

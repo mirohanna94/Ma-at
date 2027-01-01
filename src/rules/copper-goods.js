@@ -1,13 +1,13 @@
 // What copper becomes when it doesn't become weapons: bowls, razors and mirrors for people's homes, tools for the crews, or
-// doors and vessels for the temples. metals.js brings the bars and works them, and the same bars could have been spears.
+// doors and vessels for the temples, or plates to sell abroad. metals.js brings the bars and works them, and the same bars could have been spears.
 // What happens as a season ends is in copper-goods-season.js.
+import { abroadPays } from "../guilds/sold-abroad.js";
 import { clamp } from "../lib/maths.js";
 import { shiftLoyalty } from "./chronicle.js";
 import { cheerEveryone } from "./moods.js";
 import { state } from "./state.js";
 
-export const WHAT_COPPER_MAKES = ["homes", "tools", "temples"];
-const WORTH = { other: 0.5, good: 0.8, best: 1 }; // how much use a thing is, by who made it
+export const WHAT_COPPER_MAKES = ["homes", "tools", "temples", "abroad"];
 const LASTS = { homes: 0.97, tools: 0.85 }; // what is left of it a season later
 const CHEERS = 1.4; // for all of Egypt, for each ten bars
 const PRIESTS_LIKE = 1.3;
@@ -15,6 +15,7 @@ const GODS_LIKE = 2;
 const ENOUGH_TOOLS = 6; // what all the crews can use at once
 const TOOLS_HELP = 0.4; // the most that good tools add to a season's work
 const TOOLS_FOR = ["site", "quarry", "statues"];
+const PLATES_PAY = 1.5; // gold for each ten bars, from a ship that happens to pass
 const HOLDS = { homes: 30, tools: ENOUGH_TOOLS };
 
 const round = (number) => Math.round(number * 100) / 100;
@@ -33,11 +34,14 @@ const whereItGoes = (city) => {
   return standing.reduce((least, one) => (one.god < least.god ? one : least), here);
 };
 
-// A crew has used this much copper. Returns what they made of it.
-export function giveOutGoods(used, skill, city) {
+// A crew has used this much copper. `share` is how much use a thing is that they make. Returns what they made of it.
+export function giveOutGoods(used, share, city) {
   const goods = copperGoods();
   const what = goods.next;
-  const worth = used * WORTH[skill];
+  const worth = used * share;
+  if (what === "abroad") {
+    return what; // sold as they are made: see platesPay
+  }
   goods[what] = round(Math.min(HOLDS[what] ?? Infinity, goods[what] + worth));
   if (what === "homes") {
     cheerEveryone(worth * CHEERS);
@@ -48,6 +52,9 @@ export function giveOutGoods(used, skill, city) {
   }
   return what;
 }
+
+/** What plates bring in, when this much copper was used for them. */
+export const platesPay = (used, share) => Math.round(used * share * PLATES_PAY * abroadPays() * 10) / 10;
 
 export function goodsWearOut() {
   for (const what in LASTS) {

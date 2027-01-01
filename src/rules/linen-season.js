@@ -1,6 +1,7 @@
 // What happens to linen as each season ends: some of what's in the palace goes to whoever the pharaoh chose, the crews send
 // more, and now and then somebody comes to talk about it.
 import { guildsNeed } from "../guilds/guilds.js";
+import { abroadPays } from "../guilds/sold-abroad.js";
 import { note, queueScene } from "./chronicle.js";
 import { cityName, crewsOf } from "./city-crews.js";
 import { doDeed } from "./feelings.js";
@@ -39,7 +40,7 @@ function handItOut(store) {
     }
     return;
   }
-  const gold = round(spare * WORTH);
+  const gold = round(spare * WORTH * abroadPays());
   store.sold = round(store.sold + spare);
   bringGold(gold);
   note(fill(LINEN_NOTES.sold, { spare, gold }), "good");

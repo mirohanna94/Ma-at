@@ -4,6 +4,7 @@
 import { note, shiftBond, shiftLoyalty } from "../rules/chronicle.js";
 import { FACTION_OF, FACTIONS } from "../rules/factions.js";
 import { comeBackLater } from "../rules/later.js";
+import { deedPullsKing, whileOthersDecide } from "../rules/nature.js";
 import { nameOfPost } from "../rules/people-names.js";
 import { findPerson } from "../rules/people-lookup.js";
 import { pick, random } from "../rules/random.js";
@@ -67,7 +68,7 @@ const storesNow = () => Object.fromEntries(Object.keys(STORES).map((thing) => [t
 // ---------- Choosing an answer ----------
 
 const answersTo = (scene) =>
-  (scene?.opts || []).filter((option) => !option.asking && (!option.ok || option.ok()));
+  (scene?.opts || []).filter((option) => !option.asking && !option.only && (!option.ok || option.ok()));
 
 // Walks through the answers one after another. `path` is the number of each answer.
 function walk(scene, path, each) {
@@ -201,7 +202,11 @@ function keepForHimself(visitor, best, cheap) {
 }
 
 // Somebody else sees a visitor. `left` is true for those who were still waiting when the season ended.
-export function leaveTo(visitor, { left = false } = {}) {
+export function leaveTo(visitor, how) {
+  return whileOthersDecide(() => seenBySomebodyElse(visitor, how));
+}
+
+function seenBySomebodyElse(visitor, { left = false } = {}) {
   const { scene, name } = visitor;
   const who = whoWaits(visitor);
   leaveLine(visitor);
@@ -263,6 +268,7 @@ export function seasonEndsForThoseWaiting() {
     return;
   }
   waiting.forEach((visitor) => leaveTo(visitor, { left: true }));
+  deedPullsKing("sentAwayUnheard");
   const vizier = nameOfPost("vizier");
   note((waiting.length === 1 ? SEEN_TO.leftOne : SEEN_TO.leftMany).replaceAll("{by}", vizier));
 }

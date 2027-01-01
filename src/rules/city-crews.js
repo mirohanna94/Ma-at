@@ -20,6 +20,7 @@ import {
   setUpGuilds,
 } from "../guilds/guilds.js";
 import { isGuildTask } from "../guilds/guild-tasks.js";
+import { wentThemselves } from "./own-trade.js";
 import { workFrom } from "../guilds/city-walls.js";
 import { MINERS_WORTH, TRADES } from "../guilds/trades.js";
 import { GUILD_PEOPLE } from "../guilds/people-text.js";
@@ -32,7 +33,8 @@ export const MARCHING = "march"; // with the army, on the way to a war or back
 const THEBES = 4;
 const HOUSES_FOR_ANOTHER = [24, 36]; // how big a city is before it sends a second crew, and a third
 const BEFORE_IT_SHRINKS = 4;
-const SKILL = { best: 1.35, good: 1.1, other: 0.95 };
+const SKILL = { best: 1.35, taught: 1.2, good: 1.1, other: 0.95 };
+const SCHOOL_GETS = 2 / 3; // of what miners bring home beyond what anybody does
 const HUNGRY = 0.75;
 const QUARREL = [1, 0.85, 0.7, 0.6]; // by how far the quarrel has gone, see quarrels.js
 // Of a city's harvest, when all of its people are away while the fields are sown, and again while they are cut. The rest is
@@ -42,7 +44,7 @@ const CRAFTSMEN_FARM = 0.4; // how much a guild's people grow at home, where ord
 const CREWS_AT_FIRST = 10;
 const LONG_AWAY = 4; // seasons
 const LOVES = 75; // how fond a city is of the pharaoh before its tax becomes a tribute
-const TRIBUTE = 1.5; // times its tax
+export const TRIBUTE = 1.5; // times its tax
 const MOURNED = 20; // how many dead at once a city speaks of for years
 const FINDS_SOMETHING = 0.04; // for each crew at home, each season
 
@@ -159,6 +161,8 @@ export const crewsWorking = () =>
 export const crewsInShops = () => all().filter((crew) => staysThere(crew.place));
 export const crewsAtHome = () => all().filter((crew) => !crew.place && standing(crew.city));
 
+// Whether they learned that work at a school or in a guild.
+export const isTaught = (skill) => skill === "best" || skill === "taught";
 export function skillAt(crew, place) {
   if (isShop(place)) {
     return shopSkill(crew, place);
@@ -234,7 +238,12 @@ function homeFindsSomething() {
 
 function skillWorth(crew, place) {
   const skill = skillAt(crew, place);
-  return (skill === "best" && MINERS_WORTH[place]) || SKILL[skill];
+  const more = (MINERS_WORTH[place] ?? 1) - 1;
+  return more && skill === "best"
+    ? 1 + more
+    : more && skill === "taught"
+      ? 1 + more * SCHOOL_GETS
+      : SKILL[skill];
 }
 
 // How much a crew does there, where 1 is an ordinary crew of two hundred.
@@ -367,8 +376,8 @@ export function cityCrewsPassSeason() {
       crew.place = crew.place === MARCHING ? MARCHING : null;
     }
     forgetALittle(crew);
-    // Specialists are at home too, although they aren’t in the fields.
-    if (!crew.place || isShop(crew.place)) {
+    // Specialists are at home too, although they aren’t in the fields. Whoever is at their own trade comes and goes as they like.
+    if (!crew.place || isShop(crew.place) || wentThemselves(crew)) {
       crew.out = 0;
       crew.men = Math.max(crew.men, Math.min(growsBackTo(crew), crew.men + 10)); // sons take their fathers' places
       crewsFeel(crew, (state.cities[crew.city].bond - crew.love) * 0.12);
@@ -382,7 +391,7 @@ export function cityCrewsPassSeason() {
     if (crew.place !== MARCHING) {
       // A guild's people do other work well, and mind it. Farmers don't expect anything else.
       const skill = skillAt(crew, crew.place);
-      crewsFeel(crew, skill === "best" ? 1 : guildOf(crew) ? -1.5 : 0);
+      crewsFeel(crew, isTaught(skill) ? 1 : guildOf(crew) ? -1.5 : 0);
       practise(crew, crew.place);
     }
     if (crew.out > LONG_AWAY) {

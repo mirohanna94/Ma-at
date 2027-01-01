@@ -2,7 +2,7 @@
 // in front of you says is written underneath, and you can roll it up at any time.
 //
 // The house's scroll is one long photograph of a real one (tools/scroll/). The pharaoh's own is put together here from
-// pieces of it, with the name in the gaps.
+// pieces of it, with the name in the gaps. A poem or a tale from the scribes' guild (src/writings/) is laid out page by page.
 import { drawFace } from "../art/faces.js";
 import { byId, make } from "../lib/dom.js";
 import { clamp } from "../lib/maths.js";
@@ -11,8 +11,9 @@ import { state } from "../rules/state.js";
 import { sound } from "../sound/music.js";
 import { PARTS, passage, PASSAGES, SCROLL_PICTURES } from "../text/coming-forth.js";
 import { AFTER_NAME, BEFORE_NAME, signsFor } from "../text/name-signs.js";
+import { pagePicture } from "../writings/works.js";
 import { personFor, say } from "./people.js";
-import { readyHall, readyScroll } from "./wall-picture.js";
+import { readyHall, readyPicture, readyScroll } from "./wall-picture.js";
 
 const TALL = 1000; // how high the pictures of the long scroll are
 const PART_TALL = 700;
@@ -63,6 +64,8 @@ function houseScroll() {
   return { strip, places: () => PASSAGES.map(({ key, at }) => ({ key, at })) };
 }
 
+const middleIn = (strip) => (piece) => (piece.offsetLeft + piece.offsetWidth / 2) / strip.offsetWidth;
+
 function pharaohsScroll({ parts, empty, name: filledWith }) {
   const strip = make("div", "strip own");
   const { king } = state;
@@ -84,23 +87,38 @@ function pharaohsScroll({ parts, empty, name: filledWith }) {
     }
   });
   strip.append(...pieces.reverse());
-  return {
-    strip,
-    places: () =>
-      found.map(([key, piece]) => ({
-        key,
-        at: (piece.offsetLeft + piece.offsetWidth / 2) / strip.offsetWidth,
-      })),
-  };
+  const middle = middleIn(strip);
+  return { strip, places: () => found.map(([key, piece]) => ({ key, at: middle(piece) })) };
+}
+
+// One column of writing for each passage. Which pages of handwriting these are goes by the first letter, so that two
+// scrolls don't begin alike.
+const pageOf = (pages, index) => pagePicture(pages[0].key.charCodeAt(0) + index);
+function writtenScroll({ pages }) {
+  const strip = make("div", "strip written");
+  const columns = pages.map((_, index) => {
+    const image = make("img");
+    image.src = pageOf(pages, index) + ".webp";
+    image.alt = "";
+    image.draggable = false;
+    image.classList.toggle("added", pages[index].key === "end");
+    return image;
+  });
+  strip.append(...[...columns].reverse());
+  const middle = middleIn(strip);
+  return { strip, places: () => pages.map(({ key }, index) => ({ key, at: middle(columns[index]) })) };
 }
 
 // The map behind it stands still meanwhile.
 export const scrollIsOpen = () => !byId("scroll").hidden;
 
-const picturesOf = ({ scroll, parts }) =>
+const picturesOf = ({ scroll, parts, pages }) =>
   scroll === "own"
     ? Promise.all([readyScroll(parts.map((key) => "part-" + key)), readyHall()])
-    : readyScroll(SCROLL_PICTURES);
+    : scroll === "work"
+      ? Promise.all(pages.map((_, index) => readyPicture(pageOf(pages, index))))
+      : readyScroll(SCROLL_PICTURES);
+const LAID_OUT = { own: pharaohsScroll, work: writtenScroll, house: houseScroll };
 
 // Gives back { longest, at } when it is rolled up: the part looked at for longest, or null, and how far along it was.
 export async function openScroll(options) {
@@ -108,7 +126,7 @@ export async function openScroll(options) {
   table.replaceChildren(make("p", "wait", "The papyrus is being untied …"));
   table.hidden = false;
   await Promise.all([picturesOf(options), document.fonts.load("40px NameSigns", "𓁹")]);
-  const { strip, places } = options.scroll === "own" ? pharaohsScroll(options) : houseScroll();
+  const { strip, places } = LAID_OUT[options.scroll](options);
 
   const band = make("div", "papyrus");
   const rolls = [make("div", "roll left"), make("div", "roll right")];
@@ -166,7 +184,7 @@ export async function openScroll(options) {
     places_.reduce((best, place) => (Math.abs(place.at - at) < Math.abs(best.at - at) ? place : best)).key;
 
   function show(key) {
-    const { title: heading, words: text } = passage(key);
+    const { title: heading, words: text } = options.pages?.find((page) => page.key === key) ?? passage(key);
     title.textContent = heading;
     words.textContent = text;
     page.classList.remove("fresh");

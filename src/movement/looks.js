@@ -475,6 +475,12 @@ const workers = crowd(11, (dice) => manWith(dice, forWork, WORKING_HAIR));
 const heavyWorkers = crowd(23, (dice) => manWith(dice, forHeavyWork, WORKING_HAIR, 0.05));
 const townsmen = crowd(37, (dice) => manWith(dice, forTown, TOWN_HAIR));
 const soldiers = crowd(41, (dice) => manWith(dice, forWar, SOLDIERS_HAIR, 0.03));
+// The Medjay all wear the same red cloth, a strap across the chest and a feather, so that everybody sees who they are.
+const forTheWatch = (dice) => [
+  ["loincloth", "#b5442e"],
+  ["sash", pick(dice, LEATHER)],
+  ["feather", "#ffffff"],
+];
 const women = crowd(53, aWoman);
 const widows = crowd(67, aWidow);
 const children = crowd(79, aChild);
@@ -501,6 +507,14 @@ export function workerLook(number, place) {
   return from(HEAVY_WORK.includes(place) ? heavyWorkers : workers, number);
 }
 export const soldierLook = (number) => from(soldiers, number);
+// Thrown the first time that somebody needs one.
+let medjay = null;
+export const medjayLook = (number) => {
+  medjay ??= Array.from({ length: 24 }, (_, i) =>
+    manWith(diceFrom(900 + i), forTheWatch, SOLDIERS_HAIR, 0.03),
+  );
+  return medjay[Math.abs(Math.floor(number)) % medjay.length];
+};
 export const womanLook = (number) => from(women, number);
 export const manLook = (number) => from(townsmen, number);
 export const widowLook = (number) => from(widows, number);
@@ -517,4 +531,93 @@ export const LOOKS = {
     build: 0.35,
     wears: [["loincloth", "#ffffff"]],
   }),
+  // Somebody who doesn't want to be known, in a cloak that smells of goat.
+  borrowedCloak: makeLook({
+    body: "man",
+    skin: "#935031",
+    linen: 0.9,
+    wears: [
+      ["longcloth", "#6f5338", PLAIN],
+      ["tunic", "#7a5a3c", PLAIN],
+    ],
+  }),
 };
+
+// ---- on the royal barge
+// The best rowers of the Two Lands: strong men, all in the same white cloth. On one side of the barge they have blue ribbons and on the other red ones.
+const BLUE_RIBBON = "#3b6490";
+const RED_RIBBON = "#b5442e";
+const BLUE_STRIPES = STRIPES + COLOURS_OF_A_PATTERN;
+const GOLD_STRIPES = STRIPES + COLOURS_OF_A_PATTERN * 3;
+const ROYAL_BLUE = "#2c5cab";
+const ROWERS_HAIR = ["curls", "bob", "curls", "cropped", "bob", "curls"];
+
+function aRower(dice, i) {
+  const him = someone(dice, "man", 0);
+  const hair = ROWERS_HAIR[(i >> 1) % ROWERS_HAIR.length];
+  const ribbon = i % 2 ? RED_RIBBON : BLUE_RIBBON;
+  return makeLook({
+    ...him,
+    build: 0.15 + dice() * 0.5,
+    linen: 0.96,
+    style: dice() < 0.3 ? STUBBLE : 0,
+    wears: [
+      ...(hair === "cropped" ? [] : [[hair, him.hair, hair === "curls" ? 1 : 0]]),
+      ["ribbon", ribbon],
+      ["loincloth", "#ffffff", PLAIN],
+    ],
+  });
+}
+
+let onTheBarge = null;
+export function bargeLooks() {
+  if (!onTheBarge) {
+    const dice = diceFrom(97);
+    const royal = { skin: "#9c5530", linen: 1, build: 0.05 };
+    onTheBarge = {
+      rowers: Array.from({ length: 12 }, (_, i) => aRower(dice, i)),
+      caller: makeLook({
+        body: "man",
+        skin: "#935031",
+        build: 0.55,
+        style: SHAVED,
+        wears: [
+          ["longkilt", "#ffffff", HEM],
+          ["sash", RED_RIBBON],
+          ["collar", "#ffffff", 0],
+        ],
+      }),
+      steersman: makeLook({
+        body: "man",
+        skin: "#5e3421",
+        build: 0.2,
+        style: GREY_SKIN + STUBBLE,
+        wears: [
+          ["curls", GREY, 1],
+          ["kilt", "#ffffff", HEM + COLOURS_OF_A_PATTERN],
+          ["sash", BLUE_RIBBON],
+        ],
+      }),
+      king: makeLook({
+        ...royal,
+        body: "man",
+        wears: [
+          ["longcloth", ROYAL_BLUE, GOLD_STRIPES],
+          ["collar", "#ffffff", 0],
+          ["longkilt", "#ffffff", BLUE_STRIPES],
+        ],
+      }),
+      queen: makeLook({
+        ...royal,
+        body: "woman",
+        style: SHAVED,
+        wears: [
+          ["headcloth", ROYAL_BLUE, GOLD_STRIPES],
+          ["collar", "#ffffff", 0],
+          ["dress", "#ffffff", PLAIN],
+        ],
+      }),
+    };
+  }
+  return onTheBarge;
+}

@@ -1,21 +1,24 @@
 // The river boats, the army's boats and the king's barge.
 import { BLOCK_BUILDERS } from "../art/small-blocks.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { underSail } from "../art/sails.js";
 import { CARGO_DECK } from "../art/sailing-boats.js";
 import { addMesh, models, paintedMaterial } from "../art/shapes.js";
-import { citySpot, oldCitySpot } from "../art/spots.js";
-import { boatHeight } from "../art/water.js";
+import { mooringSpot, oldCitySpot } from "../art/spots.js";
+import { boatHeight, waterSurface } from "../art/water.js";
 import { clamp } from "../lib/maths.js";
 import { PALACE_QUAY_X, RIVER_END, riverZ, VIEW_MAX_X, VIEW_MIN_X } from "../map/geography.js";
-import { noteBoat, noteHull } from "./boats-afloat.js";
+import { manBoat, noteBoat, noteHull } from "./boats-afloat.js";
 import { bargeZ } from "./noticing.js";
 import { createBarge } from "./barge.js";
-import { viewGoal } from "./camera.js";
+import { reachOfView, view, viewGoal } from "./camera.js";
 import { drawOars } from "./metal-boats.js";
 import { mayGoOn } from "./river-shows.js";
-import { bargeSails, headingOf, hullSize, passes, sail } from "./river-traffic.js";
+import { bargeSails, headingOf, hullSize, passes } from "./river-traffic.js";
+import { sailsOn } from "./sail-stops.js";
 import { midStream } from "../map/island.js";
 import { followingBarge } from "./voyage.js";
+import { pharaohsCrown } from "../regalia/store.js";
 import { state } from "../rules/state.js";
 import { stoneBoats } from "../rules/stone-boats.js";
 
@@ -45,7 +48,8 @@ export function animateRiverBoats(seconds, time) {
     const forStone = !!boatCargo[index] && index < stoneBoats().length;
     const [long, wide] = hullSize(forStone ? "cedarBoat" : "felucca", boat.scale.x);
     const speed = userData.v * mayGoOn(index, userData.x, userData.v);
-    const ship = sail("river" + index, { x: userData.x, speed, long, wide, seconds });
+    const mayStop = !forStone || way > 0; // she's rowed down to the sea, with her sail stowed
+    const ship = sailsOn("river" + index, { x: userData.x, speed, long, wide, seconds, mayStop });
     userData.x = ship.x;
     boat.position.set(
       userData.x,
@@ -60,10 +64,18 @@ export function animateRiverBoats(seconds, time) {
       boat.rotation.y,
       boat.scale.x,
     );
+    if (!forStone || way > 0) {
+      const { x, y, z } = boat.position;
+      const kind = forStone ? "cedarBoat" : "felucca";
+      manBoat(kind, "river" + index, index, x, y, z, boat.rotation.y, boat.scale.x);
+    }
+    boat.geometry = models[underSail("felucca", "river" + index)];
     if (boatCargo[index]) {
       // The quarry's stone goes north on cedar boats, which come back for more under sail.
       const north = userData.v < 0;
-      boat.geometry = forStone ? (north ? models.cedarBoatRowing : models.cedarBoat) : models.felucca;
+      if (forStone) {
+        boat.geometry = north ? models.cedarBoatRowing : models[underSail("cedarBoat", "river" + index)];
+      }
       boatCargo[index].visible = forStone && north;
     }
   });
@@ -82,7 +94,7 @@ export function animateBarge(seconds) {
   bargeSails(barge.ahead);
   noteHull(barge.st.x, bargeZ(barge), Math.PI / 2, BARGE_HULL[0], BARGE_HULL[1]);
   const atHome = game.port == null;
-  const spot = atHome ? null : game.portOld ? oldCitySpot(game.port) : citySpot(game.port);
+  const spot = atHome ? null : game.portOld ? oldCitySpot(game.port) : mooringSpot(game.port);
   if (barge.placed) {
     if (atHome && !barge.moving && Math.abs(barge.st.x - PALACE_QUAY_X) > 1) {
       barge.sailTo(PALACE_QUAY_X, -1, 9);
@@ -97,10 +109,18 @@ export function animateBarge(seconds) {
     barge.snap(spot.x, spot.z > riverZ(spot.x) ? 1 : -1);
   }
   if (followingBarge) {
-    viewGoal.x = clamp(barge.st.x + (barge.st.v || 0) / 6 + barge.st.dir * 0.6, VIEW_MIN_X, VIEW_MAX_X);
+    viewGoal.x = clamp(barge.st.steady + barge.st.steadyV / 6 + barge.st.dir * 0.6, VIEW_MIN_X, VIEW_MAX_X);
     viewGoal.z = 0;
   }
 }
+
+/** Everybody on board. Has to be called while the crowd is being drawn, and after the barge has moved. */
+export function drawBargeCrew() {
+  if (Math.abs(barge.st.x - view.x) < reachOfView() + 3) {
+    barge.crew.draw(Boolean(state.king?.f), pharaohsCrown()?.kind);
+  }
+}
+export const drawOarWater = () => barge.crew.drawWater(waterSurface());
 
 export function animateArmyBoats(seconds, time) {
   const game = state;
@@ -119,6 +139,7 @@ export function animateArmyBoats(seconds, time) {
         riverZ(lag) + midStream(lag) + (index % 2 ? 0.3 : -0.3),
       );
       boat.rotation.y = Math.PI / 2;
+      boat.geometry = models[underSail("felucca", "army" + index)];
       boat.visible = lag < RIVER_END;
       if (boat.visible) {
         noteBoat("felucca", lag, boat.position.z, Math.PI / 2, boat.scale.x);

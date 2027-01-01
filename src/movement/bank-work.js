@@ -13,8 +13,9 @@ import {
   workSpot,
 } from "../map/geography.js";
 import { lotsOf } from "../map/growing-cities.js";
-import { freeLand, THEBAN_TEMPLE } from "../map/land-spots.js";
+import { freeLand, OSIRIS_SPOT, THEBAN_TEMPLE } from "../map/land-spots.js";
 import { fieldEdge, riverHalfWidth, standsOnIsland } from "../map/river-shape.js";
+import { landingLiesAt } from "../map/stone-landing.js";
 import { isDry } from "../map/waters.js";
 import { crewsOf } from "../rules/city-crews.js";
 import { state } from "../rules/state.js";
@@ -58,11 +59,25 @@ function groundIsOpen({ x, z, side }) {
   );
 }
 
+// The places of the pharaoh's own crews: the soldiers' camp at the border, the ovens, the vines and the others.
+const CREW_WIDE = 1.9; // half as wide
+const CREW_DEEP = 1.6;
+const clearOfCrews = ({ x, z }) =>
+  Object.entries(WORK_SPOTS).every(
+    ([name, [spotX, away]]) =>
+      name === "old" ||
+      Math.abs(spotX - x) >= HALF_WIDTH + CREW_WIDE ||
+      Math.abs(riverZ(spotX) + away - z) >= HALF_DEPTH + CREW_DEEP,
+  );
+
 // No arm of the river runs through the ground that they need.
 const staysDry = ({ x, z, side }) =>
   [-1, -0.5, 0, 0.5, 1].every((share) =>
     [-0.6, 0.2, 1, 1.8].every((back) => isDry(x + share * HALF_WIDTH, z + side * back, 0.1)),
   );
+
+// Where they look when nothing that suits their trade is free, still beside their city.
+const FURTHER = Array.from({ length: 40 }, (_, i) => (3.6 + Math.floor(i / 2) * 0.6) * (i % 2 ? -1 : 1));
 
 // `open` is for people who need more room: they settle further out, wherever nothing stands.
 function placeFor(city, along, open) {
@@ -70,7 +85,7 @@ function placeFor(city, along, open) {
   const side = model.z > riverZ(model.x) ? 1 : -1;
   const beyond = BEYOND_THE_FIELDS + (open ? BEHIND_THE_PALMS : 0);
   const spotAt = (x) => ({ x, side, z: riverZ(x) + side * (fieldEdge(x) + beyond) });
-  const spots = along
+  const spots = [...along, ...FURTHER]
     .map((far) => spotAt(model.x + far))
     .filter(
       ({ x }) => x > VIEW_MIN_X && x < RIVER_END - 1 && (side > 0 || Math.abs(x - PALACE_X) > PALACE_LAND),
@@ -80,14 +95,19 @@ function placeFor(city, along, open) {
     .filter((site) => site && site.s === side);
   const old = workSpot("old");
   const oldTempleHere = Math.sign(old.z - riverZ(old.x)) === side;
-  const awayFromTemple = ({ x }) => !oldTempleHere || Math.abs(x - old.x) >= OLD_TEMPLE;
+  const osirisHere = Math.sign(OSIRIS_SPOT.z - riverZ(OSIRIS_SPOT.x)) === side;
+  const awayFromTemple = ({ x }) =>
+    (!oldTempleHere || Math.abs(x - old.x) >= OLD_TEMPLE) &&
+    (!osirisHere || Math.abs(x - OSIRIS_SPOT.x) >= HALF_WIDTH + 1);
   const clear = (spot) =>
     awayFromTemple(spot) &&
+    clearOfCrews(spot) &&
     freeLand(spot.x, spot.z, HALF_WIDTH, HALF_DEPTH) &&
     built.every((site) => Math.abs(site.x - spot.x) > 3) &&
     taken().every((other) => other.side !== side || Math.abs(other.x - spot.x) > 3);
   const apart = (spot) =>
     awayFromTemple(spot) &&
+    clearOfCrews(spot) &&
     built.every((site) => Math.abs(site.x - spot.x) > 3) &&
     taken().every((other) => other.side !== side || Math.abs(other.x - spot.x) > 3);
   return (
@@ -96,6 +116,7 @@ function placeFor(city, along, open) {
     spots.find((spot) => clear(spot) && staysDry(spot) && landIsFree(spot, HALF_WIDTH, HALF_DEPTH)) ||
     spots.find((spot) => apart(spot) && staysDry(spot) && landIsFree(spot, HALF_WIDTH, HALF_DEPTH)) ||
     spots.find(clear) ||
+    spots.find(apart) ||
     spots.find(awayFromTemple) ||
     spots[0] ||
     spotAt(model.x + along[0])
@@ -104,8 +125,9 @@ function placeFor(city, along, open) {
 
 // `along` is how far along the river from the city's gate they may settle, best first. Nobody moves in the middle of a
 // season: places() chooses again when the season turns or the crews change.
-// `whose` gives the crews, if they aren't the ones that the pharaoh sent to a workshop.
-export function bankWork(shop, along, whose = null) {
+// `whose` gives the crews, if they aren't the ones that the pharaoh sent to a workshop. They need more room, unless `open` says
+// they don't. Whoever takes over from a crew that has left the same city gets its yard.
+export function bankWork(shop, along, whose = null, open = !!whose) {
   const ours = { list: [] };
   let known = "";
   everybody.push(ours);
@@ -118,15 +140,29 @@ export function bankWork(shop, along, whose = null) {
         const before = ours.list;
         ours.list = [];
         for (const crew of crews) {
-          const old = before.find((place) => place.id === crew.id && place.city === crew.city);
+          const theirs = before.filter((place) => place.city === crew.city);
+          const old =
+            theirs.find((place) => place.id === crew.id) ??
+            theirs.find((place) => !crews.some(({ id }) => id === place.id) && !ours.list.includes(place));
           const stays = old && landIsFree(old, HALF_WIDTH, HALF_DEPTH);
-          const spot = stays ? old : placeFor(crew.city, along, !!whose);
+          const spot = stays ? old : placeFor(crew.city, along, open);
           ours.list.push({ ...spot, id: crew.id, city: crew.city });
         }
       }
       return ours.list;
     },
   };
+}
+
+// A guild that does its work somewhere else on the bank takes its ground along. With null it's back where it was.
+export function moveBankWork(place, x) {
+  if (x === null) {
+    Object.assign(place, place.before);
+    delete place.before;
+  } else {
+    place.before ??= { x: place.x, z: place.z };
+    Object.assign(place, { x, z: riverZ(x) + place.side * (fieldEdge(x) + BEYOND_THE_FIELDS) });
+  }
 }
 
 // Where wild animals have come into the fields, the ordinary work on that piece of the bank makes way for the people who run.
@@ -148,9 +184,13 @@ export const roadUnsafe = (x, side) =>
 export const attackedAt = (x, side) =>
   attacked.some((piece) => piece.side === side && Math.abs(piece.x - x) < piece.long);
 
-export const bankWorkStandsOn = (x, side) =>
+// `except` is a place that may be close by, because the same people work there.
+export const bankWorkStandsOn = (x, side, except) =>
   attackedAt(x, side) ||
-  taken().some((place) => place.side === side && Math.abs(place.x - x) < HALF_WIDTH + 1.2);
+  landingLiesAt(x, side) ||
+  taken().some(
+    (place) => place.id !== except?.id && place.side === side && Math.abs(place.x - x) < HALF_WIDTH + 1.2,
+  );
 
 // The ground that they need, as far back as the smiths' awnings, for whoever has to walk around it.
 export const bankWorkCovers = (x, z) =>
@@ -179,6 +219,9 @@ export function work(place, along, away, [lookAlong, lookAway], job, number, bea
 
 // The water's edge in front of them.
 export const bankOf = (place, along) => {
+  if (place.gate) {
+    return at(place, along * 0.5, place.gate); // in a yard inside a city they come from its gate
+  }
   const x = place.x + along;
   return [x, riverZ(x) + place.side * (riverHalfWidth(x) + 0.42)];
 };

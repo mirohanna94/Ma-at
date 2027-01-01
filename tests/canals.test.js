@@ -55,13 +55,19 @@ test("the land turns green city by city as the water comes, and dries out again 
   }
   assert.equal(roads.roadOf("arm").done, 1);
   assert.ok(reached[ABYDOS] < reached[HERMOPOLIS] && reached[HERMOPOLIS] < reached[HERAKLEOPOLIS]);
+  const halfway = canalGreens(ABYDOS);
+  assert.ok(halfway > 0 && halfway < 1, "most of the fields still have to be made");
+  for (let i = 0; i < 12; i++) {
+    season();
+  }
   assert.ok(wateredBy("arm").every((city) => canalGreens(city) === 1));
   assert.equal(canalGreens(EDFU), 0);
   assert.equal(canalGreens(THEBES), 0);
   assert.equal(now().log.filter(({ t }) => t.includes("the land there is turning green")).length, 3);
 
+  // Whoever has a field there clears some of the mud, so it takes ten years until nothing is left.
   now().guilds.list = [];
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < 32; i++) {
     season();
   }
   assert.equal(roads.roadOf("arm").sand, 1);
@@ -87,6 +93,19 @@ test("a canal brings more grain, and helps most in a bad flood", () => {
   more.forEach((all, i) =>
     all.forEach((grain, field) => assert.ok(grain > after[i][field], i + " " + field)),
   );
+});
+
+test("the extra grain comes in with the fields that people have made", () => {
+  now().flood = "good";
+  const road = { id: "arm", done: 1, sand: 0, begun: 1, reign: 1, fields: 0 };
+  const before = landYield("middle");
+  roads.roadStore().list.push(road);
+  assert.equal(landYield("middle"), before);
+  const grains = [0.25, 0.5, 1].map((fields) => {
+    road.fields = fields;
+    return landYield("middle");
+  });
+  assert.ok(grains[0] > before && grains[1] > grains[0] && grains[2] > grains[1]);
 });
 
 test("builders do one thing at a time, and digging takes no stone", () => {
@@ -182,7 +201,7 @@ test("everything about the canals can be heard to the end, and nothing that was 
     }
     for (const text of [scene.text, ...(scene.opts || []).map(({ t }) => t)]) {
       assert.doesNotMatch(text, /undefined|NaN|\[object|[{}]|—|camel/);
-      heard.add(inUnits(text));
+      heard.add(inUnits(text.replaceAll("Miam", "{town}")));
     }
     const open = (scene.opts || []).filter((option) => !option.ok || option.ok());
     if (depth < 14 && open.length) {
@@ -199,6 +218,12 @@ test("everything about the canals can be heard to the end, and nothing that was 
     for (let talk = 0; talk < 4 && !roads.roadBeingLaid(); talk++) {
       hear(askAboutRoads());
     }
+    roads.stopLaying();
+    const { list } = now().guilds;
+    now().guilds.list = []; // people who dig by hand, and a village in the desert that has no water
+    now().growingTowns = { list: { "stop:kush": { size: 6 } }, used: {} };
+    hear(askAboutRoads());
+    now().guilds.list = list;
     for (const id of Object.keys(CANAL_LINES)) {
       if (!roads.roadOf(id)) {
         roads.stopLaying();

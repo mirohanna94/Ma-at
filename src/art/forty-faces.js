@@ -80,7 +80,7 @@ function kindOf(who, look, female) {
   if (female || look.hat === "girl") {
     return "woman";
   }
-  if (look.hat === "nemes") {
+  if (["nemes", "blue", "double", "band"].includes(look.hat)) {
     return "ruler";
   }
   if (look.hat === "bald") {
@@ -108,5 +108,14 @@ export function carvedFace(who, person, mood = "calm") {
   const paint = PAINTS[face][Math.floor(number / 97) % PAINTS[face].length];
   return `faces/${face}-${mood}-${paint}`;
 }
+
+// The same face under the crown of the great wife. Only the faces of great ladies have one, from tools/real-faces/make_crown.py.
+export function crownedFace(who, person, mood) {
+  const file = carvedFace(who, person, mood);
+  return file && CROWNED.includes(file.slice("faces/".length).split("-")[0])
+    ? file.replace("faces/", "faces/crowned-")
+    : file;
+}
+export const CROWNED = KINDS.lady;
 
 export const EVERY_FACE = PAINTS;

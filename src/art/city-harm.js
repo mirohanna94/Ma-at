@@ -9,6 +9,7 @@ import { cityHarm } from "../rules/city-harm.js";
 import { livedCitySize } from "../rules/great-cities.js";
 import { state } from "../rules/state.js";
 import { beforeRaid } from "../movement/raid-clock.js";
+import { secretSmokes } from "../movement/secret-miners.js";
 import { view } from "../movement/camera.js";
 
 const KINDS = ["raid", "revolt"];
@@ -242,6 +243,9 @@ export function animateFires(cities, floor, topOf, time) {
         drawSmoke(x, floor + up + 0.15, z, 0.2 + size * 0.75, smoke, time, number);
       }
     }
+  }
+  for (const { x, z, strong } of secretSmokes()) {
+    drawSmoke(x, groundHeight(x, z) + 0.15, z, wanted * 0.75, strong, time, 1);
   }
   finishFires();
 }

@@ -8,6 +8,16 @@ export const CANAL_PLANS = {
     pick: "Where else could you dig?",
     text: "Further off, Pharaoh, so we’d be sleeping in tents, but the ground doesn’t care where we come from.",
   },
+  // Said by whoever leads the digging when there's no guild of builders, or when its people are busy with a wall.
+  byHand: {
+    who: "Headman of the ditch-diggers",
+    text: "You don’t need a builders’ guild for a canal, Pharaoh. Anybody who can clean out a ditch can dig one, and we’ve all been cleaning out ditches since we could walk. It’s only that builders know where to put the next man, and we stand in each other’s way. They’d do in one year what takes us five. But we’d get there. These are the places that I’d look at first.",
+  },
+  // To a town that grew in the desert without water. {town} is its name.
+  town: {
+    pick: "Out to {town}, where they carry every jar",
+    text: "The people at {town} live on what they can carry, Pharaoh. There’s a way through for a canal, and I’ve walked it, and it’s sand and gravel nearly all along. The further it is, the longer it takes, that’s all. We’d have fields on both sides of it by the time that we got there, and I think that you’d find a good many more people at the end of it than there are now.",
+  },
   wadi: {
     pick: "Behind Bubastis, down the dry valley towards the Red Sea",
     text: "There’s a valley behind Bubastis that runs east, Pharaoh, as straight as if somebody had meant it. It’s dry now, but you can see from the soil that the river used to spill into it. We’d let the water in at the top and stop at a lake before the sea. My father always said that a man could go on digging there and sail from the Nile to the Red Sea, and my mother always said that he should finish the roof first.",

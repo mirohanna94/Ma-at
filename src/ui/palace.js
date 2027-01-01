@@ -4,6 +4,7 @@ import { paintingIn } from "../art/palace-rooms.js";
 import { lightNoSign, lightSign, putUpSigns, readySigns } from "../art/room-signs.js";
 import { canWalkThePalace, goInto, paintedIn, placeName, placeSign, whatIsIn } from "../events/palace.js";
 import { byId, make } from "../lib/dom.js";
+import { showChanges } from "./center-stage.js";
 import { COURT, ROOMS } from "../map/palace-spot.js";
 import { comeDownAtTheWall } from "../movement/camera.js";
 import {
@@ -21,7 +22,9 @@ import { fitWorkers } from "../rules/work.js";
 import { sound } from "../sound/music.js";
 import { BEGINS_AT, PAINTED_ROOMS, ROOM_WALLS } from "../text/rooms.js";
 import { turnAway } from "./court-visit.js";
+import { visitCrowns } from "./crown-room.js";
 import { showDialog } from "./dialog.js";
+import { setUpHomeName, showHomeName } from "./home-name.js";
 import { refreshHud } from "./hud.js";
 import { slipOut } from "./menu.js";
 import { fromThePalace } from "./sailing.js";
@@ -120,6 +123,7 @@ function showPlaces() {
 export async function riseOverPalace() {
   await Promise.all([readyRooms(), readySigns()]);
   putUpNames();
+  showHomeName();
   if (!byId("court").hidden) {
     turnAway();
   }
@@ -142,6 +146,7 @@ async function leavePalace(toCourt = !byId("court").hidden) {
     await goToCourt();
   } else {
     await comeDown();
+    showChanges();
   }
   page().hidden = true;
 }
@@ -183,6 +188,10 @@ async function enter(place) {
     await goInside(place, paintingIn(place), BEGINS_AT[painted], atTheDoor);
   }
   await showDialog(scene);
+  if (next === "crowns") {
+    await visitCrowns();
+    next = undefined;
+  }
   const happened = state.q.length || state.aud !== months; // a month has gone by, and it has brought things with it
   if (walking && (next || happened)) {
     await leavePalace();
@@ -224,6 +233,7 @@ export function walkThePalace() {
 }
 
 export function setUpPalace() {
+  setUpHomeName();
   byId("walk").onclick = walkThePalace;
   page().prepend(make("div", "lamp"), make("div", "view"));
   const leave = async () => {

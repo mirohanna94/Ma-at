@@ -30,9 +30,13 @@ test("every page that isn’t one of the scribe’s is open at the start or brou
     "src/rules",
     "src/matters",
     "src/invasion",
+    "src/mines",
     "src/roads",
     "src/canals",
     "src/families",
+    "src/festival",
+    "src/guilds",
+    "src/writings",
   ]
     .flatMap((folder) => readdirSync(folder).map((file) => `${folder}/${file}`))
     .filter((file) => !file.endsWith("/sebayt.js"))

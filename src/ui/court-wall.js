@@ -1,6 +1,7 @@
 // The people in the court menu, carved and painted on one stone wall. The pictures are in public/court/, made by
 // tools/carve-walls/court_figures.py. Each place has a few figures that take turns when somebody new comes.
 import { byId, make } from "../lib/dom.js";
+import { homeName } from "../palace/name.js";
 import { figureFor } from "../rules/court-figures.js";
 import { state } from "../rules/state.js";
 import { boatOfReign } from "../text/court-wall.js";
@@ -13,7 +14,14 @@ const BLUE = [24, 66, 124]; // the royal family, as behind their portraits
 const RED = [140, 38, 20];
 const BROWN = [92, 50, 20];
 
-const BOAT_HEIGHT = 0.95; // next to somebody who stands on the wall
+// The ways out at the foot of the wall: what each button shows, how tall it is next to somebody on the wall, and what it says.
+const WAYS = {
+  walk: { picture: () => "palace", tall: 0.95, words: () => "Walk through " + homeName() },
+  sail: { picture: () => boatOfReign(state.reign), tall: 0.95, words: () => "Set sail" },
+  toscribe: { picture: () => "scrolls", tall: 0.72, words: () => "Give orders" },
+  night: { picture: () => "moon", tall: 0.66, words: () => "Slip out tonight" },
+};
+const TALLEST_WAY = Math.max(...Object.values(WAYS).map(({ tall }) => tall));
 
 const drawings = new Map();
 
@@ -91,17 +99,27 @@ export function standingFigure(who, menu) {
   return niche;
 }
 
-// The pharaoh's boat at the foot of the wall. It loses its paint while it can't sail.
-export function carvedBoat(button, ready) {
-  const words = make("span", "carvedname", "Set sail");
-  const boat = drawing("boat", boatOfReign(state.reign) + (ready ? "" : "-bare"), "boat");
-  button.replaceChildren(...(boat ? [boat] : []), words);
-  button.style.setProperty("--tallest", boat ? BOAT_HEIGHT : 0);
-  carveNames([{ name: words, colour: RED }]);
+// The palace, the pharaoh's boat, the scrolls and the moon at the foot of the wall. Whatever can't be done now loses its paint.
+export function carvedWays() {
+  byId("waysout").style.setProperty("--tallest", TALLEST_WAY);
+  for (const [id, { picture, tall, words }] of Object.entries(WAYS)) {
+    const button = byId(id);
+    const carved = drawing(id, picture() + (button.disabled ? "-bare" : ""), "way");
+    const label = make("span", "wayname", words());
+    const stands = make("span", "stands");
+    if (carved) {
+      carved.style.setProperty("--tall", tall);
+      stands.append(carved);
+    }
+    button.replaceChildren(...(carved ? [stands] : []), label);
+    if (!button.hidden) {
+      carveWords(label, { rgb: RED, keep: 1, fat: 0.02, mid: 1 });
+    }
+  }
 }
 
 // The rows of the wall: those who govern first, then those who serve the palace, and the family last.
-const WALL_ORDER = ["priest", "general", "governor", "vizier", "doctor", "eyes", "scribe", "trader", "queen"];
+const WALL_ORDER = ["priest", "general", "governor", "vizier", "doctor", "eyes", "scribe", "trader", "medjay", "queen"];
 
 export function inRegisters(everybody, makeButton) {
   const place = (who) => (isChild(who) ? WALL_ORDER.length : WALL_ORDER.indexOf(who));
@@ -126,7 +144,7 @@ export function carveNames(people) {
 
 // The words around the people, cut into the same stone.
 export function carveSigns() {
-  for (const element of byId("court").querySelectorAll("h3, .x, #walk, #night")) {
+  for (const element of byId("court").querySelectorAll("h3, .x")) {
     carveWords(element, { rgb: element.tagName === "H3" ? RED : BROWN, keep: 0.9, fat: 0.02 });
   }
 }

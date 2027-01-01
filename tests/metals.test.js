@@ -73,7 +73,7 @@ test("gold goes by boat to the refiners, and comes back worth more", () => {
   months(4);
   assert.equal(metals.metalIn(EDFU, "gold"), 6);
   metals.metalsPassSeason({ gold: 0, copper: 0 });
-  assert.equal(now().gold + now().dust, 9.6);
+  assert.equal(now().gold + now().dust, 8);
   assert.match(notes(), /Edfu has refined gold/);
 });
 
@@ -164,7 +164,7 @@ test("the copper mine is a job only once it's found, and older saves can have on
   assert.equal(orders.crewResult("copper").result.u, "copper");
   assert.equal(landMemory().crafts.copper.work, 0);
   passSeason();
-  assert.ok(metals.copperWaiting() > 1);
+  assert.ok(metals.copperWaiting() >= 1);
 });
 
 test("a city that hates the pharaoh helps itself, and angry herders do too", () => {

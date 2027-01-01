@@ -89,7 +89,7 @@ test("with no room on any boat donkeys take a season, and nothing is lost", () =
   months(4);
   now().turn++;
   dig(0);
-  assert.ok(Math.abs(now().gold + now().dust - 9.6) < 0.01);
+  assert.ok(Math.abs(now().gold + now().dust - 8) < 0.01);
   assert.equal(now().log.filter(({ t }) => /donkeys are taking/.test(t)).length, 1);
 });
 
@@ -271,17 +271,22 @@ test("without boatmen a boat takes more wood and time, holds less and sinks more
   assert.equal(boats.carryAway("gold", 9, 0, EDFU).n, 1.8);
 });
 
-test("boatmen say when a boat is worn, and either wood mends her as well", () => {
+const pick = (scene, words) => scene.opts.find(({ t }) => words.test(t));
+const wornBoat = () => {
   const [boat] = boats.fleet().boats;
   const told = [];
-  const come = () => boatNeedsMending((scene) => told.push(scene));
   boat.sailed = 1;
+  return { boat, told, come: () => boatNeedsMending((scene) => told.push(scene)) };
+};
+
+test("boatmen say when a boat is worn, and with woodcutters either wood mends her as well", () => {
+  const { boat, told, come } = wornBoat();
   assert.ok(!come(), "nobody sees it");
   boatmen(0);
+  makeGuildOf(crewFrom(0), "woodcutters");
   const worn = boats.chanceOfSinking(boat);
   assert.ok(come());
   assert.ok(!come(), "it's said once");
-  const pick = (scene, words) => scene.opts.find(({ t }) => words.test(t));
   Object.assign(now(), { cedar: 0, acacia: 0 });
   assert.ok(!pick(told[0], /with cedar/).ok() && !pick(told[0], /with acacia/).ok());
   pick(told[0], /as she is/).f();
@@ -299,6 +304,92 @@ test("boatmen say when a boat is worn, and either wood mends her as well", () =>
   assert.deepEqual(after[1].slice(0, 2), [1, 1]);
   assert.equal(after[0][2], after[1][2]);
   assert.ok(!come());
+});
+
+test("without a woodcutters' guild the same damage takes cedar, however much acacia there is", () => {
+  const { boat, told, come } = wornBoat();
+  boatmen(0);
+  Object.assign(now(), { cedar: 1, acacia: 30 });
+  come();
+  const acacia = pick(told[0], /with acacia/);
+  assert.ok(!acacia.ok());
+  boats.mendBoat(boat, "acacia");
+  assert.ok(boats.isWorn(boat));
+  makeGuildOf(crewFrom(0), "woodcutters").school = 1;
+  assert.ok(!acacia.ok(), "a school isn't enough");
+  makeGuildOf(crewFrom(0), "woodcutters");
+  assert.ok(acacia.ok());
+  assert.ok(pick(told[0], /with cedar/).ok(), "cedar needs nobody");
+});
+
+test("a guild's papyrus buys the cedar, and she stays at home until it comes", () => {
+  const { boat, told, come } = wornBoat();
+  boatmen(0);
+  Object.assign(now(), {
+    cedar: 0,
+    acacia: 9,
+    gold: 0,
+    papyrus: { n: 9, short: 0, gone: { grain: 0, gold: 0 } },
+  });
+  come();
+  const how = () => pick(told[0], /don’t have the wood/).f();
+  assert.match(how().text, /acacia lying in your store/);
+  assert.ok(!pick(how(), /papyrus/).ok(), "nobody abroad wants it");
+  assert.ok(!pick(how(), /gold/).ok());
+  makeGuildOf(crewFrom(3), "papyrusmakers");
+  assert.ok(pick(how(), /papyrus/).ok());
+  pick(pick(how(), /papyrus/).f(), /Keep her at home/).f();
+  assert.equal(now().papyrus.n, 4, "the scribes still have some");
+  assert.deepEqual([now().caravan.k, now().caravan.from], ["cedar", "papyrus"]);
+  assert.match(how().text, /on its way/);
+  assert.equal(boats.carryAway("gold", 2, 0, EDFU).by, "felucca", "she carries nothing");
+  now().turn++;
+  assert.ok(!come(), "there's still no wood");
+  now().cedar = 5;
+  assert.ok(come());
+  assert.match(told[1].text, /There’s wood for the/);
+  pick(told[1], /with cedar/).f();
+  assert.ok(!boat.waits && !boats.isWorn(boat));
+  assert.equal(boats.carryAway("gold", 2, 0, EDFU).by, "boat");
+});
+
+test("the scribes' last rolls aren't sold for cedar", () => {
+  makeGuildOf(crewFrom(3), "papyrusmakers");
+  now().papyrus = { n: 5.5, short: 0, gone: { grain: 0, gold: 0 } };
+  const option = visitTrader().opts.find(({ t }) => /papyrus/.test(t));
+  assert.ok(!option.ok());
+  now().papyrus.n = 6;
+  assert.ok(option.ok());
+  option.f();
+  assert.equal(now().papyrus.n, 1);
+});
+
+test("a torn sail makes her slower but no weaker, and weavers need half the linen for a new one", () => {
+  const [boat] = boats.fleet().boats;
+  const months = boats.monthsByBoat(0, EDFU, boat);
+  boat.built = now().turn;
+  const risk = boats.chanceOfSinking(boat);
+  boat.sail = now().turn - 9;
+  assert.equal(boats.boatWithTornSail(), boat);
+  assert.equal(boats.monthsByBoat(0, EDFU, boat), months + 1);
+  assert.equal(boats.chanceOfSinking(boat), risk);
+  now().linen = 0.3;
+  boats.newSail(boat);
+  assert.ok(boats.sailIsTorn(boat), "it takes 0.4");
+  makeGuildOf(crewFrom(5), "weavers");
+  boats.newSail(boat);
+  assert.ok(!boats.sailIsTorn(boat));
+  assert.equal(now().linen, 0.1);
+  assert.equal(boats.carryAway("gold", 2, 0, EDFU).months, 1, "and whole sails are faster");
+  assert.ok(months > 1);
+});
+
+test("in an older save every sail is new", () => {
+  const [boat] = boats.fleet().boats;
+  delete boat.sail;
+  assert.ok(!boats.sailIsTorn(boat));
+  boats.boatsPassSeason();
+  assert.equal(boat.sail, now().turn);
 });
 
 function loseOne(thing, amount) {

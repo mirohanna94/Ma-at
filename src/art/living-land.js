@@ -1,7 +1,8 @@
 // Keeps the farms, houses, stores and ruins on the map in step with what the land remembers.
 // Whatever is new is built, carried in or planted, and what goes is taken away again (arrivals.js). Stores fill and empty while
 // you watch.
-import { headingOf, hullSize, sail } from "../movement/river-traffic.js";
+import { sailsOn } from "../movement/sail-stops.js";
+import { headingOf, hullSize } from "../movement/river-traffic.js";
 import { Color, InstancedMesh, Mesh, Object3D, Sphere, Vector3 } from "three";
 import { arrivalOf, inRows, lookWhen, rowsOf, secondsToCome, secondsToGo } from "./arrivals.js";
 import { buildCopiesInRows } from "./being-built.js";
@@ -18,14 +19,17 @@ import { isRoad, layOnGround, putRoad, takeRoad } from "./road-tops.js";
 import { townStandsOn } from "./settlement-marks.js";
 import { world } from "./stage.js";
 import { boatHeight, waterClock } from "./water.js";
+import { thingsToCome, unseenThings } from "../center-stage/on-the-way.js";
 import { clamp, lerp } from "../lib/maths.js";
 import { FARM_SPOTS, unevenness } from "../map/land-spots.js";
 import { barge } from "../movement/boats.js";
 import { beforeFire, beforeGodFalls, isFallingNow } from "../movement/raid-clock.js";
 import { brokenStatues } from "../map/rubble.js";
-import { noteBoat } from "../movement/boats-afloat.js";
+import { manBoat, noteBoat } from "../movement/boats-afloat.js";
 import { landHasTurned, seasonPace } from "../movement/season-turn.js";
 import { RIVER_END, riverZ } from "../map/geography.js";
+import { GROWING_SPOTS } from "../map/growing-town-spots.js";
+import { growingTown, growingTowns, livingGrowingTowns } from "../growing-towns/store.js";
 import { SETTLEMENT_SPOTS } from "../map/settlement-spots.js";
 import { isDry as isLand } from "../map/waters.js";
 import { crewsOf } from "../rules/city-crews.js";
@@ -35,9 +39,11 @@ import { allRoads } from "../roads/roads.js";
 import { isCheering, livingSettlements, settlements } from "../rules/settlements.js";
 import { stonesOnTheMap } from "../rules/enemy-stones.js";
 import { isDry, minesNow } from "../mines/mines.js";
+import { signsOnTheMap } from "../mines/shut-mines.js";
 import { memorials } from "../rules/memorials.js";
 import { state } from "../rules/state.js";
 import { howWorn } from "../rules/upkeep.js";
+import { underSail } from "./sails.js";
 import { monthNow } from "../rules/time.js";
 
 const pools = {};
@@ -112,7 +118,8 @@ function draw(thing) {
   const { way, grown, wanted, pool } = thing;
   const now = grown < 1 && !pool.site ? lookWhen(way, grown, { ...thing, goes: !wanted }) : { size: 1 };
   const { size, high = 1, dx = 0, dz = 0, lift = 0 } = now;
-  const much = thing.fading ? 0.001 : Math.max(0.001, thing.size * size);
+  const much =
+    thing.fading || (wanted && unseenThings.has(thing.name)) ? 0.001 : Math.max(0.001, thing.size * size);
   const y = dx || dz ? restingHeight({ ...thing, x: thing.x + dx, z: thing.z + dz }) : thing.y;
   thing.now = now;
   place.position.set(thing.x + dx, y + thing.lift + lift, thing.z + dz);
@@ -229,7 +236,7 @@ function clearCrops() {
   cropSpots.forEach(([x, , z], index) => {
     if (
       !isLand(x, z, 0.45) ||
-      canalRuns(x, z, 0.3) ||
+      canalRuns(x, z, 1.05) || // whoever works on them needs a dry place to stand
       cityCovers(x, z, 0.02) ||
       farms.some((spot) => Math.abs(spot.x - x) < 0.95 && Math.abs(spot.z - z - 0.1) < 0.85)
     ) {
@@ -256,12 +263,19 @@ export function showLand() {
     state.at.quarry,
     state.built.length,
     Object.values(minesNow().at).join("+") + isDry("gold") + isDry("copper"),
+    signsOnTheMap()
+      .map(({ id, seasons }) => id + seasons)
+      .join(),
     allRoads()
       .map(({ id, done, sand, face }) => [id, done, sand, face].join())
       .join("+"),
     grownCities.map(({ goal }) => goal).join(),
     land.cities
-      .map((city) => (city?.works ?? []).map((work) => work.kind + (work.fallen ?? 0) + howWorn(work)))
+      .map((city) =>
+        (city?.works ?? []).map(
+          ({ spot = "", ...work }) => work.kind + (work.fallen ?? 0) + howWorn(work) + spot,
+        ),
+      )
       .join(),
     state.cities
       .map((city, index) =>
@@ -276,6 +290,9 @@ export function showLand() {
       .join("+"),
     state.woods && Object.values(state.woods.trees).join(),
     crewsOf("wood").length && monthNow(),
+    Object.entries(growingTowns())
+      .map(([id, { size, governor }]) => id + Math.round(size) + (governor ? "g" : ""))
+      .join(),
     livingSettlements()
       .map((id) => settlements()[id].built + (isCheering(settlements()[id]) ? "!" : ""))
       .join(),
@@ -365,8 +382,9 @@ function putUp(marks, { atOnce = false, among = () => true, soon = false }) {
     if (old && old.kind === mark.kind && old.x === mark.x && old.z === mark.z) {
       old.liftGoal = mark.lift;
       old.sizeGoal = mark.size;
+      const turned = old.turn !== mark.turn;
       old.turn = mark.turn;
-      if (atOnce) {
+      if (atOnce || turned) {
         old.lift = mark.lift;
         old.size = mark.size;
         draw(old);
@@ -476,6 +494,10 @@ function animateGrowth(seconds, bargeX) {
     if (waitingForBarge && !thing.passed && Math.abs(thing.x - bargeX) > SEEN_FROM_BARGE) {
       continue;
     }
+    if (thingsToCome.has(thing.name)) {
+      draw(thing);
+      continue; // until the pharaoh can watch it
+    }
     thing.passed = waitingForBarge;
     thing.wait -= seconds;
     if (thing.wait > 0) {
@@ -506,7 +528,26 @@ function animateGrowth(seconds, bargeX) {
   }
 }
 
+/** What stood there under these names is gone at once. Only for behind the curtain. */
+export function clearAway(names) {
+  for (const thing of moving) {
+    if (names.has(thing.name) && !thing.wanted) {
+      moving.delete(thing);
+      remove(thing);
+    }
+  }
+}
+/** What was to come under these names stands there now. Only for what has been seen being put up. */
+export function standAlready(names) {
+  for (const thing of moving) {
+    if (names.has(thing.name) && thing.wanted) {
+      Object.assign(thing, { wait: 0, age: thing.lasts });
+    }
+  }
+}
+
 // What moves: boats and smoke from the villages. There is more of it the more you have built.
+const MOST_BOATS = 26;
 let boats = [];
 let fires = [];
 export let farmsLived = [];
@@ -524,7 +565,7 @@ function countLife(land) {
     });
   }
   farmsLived = lived;
-  const trade = Math.min(26, 3 + Math.floor(lived.length / 6) + Math.floor(state.gold / 6));
+  const trade = Math.min(MOST_BOATS, 3 + Math.floor(lived.length / 6) + Math.floor(state.gold / 6));
   while (boats.length < trade) {
     const i = boats.length;
     boats.push({ x: -20 + ((i * 37) % 108), speed: (i % 2 ? 1 : -1) * (0.35 + unevenness(i, 5) * 0.4) });
@@ -533,7 +574,10 @@ function countLife(land) {
   const hearths = livingSettlements().flatMap((id) =>
     SETTLEMENT_SPOTS[id].houses.slice(0, settlements()[id].size).filter((house, index) => index % 6 === 1),
   );
-  fires = [...hearths, ...lived.filter((spot) => spot.size >= 3)].slice(0, 40);
+  const newHearths = livingGrowingTowns().flatMap((id) =>
+    GROWING_SPOTS[id].houses.slice(0, growingTown(id).size).filter((plot, index) => index % 6 === 1),
+  );
+  fires = [...hearths, ...newHearths, ...lived.filter((spot) => spot.size >= 3)].slice(0, 40);
 }
 
 function placeMover(pool, x, y, z, size, turn) {
@@ -554,7 +598,12 @@ function startMovers(name, kind, most) {
 }
 
 function animateBoats(seconds) {
-  const sails = startMovers("sailing", "felucca", 32);
+  const shapes = Object.fromEntries(
+    ["felucca", "feluccaFine", "feluccaAtWork"].map((kind) => [
+      kind,
+      startMovers("sailing " + kind, kind, kind === "feluccaAtWork" ? 1 : MOST_BOATS),
+    ]),
+  );
   const water = boatHeight();
   boats.forEach((boat, index) => {
     if (boat.x > RIVER_END - 1 || boat.x < -24) {
@@ -563,20 +612,16 @@ function animateBoats(seconds) {
     }
     const size = 0.15 + (index % 3) * 0.03;
     const [long, wide] = hullSize("felucca", size);
-    const ship = sail("village" + index, { x: boat.x, speed: boat.speed, long, wide, seconds });
+    const name = "village" + index;
+    const ship = sailsOn(name, { x: boat.x, speed: boat.speed, long, wide, seconds });
     boat.x = ship.x;
     const heading = headingOf(ship, Math.sign(boat.speed));
     noteBoat("felucca", boat.x, riverZ(boat.x) + ship.d, heading, size);
-    placeMover(
-      sails,
-      boat.x,
-      water + Math.sin(waterClock.value * 1.4 + index * 2) * 0.02,
-      riverZ(boat.x) + ship.d,
-      size,
-      heading,
-    );
+    const y = water + Math.sin(waterClock.value * 1.4 + index * 2) * 0.02;
+    placeMover(shapes[underSail("felucca", name)], boat.x, y, riverZ(boat.x) + ship.d, size, heading);
+    manBoat("felucca", name, index, boat.x, y, riverZ(boat.x) + ship.d, heading, size);
   });
-  sails.mesh.instanceMatrix.needsUpdate = true;
+  Object.values(shapes).forEach(({ mesh }) => (mesh.instanceMatrix.needsUpdate = true));
 }
 
 function animateSmoke(time) {

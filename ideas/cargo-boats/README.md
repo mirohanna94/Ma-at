@@ -125,6 +125,13 @@ light and the camera, and `main.js` the loading and the voyage. The water, the p
   it onto the raft. If one drowns, he sinks out of sight and a new man comes with the raft next time.
   Opening the built page with `?hold` stops the clock, and `trial.run(seconds)` moves it on, for taking pictures.
 
+### Boats come in bow first (asked for 2026-12-31)
+
+Yousef saw boats slide sideways when they docked, "all boats that dock". Every boat now turns in to the bank and leaves it the way
+her bow points: `src/movement/landing.js` has the one bend that they all use, and a boat that steers in the river turns her bow
+first and then goes that way (`sail` in `src/movement/river-traffic.js`). The stone boat goes round in half a circle before she
+rows home, instead of turning on the spot. `tools/river-check` finds any boat that goes sideways.
+
 ### How much stone a boat carries (in the game since 2026-12-30)
 
 - In the trial the 3 blocks of stone were only made up. The boat has room for 4, and the bigger one for 6.
@@ -142,6 +149,8 @@ light and the camera, and `main.js` the loading and the voyage. The water, the p
 - Now: 36 small blocks a trip, in the two stacks of 18 you can count on her deck (`src/art/small-blocks.js`), and 11 trips a
   season (a guess, and the number that sets the pace). 1 stone is 100 blocks again, and a temple takes 1,900. That's about two
   tons a trip, far below what a real boat could take. Obelisks and statues still travel whole.
+- Changed (2026-12-31, in the game): 15 trips in the flood and 7 in each of the other seasons, instead of 11 all year. Why, and what
+  it does: [Guilds that work together](../guilds/README.md#guilds-that-work-together).
 - Feluccas take no building stone. No source was found for what a felucca could carry, so this is a choice for the game.
 - The rules are in `src/rules/stone-boats.js`. `TRIPS`, at the top, sets the pace. What is cut waits at Aswan (`atQuarry`)
   until a boat has room. Metal goes first, and she fetches stone in the months that are left. Without a boat it all waits.

@@ -2,6 +2,9 @@
 // Sebayt (src/text/sebayt.js) and ideas/roads/README.md.
 
 import { MINE_ROADS } from "../map/mine-road-ids.js";
+import { TOWN_CANALS } from "../map/town-canal-lines.js";
+import { WOOD_ROADS } from "../map/far-woods.js";
+import { nameOf } from "../growing-towns/text.js";
 import { RUNNER, WHERE } from "../mines/text.js";
 
 export const ROAD_NAMES = {
@@ -11,6 +14,7 @@ export const ROAD_NAMES = {
       `the road ${on ? "on " : ""}to the mine ${WHERE[to]}`,
     ]),
   ),
+  ...Object.fromEntries(Object.keys(WOOD_ROADS).map((id) => [id, "the road to the trees at " + nameOf(id)])),
   mine: "the road to the gold mine",
   libya: "the soldiers’ road to the west",
   kush: "the soldiers’ road to the south",
@@ -24,14 +28,18 @@ export const ROAD_NAMES = {
   memphis: "the canal opposite Memphis",
   karnak: "the canal behind Thebes",
   fayum: "the canal round the back of the Fayum",
+  ...Object.fromEntries(
+    Object.entries(TOWN_CANALS).map(([id, { town }]) => [id, "the canal to " + nameOf(town)]),
+  ),
 };
 
 // On the guilds' stone, under the builders.
 export const ROAD_STONE = {
   title: "Roads and canals",
   about:
-    "Your builders can lay a road or dig a canal, one at a time. A road goes where the river doesn’t, and a canal takes the river to land that has never been green.",
+    "Your builders can lay a road or dig a canal, one at a time. Anybody else can dig a canal too, but it takes them about five times as long. A road goes where the river doesn’t, and a canal takes the river to land that has never been green.",
   ask: "Ask the master builder about a road or a canal",
+  askDiggers: "Ask about a canal that people dig by hand",
   laying: "They’re working on {road}. {time}",
   waiting: "Nobody is working on {road}",
   time: {
@@ -46,7 +54,8 @@ export const ROAD_STONE = {
   finished: "{Road} is finished",
   sandy: "{Road} is finished, and sand is lying on parts of it",
   covered: "{Road} is under the sand",
-  needsBuilders: "Without a builders’ guild nobody can lay a road or dig a canal, or keep them clear.",
+  needsBuilders:
+    "Without a builders’ guild nobody can lay a road or keep one clear. A canal is dug by hand, and mud fills it slowly.",
 };
 
 export const TALK = {
@@ -66,6 +75,7 @@ export const TALK = {
   kinds: {
     canal: "A canal, to turn dry land green.",
     desert: "A road with wells, to a mine.",
+    wood: "A road to a wood that stands far out.",
     army: "A road for the soldiers, to the border.",
     sphinx: "A road for a god, with sphinxes along it.",
   },
@@ -74,6 +84,7 @@ export const TALK = {
   none: "Not this year.",
   noneAnswer: "Then we’ll go on with what we’re doing, Pharaoh. The desert isn’t going anywhere.",
   cost: "{first}Uses {each} every season, for about {time}",
+  byHand: ", dug by hand. With a builders’ guild: {time}",
   firstCost: "Costs {things} to begin. ",
 };
 
@@ -96,6 +107,24 @@ export const PLANS = {
     begun:
       "We’ll start with the wells, Pharaoh, because my people have to drink as well. I’ll send you the first cup from each of them, if it’s fit to be drunk.",
   },
+  wood: {
+    pick: "To the trees at {town}, near {city}",
+    text: "There are about {trees} good trees standing at {town}, Pharaoh, and hardly anybody cuts them, because it’s the way home that takes the time. A trunk has to be dragged through the sand, and the donkeys lie down, and the men who went out to cut have to push. They’re half their days on the way. If we lay a road with a well beside it, a sledge will run along it in a morning, and your woodcutters can go there and leave the old woods alone.",
+    asks: [
+      {
+        t: "What happens when the trees are gone?",
+        text: "That depends on who’s living there, Pharaoh. People who come out for a week cut what they see and go home. If somebody builds a house beside those trees, then they’re his children’s trees, and he’ll be out with a water jar every evening. A road does bring that sort of person.",
+      },
+      {
+        t: "Who won’t be glad of it?",
+        text: "Whoever has had those trees to themselves, Pharaoh. There’s usually somebody. Bees, if nobody else.",
+      },
+    ],
+    begin: "Lay it.",
+    begun:
+      "Then we’ll start tomorrow, Pharaoh. I’ll have my people sleep under the trees when they get there. They’ve never been given a place to work with shade in it.",
+  },
+  whichWood: { text: "Which trees is it for, Pharaoh? People have told me of more than one place." },
   whichMine: { text: "Which mine is it for, Pharaoh? People are digging at both of them." },
   onward:
     "Your road already goes most of the way, Pharaoh. We’d carry it on from where it ends, with a well or two, and it’d be done in a good deal less time than the first one. But if anything happens to the first road, this one only leads from nowhere to nowhere.",
@@ -240,6 +269,26 @@ export const SCENES = {
       "You do, Pharaoh? They won’t know what to do with themselves. They’ve been waiting all week to be shouted at.",
   },
   finished: {
+    wood: {
+      who: "Woodcutter back from the far trees",
+      open: "I left the trees this morning with a trunk on a sledge, Pharaoh, and I’m standing here and it isn’t dark yet. Before you made the road that was three days. My wife had only just swept the floor, and she asked me what had gone wrong. So we’ve been talking. If it’s that close, we could live out there. My brother has already drawn a house on the ground with a stick, and he won’t let anybody walk on it.",
+      ask: {
+        t: "What would you live on?",
+        text: "On the wood, Pharaoh. We’d saw it where it falls, so that you’d get planks and not bark, and there’d be less to drag. And there’s water under those trees, or they wouldn’t be there.",
+      },
+      options: [
+        [
+          "Plant two for each one that you cut.",
+          "Two, Pharaoh? My brother said three. He’s got children, and he worked it out on his fingers. I’ll tell him that he can have his way.",
+          "replant",
+        ],
+        [
+          "I built the road for the wood. See that it comes.",
+          "It’ll come, Pharaoh. You’ll hear the sledges before you see them. They squeak dreadfully.",
+          "wood",
+        ],
+      ],
+    },
     mine: {
       who: "Water carrier from the gold mine",
       open: "I walked in from the mine by your road, Pharaoh, and I slept two nights beside a well, with a roof over me. I’ve carried water out there for eleven years. On the old track I used to count the ones who’d sat down, because if somebody sits down out there he doesn’t get up again. I didn’t count anybody this time.",
@@ -301,6 +350,26 @@ export const SCENES = {
   },
   // Months later, from somebody who's worse off for it.
   against: {
+    wood: {
+      who: "Beekeeper from the desert",
+      open: "I had eleven hives out by those trees, Pharaoh, in clay pipes, and nobody knew about them but me and one fox. Now there’s a road, and people come along it singing, and they light fires in the evening. Bees can’t stand smoke. Six of the hives are empty. The men have been kind to me, I want to say that. One of them gave me his cloak when I was stung. But I don’t know where else to go.",
+      ask: {
+        t: "Where do the bees go?",
+        text: "They go up, Pharaoh, all at once, like a cloth when you shake it, and then they’re over the hill. I ran after the last ones until I fell over.",
+      },
+      options: [
+        [
+          "The trees at the far end are yours. Nobody lights a fire there.",
+          "Will you have that written on something, Pharaoh? I can’t read, and neither can they, but they’d see that it was written. I’ll send you the first comb.",
+          "bees",
+        ],
+        [
+          "Egypt needs the wood more than it needs honey.",
+          "I suppose it does, Pharaoh. I’ll take the five that are left and walk until I can’t hear anybody. I did like that place.",
+          "timber",
+        ],
+      ],
+    },
     mine: {
       who: "Man who sold water to the miners",
       open: "I’ve sold water on the way to the mine for twenty years, Pharaoh, and my father did it before me. Forty donkeys. I’ve buried friends out there. Now there’s a well every few hours, and it’s free, and people walk past me and wave. I’m not saying that you shouldn’t have done it. I’m asking what I’m supposed to do with forty donkeys.",

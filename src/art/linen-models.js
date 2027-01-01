@@ -53,6 +53,15 @@ export const LINEN_BUILDERS = {
       box(0.025, 0.05, 0.42, "#a4693a", 0.12, 0.095, 0),
     ],
   },
+  // A few sticks and some thread, for a child who wants to weave too.
+  childsWeaving: {
+    parts: () => [
+      box(0.3, 0.02, 0.02, "#8d5a30", 0, 0, 0.11),
+      box(0.3, 0.02, 0.02, "#8d5a30", 0, 0, -0.11),
+      ...[-0.09, -0.045, 0, 0.045, 0.09].map((x) => box(0.008, 0.008, 0.22, "#f1e6c8", x, 0.018, 0)),
+      box(0.2, 0.012, 0.09, "#e9dcba", 0, 0.02, 0.06),
+    ],
+  },
   standingLoom: {
     parts: () => [
       ...[-0.27, 0.27].map((x) => box(0.045, 0.78, 0.045, WOOD, x)),

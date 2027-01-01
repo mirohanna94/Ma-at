@@ -1,5 +1,6 @@
 // Everybody who lives along the river and belongs to nobody's plan: what they do in each season, and what it does to
 // the land. The happier people are, the more of them are out. Nothing here changes the numbers of the game.
+import { animateScribesBoat } from "./scribes-boat.js";
 import { animateDailyLife } from "../daily-life/all.js";
 import { inDailyPlace } from "../daily-life/places.js";
 import { animateAttacks } from "./animal-attacks.js";
@@ -20,16 +21,21 @@ import { animateCaravans } from "./caravans.js";
 import { animateDonkeyTrains } from "./donkey-trains.js";
 import { CITY_SPOTS, SITE_SPOTS } from "../map/geography.js";
 import { animateDesertPlaces } from "./desert-life.js";
+import { awake } from "./skeleton.js";
+import { animateDitchCrews } from "./ditch-crew.js";
+import { animateFieldMakers } from "./field-makers.js";
 import { animateFestivals } from "./festivals.js";
 import { animateFish, finishFish, startFish } from "./fish.js";
 import { animateJobs } from "./jobs/all-jobs.js";
 import { animateMetals } from "./metal-boats.js";
 import { bankWorkStandsOn } from "./bank-work.js";
 import { animateLinen } from "./linen-makers.js";
+import { animateDistrictPeople } from "../districts/district-people.js";
 import { animateGuilds } from "./guild-work.js";
 import { animateCarvers } from "./statue-carvers.js";
 import { woodStandsOn } from "../map/wood-spots.js";
 import { animateWoodcutters, woodcuttersStandOn } from "./woodcutters.js";
+import { animatePapyrusGuilds } from "./papyrus-guild.js";
 import { animatePapyrus } from "./papyrus-makers.js";
 import { asSoldiers } from "./looks.js";
 import { animateCamps } from "./soldiers-camps.js";
@@ -38,6 +44,7 @@ import { animateRoads } from "./road-people.js";
 import { animateDesert, animatePastures, animateRoad } from "./road-and-desert.js";
 import { animateBanks, animateFishingBoats } from "./river-banks.js";
 import { animateRiders } from "./riders.js";
+import { animateMedjay } from "./medjay-watch.js";
 import { animateWreckage } from "./flood-wreckage.js";
 import { passRiverTime } from "./river-clock.js";
 import { animatePlots } from "./river-fields.js";
@@ -75,8 +82,9 @@ export function howBusy() {
   return 0.3 + 0.7 * Math.min(1, content / state.cities.length / 75);
 }
 
-// `seconds` and `time` stand still while everybody has run away. The water, the birds and the enemy go on in real time.
-export function animateRiverLife(seconds, time, realSeconds, realTime) {
+// `seconds` and `time` stand still while everybody has run away or is in bed. The water, the birds and the enemy go on in real
+// time. `lateTime` is for those who are up at night: fishermen, herdsmen, travellers and whoever celebrates.
+export function animateRiverLife(seconds, time, realSeconds, realTime, lateTime = time) {
   if (!state.cities || !state.king) {
     return;
   }
@@ -92,18 +100,19 @@ export function animateRiverLife(seconds, time, realSeconds, realTime) {
   animateCarvers(time);
   animateGuilds(time);
   animateWoodcutters(time);
-  animateJobs(time);
+  animateScribesBoat(seconds, time);
+  animateJobs(time, lateTime);
   animatePlots(time, busy);
   drawFieldWork();
   clearTheFields(seconds, time);
   animateBanks(time, busy);
-  animateFishingBoats(realTime, busy);
+  awake(() => animateFishingBoats(realTime, busy));
   animateWreckage(realTime);
   animateFish(realTime);
   const taken = [...state.built, state.site].filter((building) => SITE_SPOTS[building?.at]);
   const dangers = dangerousPlaces();
-  const keptClear = ({ x, z, side }) =>
-    bankWorkStandsOn(x, side) ||
+  const keptClear = ({ x, z, side, except }) =>
+    bankWorkStandsOn(x, side, except) ||
     woodcuttersStandOn(x, z) ||
     woodStandsOn(x, z) ||
     memorialStandsOn(x, z) ||
@@ -113,6 +122,8 @@ export function animateRiverLife(seconds, time, realSeconds, realTime) {
   const yardKeptClear = (spot) => keptClear(spot) || inDailyPlace(spot);
   animateYards(time, busy, yardKeptClear);
   animateCaravans(seconds, time);
+  animateDitchCrews(seconds, time);
+  animateFieldMakers(seconds, time);
   animatePastures(time, busy, yardKeptClear);
   animateRoad(time, busy);
   animateDesert(time, keptClear);
@@ -126,19 +137,24 @@ export function animateRiverLife(seconds, time, realSeconds, realTime) {
   animateFestivals(seconds, time, keptClear);
   animateAngryCities(seconds, time);
   // Before those who walk to the temples, because they go round the market.
-  animateDailyLife(time, keptClear);
+  animateDailyLife(time, keptClear, lateTime);
+  animateMedjay(time, lateTime);
+  animatePapyrusGuilds(time, keptClear);
+  animateDistrictPeople(seconds, time);
   animateWorship(time);
   animateMourners(time);
-  animateRaid(realSeconds, realTime);
-  animateFallingStatues(realSeconds, realTime);
+  awake(() => {
+    animateRaid(realSeconds, realTime);
+    animateFallingStatues(realSeconds, realTime);
+  });
   animateCopperQueues(time);
   // As small as everything else outside the cities, and a little bigger than that if nobody stands beside them.
   drawSmall(() => animateWaterBirds(realTime), WILD);
   drawSmall(() => animateWaterBeasts(realTime), WILD);
   animateHerds(realTime);
-  animateTameHerds(time, busy, keptClear);
+  awake(() => animateTameHerds(lateTime, busy, keptClear));
   drawSmall(() => animatePets(time));
-  animateAttacks(time);
+  awake(() => animateAttacks(lateTime));
   animateRiders(time);
   animateSky(realTime);
   finishWild();

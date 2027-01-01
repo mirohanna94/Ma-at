@@ -10,7 +10,7 @@ import { addBody, finishBodies, MOST_BODIES, startBodies } from "../art/people-b
 import { farPeople, farWomen, MOST_FAR_PEOPLE, MOST_TOOLS, tools } from "../art/people-models.js";
 import { camera, renderer, world } from "../art/stage.js";
 import { clamp } from "../lib/maths.js";
-import { BODY_SCALE, open, places, poseBody, turns } from "./body-poses.js";
+import { BODY_SCALE, inPalm, open, places, poseBody, turns } from "./body-poses.js";
 import { view } from "./camera.js";
 import { BONES } from "./bones.js";
 import { LOOKS, SKIN } from "./looks.js";
@@ -31,6 +31,8 @@ const LARGEST = 1.6;
 
 // How tall somebody is on the screen, in dots, above which they get more detail.
 const DOTS_FOR_DETAIL = [230, 105, 50];
+// So many whole bodies are kept for people that near, so that nobody right in front of you is a plain figure.
+const KEPT_FOR_NEAR = 130;
 
 const across = new Vector3();
 const along = new Vector3();
@@ -53,7 +55,9 @@ export function startPeople() {
   seenFrom.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
   seen.setFromProjectionMatrix(seenFrom);
   dotsAtOne = renderer.domElement.height / (2 * Math.tan((camera.fov * Math.PI) / 360));
-  mostInFull = Math.round(MOST_BODIES * clamp((HIGH_UP - view.d) / (HIGH_UP - CLOSE), 0, 1));
+  mostInFull = Math.round(
+    (MOST_BODIES - KEPT_FOR_NEAR) * clamp((HIGH_UP - view.d) / (HIGH_UP - CLOSE), 0, 1),
+  );
   farSize = 1 + (LARGEST - 1) * clamp((view.d - HIGH_UP) / (GROW_UNTIL - HIGH_UP), 0, 1);
   for (const name in tools) {
     counts[name] = 0;
@@ -83,6 +87,12 @@ let clothes = null;
 export function dressedAs(costume, draw) {
   clothes = costume;
   withSkin(costume.skin, draw);
+  clothes = null;
+}
+/** Whoever is drawn meanwhile has this on the head: "blueCrown", or nothing. */
+export function crowned(head, draw) {
+  clothes = head ? { head } : null;
+  draw();
   clothes = null;
 }
 export function withSkin(colour, draw) {
@@ -127,6 +137,29 @@ function fitted(person) {
     : own.copy(person).scale(scale.setScalar(much)).setPosition(spot.x, spot.y, spot.z);
 }
 
+// After dark everybody goes home. `whereAtNight` gives where somebody is by now and how they move, or null for somebody who
+// stays as they are, or false for somebody who is in bed. It draws what they left behind by itself. See going-home.js.
+let whereAtNight = null;
+export const sendHome = (find) => (whereAtNight = find);
+/** Those who are up all night are drawn as they are. */
+export function awake(draw) {
+  const atNight = whereAtNight;
+  whereAtNight = null;
+  draw();
+  whereAtNight = atNight;
+}
+
+/** Somebody who works, at the size they have on the land. Everybody who goes home at night is drawn by this. */
+export function drawWorker(person, pose, look = LOOKS.plain, headSize = 1) {
+  const now = whereAtNight?.(person, pose, drawHeld);
+  if (now) {
+    ({ person, pose } = now);
+  }
+  if (now !== false) {
+    drawTownsperson(person, pose, look, headSize);
+  }
+}
+
 export function drawThing(person, thing) {
   const there = fitted(person);
   if (there) {
@@ -134,9 +167,12 @@ export function drawThing(person, thing) {
   }
 }
 
+// What a hand closes around without a tool of its own: the scene draws it, or it is about to be picked up.
+const NOT_DRAWN = ["heldElsewhere", "emptyPalm"];
+const IN_PALM = 0.006; // how far out of the fist a stone sits
 function drawHeld(person, { name: usual, at, direction, size = 1 }) {
   const name = usual === "shield" && clothes ? clothes.shield : usual;
-  if (counts[name] < MOST_TOOLS) {
+  if (!NOT_DRAWN.includes(name) && counts[name] < MOST_TOOLS) {
     putTool(name, person, pointAlong(at, direction, 1).scale(sized.setScalar(size)));
   }
 }
@@ -196,13 +232,14 @@ function wear(person, name, bone, up) {
 
 // `look` is one from src/movement/looks.js, or nothing for a plain worker.
 export function drawPerson(person, pose, look, headSize) {
-  const sent = whereTo?.(person);
+  // Whoever is in bed when an enemy comes stays indoors.
+  const sent = whereAtNight ? null : whereTo?.(person);
   if (sent) {
     ({ person, pose } = sent);
   }
   const there = sent !== false && fitted(person);
   if (there) {
-    drawTownsperson(there, pose, look, headSize);
+    drawWorker(there, pose, look, headSize);
   }
 }
 
@@ -212,7 +249,8 @@ export function drawTownsperson(person, pose, look = LOOKS.plain, headSize = 1) 
   if (level < 0) {
     return;
   }
-  if (peopleDrawn >= mostInFull) {
+  const most = level < DOTS_FOR_DETAIL.length && mostInFull ? mostInFull + KEPT_FOR_NEAR : mostInFull;
+  if (peopleDrawn >= most) {
     drawFromFar(person, pose, headSize, look);
     return;
   }
@@ -233,6 +271,10 @@ export function drawTownsperson(person, pose, look = LOOKS.plain, headSize = 1) 
     wear(person, clothes.head, BONES.head, HEAD_DOWN);
   }
   for (let i = 0; i < pose.held; i++) {
-    drawHeld(person, pose.things[i]);
+    const thing = pose.things[i];
+    if (thing.palm !== null) {
+      inPalm(thing.at, thing.palm, look.body, IN_PALM);
+    }
+    drawHeld(person, thing);
   }
 }

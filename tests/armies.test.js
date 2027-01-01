@@ -400,7 +400,7 @@ test("everybody can be heard to the end, and nothing that was written is never s
   const lines = (one) => (typeof one === "string" ? [one] : one ? Object.values(one).flatMap(lines) : []);
   const known = (line) => line.split(/\{\w+\}/).sort((one, other) => other.length - one.length)[0];
   const all = [...heard].join("\n");
-  const elsewhere = /^(role|remember|notUnder|later|place|deed|mood|who)$/;
+  const elsewhere = /^(role|unlike|remember|notUnder|later|place|deed|mood|who)$/;
   const spoken = (one) =>
     typeof one !== "object" || !one
       ? one

@@ -4,6 +4,7 @@ import { sizeInWords } from "../army/words.js";
 import { note, recordDeed, shiftLoyalty } from "../rules/chronicle.js";
 import { doDeed } from "../rules/feelings.js";
 import { newGuest } from "../rules/later.js";
+import { deedPullsKing } from "../rules/nature.js";
 import { state } from "../rules/state.js";
 import { addBond, addTrust } from "../rules/cities.js";
 import { clamp } from "../lib/maths.js";
@@ -12,6 +13,7 @@ import { SCENES as ROAD_SCENES } from "../roads/text.js";
 import { fill, march, ourStrength } from "./enemies.js";
 import { asked, byNature, order, queueMarch, speak } from "./scene.js";
 import { RIDER } from "../horses/text.js";
+import { SCOUT, SCOUT_SAYS } from "../medjay/text.js";
 import {
   CHILD_ASKS,
   COUNCIL,
@@ -31,22 +33,32 @@ export function warnPharaoh() {
   const who =
     seenBy === "eyes"
       ? "eyes"
-      : newGuest(counted ? RIDER : (runner?.who ?? "Soldier from the last watchtower"), { f: 0 });
+      : newGuest(
+          seenBy === "scouts" ? SCOUT : counted ? RIDER : (runner?.who ?? "Soldier from the last watchtower"),
+          { f: 0 },
+        );
   const guess = clamp(n + pick([-1, 0, 1]), 1, 5);
   const { talk, fight, hide } = FIRST_ORDERS;
+  const scout = seenBy === "scouts" ? SCOUT_SAYS : null;
   if (counted) {
     march().counted = 1;
   }
   note(fill("{Foe} were seen on the way to {city}."), "bad");
   queueMarch(
-    speak(who, "afraid", runner?.open ?? WARNING[seenBy], {
+    speak(who, "afraid", runner?.open ?? scout?.warning[march().at - march().began] ?? WARNING[seenBy], {
       asks: [
         ...(runner ? [asked(runner.ask, runner.ask.text)] : []),
         asked(WHO_ARE_THEY, WHO_ARE_THEY[foe]),
         asked(WHAT_WAS_SEEN, WHAT_WAS_SEEN[why]),
         asked(
           HOW_MANY,
-          seenBy === "riders" ? HOW_MANY.riders : counted ? HOW_MANY.counted : HOW_MANY.guessed,
+          scout
+            ? scout.howMany
+            : seenBy === "riders"
+              ? HOW_MANY.riders
+              : counted
+                ? HOW_MANY.counted
+                : HOW_MANY.guessed,
           {
             more: { guess: sizeInWords(guess) },
           },
@@ -59,10 +71,10 @@ export function warnPharaoh() {
             march().envoy = 1;
             holdCouncil();
           },
-          { says: talk[seenBy] },
+          { says: scout?.talk ?? talk[seenBy] },
         ),
-        order(fight, () => void holdCouncil(), { says: fight[seenBy] }),
-        order(hide, () => void (march().hidden = 1), { says: hide[seenBy], mood: "hurt" }),
+        order(fight, () => void holdCouncil(), { says: scout?.fight ?? fight[seenBy] }),
+        order(hide, () => void (march().hidden = 1), { says: scout?.hide ?? hide[seenBy], mood: "hurt" }),
       ],
     }),
   );
@@ -70,7 +82,8 @@ export function warnPharaoh() {
 
 export function holdCouncil() {
   const general = state.pers.general || {};
-  const choosePlan = (name) => () => {
+  const choosePlan = (name, says) => () => {
+    deedPullsKing(says);
     march().plan = name;
   };
   const cousins = march().foe === "libya" && !state.court.general;
@@ -82,8 +95,8 @@ export function holdCouncil() {
         asked(COUNCIL.inside, COUNCIL.inside.text),
       ],
       opts: [
-        order(COUNCIL.open, choosePlan("open"), { mood: "pleased" }),
-        order(COUNCIL.walls, choosePlan("walls")),
+        order(COUNCIL.open, choosePlan("open", "marchesOut"), { mood: "pleased" }),
+        order(COUNCIL.walls, choosePlan("walls", "staysBehindWalls")),
         order(
           COUNCIL.shelter,
           () => {

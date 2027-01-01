@@ -3,6 +3,8 @@
 import { fromRiver, riverZ } from "./geography.js";
 import { riverHalfWidth } from "./river-shape.js";
 import { clamp } from "../lib/maths.js";
+import { levelByDitch } from "./ditch-lines.js";
+import { TOWN_CANAL_LINES } from "./town-canal-lines.js";
 
 const fromBank = (x, side) => [x, riverZ(x) + side * (riverHalfWidth(x) - 0.2)];
 const beside = (x, side, away) => [x, riverZ(x) + side * fromRiver(away, x)];
@@ -96,6 +98,14 @@ function farFrom(line, x, z) {
   }
   return best;
 }
+/** How far a place is from the middle of the nearest canal, dug or not. */
+export const farFromCanals = (x, z) =>
+  Math.min(...Object.values(CANAL_LINES).map((line) => farFrom(line, x, z)));
+/** The same for the canals that could run to towns in the desert. */
+export const farFromTownCanals = (x, z) =>
+  Math.min(...Object.values(TOWN_CANAL_LINES).map((line) => farFrom(line, x, z)));
+/** How far up or down the river a place is from where the canal ends, whose fields don't stop in a straight line there. */
+export const fromCanalEnd = (id, x) => Math.abs(x - (CANAL_LINES[id] ?? TOWN_CANAL_LINES[id]).at(-1)[0]);
 // Whether a place lies between a canal and the river.
 export function insideCanal(id, x, z) {
   const side = ENCLOSES[id];
@@ -117,7 +127,7 @@ export function insideCanal(id, x, z) {
 // The land along them is level: 1 beside the water and as far as the river, and 0 from four steps away on the other side.
 const REACH = 4;
 // For each, the lines that come near and what a place is worth beside them. Most places are far from all of them.
-const boxes = Object.entries(CANAL_LINES).map(([id, line]) => {
+const boxes = Object.entries({ ...CANAL_LINES, ...TOWN_CANAL_LINES }).map(([id, line]) => {
   const [xs, zs] = [0, 1].map((way) => line.map((point) => point[way]));
   const side = ENCLOSES[id];
   // As far as the river, where one encloses the land.
@@ -136,7 +146,7 @@ export const besideCanal = (x, z) =>
   canalsNear(x, z).reduce(
     (most, { id, line }) =>
       insideCanal(id, x, z) ? 1 : Math.max(most, clamp((REACH - farFrom(line, x, z)) / 0.7, 0, 1)),
-    0,
+    levelByDitch(x, z),
   );
 
 // And right beside the water no city raises it.

@@ -10,7 +10,7 @@ export const ACACIA_NOTES = {
     "The flood went over the banks and left the ground wet for a long time. Young acacias are coming up along the river.",
   banksShort: "Young acacias on the banks",
   valley:
-    "People who came in from the desert near {city} say that young trees have come up in a dry valley, where there were only stones.",
+    "People who came in from the desert near {city} say that young trees have come up in a dry valley, where there were only stones. Without a road it’s a long way to carry the wood.",
   valleyShort: "Trees have come up in a dry valley",
   newWood:
     "{city} has planted the first trees of a new wood, in a dry valley near {near} where nothing grew before. They’ll need about six years.",
@@ -63,6 +63,7 @@ export const ACACIA_SHOP = {
   fires: {
     no: ["Reeds and dung", "It costs you nothing"],
     yes: ["Your acacia", "Each metal crew burns {acacia} a season and makes more"],
+    keep: ["What the boats can spare", "The same, but {boats} always stay in the store for a boat"],
   },
 };
 

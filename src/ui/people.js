@@ -1,10 +1,13 @@
 // How each person looks and what they are called on screen.
+import { pharaohsCrown } from "../regalia/store.js";
 import { COURT_LOOKS } from "../art/faces.js";
 import { CHILDHOOD_COURT } from "../events/as-a-child.js";
 import { childhoodPerson } from "../rules/childhood.js";
 import { findPerson } from "../rules/people-lookup.js";
 import { inTheirNames } from "../rules/people-names.js";
+import { nameTheHome } from "../palace/name.js";
 import { partnerIs } from "../marriage/store.js";
+import { medjayIsHere } from "../rules/medjay.js";
 import { state } from "../rules/state.js";
 import { COURT } from "../text/people.js";
 
@@ -18,6 +21,7 @@ export const TITLES = {
   scribe: "Scribe",
   trader: "Caravans",
   doctor: "Doctor",
+  medjay: "Medjay",
 };
 
 export function childLook(child) {
@@ -35,7 +39,7 @@ export function kingLook() {
     return childLook({ age: state.childhood.age });
   }
   return {
-    hat: state.king.f ? "crownf" : "nemes",
+    hat: pharaohsCrown()?.kind ?? (state.king.f ? "crownf" : "nemes"),
     skin: state.king.from === "took" && state.newHouse === "army" ? "#c98e5e" : "#a8683c",
     robe: "#f3ead3",
     young: state.king.age < 18,
@@ -43,7 +47,7 @@ export function kingLook() {
 }
 
 export function say(text) {
-  return inTheirNames(text);
+  return nameTheHome(inTheirNames(text));
 }
 
 export function personFor(who) {
@@ -83,6 +87,10 @@ export function personFor(who) {
         bare: 1,
       },
     };
+  }
+  // The pharaoh, on the day when he swears his oath.
+  if (who === "king") {
+    return { n: state.king.n, r: "You, in front of everybody", look: kingLook() };
   }
   const official = state.court[who];
   return official
@@ -137,5 +145,6 @@ export function courtOrder() {
     "eyes",
     "scribe",
     "trader",
+    ...(medjayIsHere() ? ["medjay"] : []),
   ];
 }

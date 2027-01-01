@@ -41,13 +41,22 @@ export const waterTop = boatHeight;
 
 // Somebody who falls leans forwards (`tilt`) or to one side (`roll`), round their feet, or round their hips if `hips` says
 // how high those are.
+const sizeOf = (number, child, look) =>
+  (child ? CHILD_SIZE : SIZE * look.size) * (0.94 + unevenness(number, 1) * 0.1);
+/** A place in somebody's own space, as poses.js counts it, on the map: { x, y, z }. */
+export function onTheMap(x, z, turn, number, look, [aside, up, ahead]) {
+  const size = sizeOf(number, false, look);
+  return {
+    x: x + (Math.cos(turn) * aside + Math.sin(turn) * ahead) * size,
+    y: standingHeight(x, z) + up * size,
+    z: z + (Math.cos(turn) * ahead - Math.sin(turn) * aside) * size,
+  };
+}
 const fromFeetToHips = new Vector3();
 function draw(x, y, z, turn, pose, number, child, look, { tilt = 0, roll = 0, hips, share = 1 } = {}) {
   stamp.position.set(x, y, z);
   stamp.rotation.set(tilt, turn, roll, "YXZ");
-  stamp.scale.setScalar(
-    (child ? CHILD_SIZE : SIZE * look.size) * (0.94 + unevenness(number, 1) * 0.1) * share,
-  );
+  stamp.scale.setScalar(sizeOf(number, child, look) * share);
   if (hips !== undefined) {
     fromFeetToHips.copy(pose.hip).multiply(stamp.scale).applyQuaternion(stamp.quaternion);
     stamp.position.set(x, hips, z).sub(fromFeetToHips);
@@ -78,7 +87,7 @@ export function drawSwimmer(x, y, z, turn, lean, job, number, beat) {
 }
 
 // Women on the farms winnowed the grain, and ground it into flour.
-const WOMENS_WORK = ["grind", "winnow"];
+const WOMENS_WORK = ["grind", "winnow", "joinThread", "spin", "weaveAcross", "weaveAcrossOpposite"];
 export function lookAtWork(job, number, child) {
   if (child) {
     return childLook(number);
@@ -88,7 +97,7 @@ export function lookAtWork(job, number, child) {
 
 // Somebody who goes from one thing to the next, without their hands jumping there.
 const EASES_IN = 0.45; // seconds
-function easedPose(person, job, beat) {
+export function easedPose(person, job, beat) {
   if (person.job !== job) {
     // Whoever has just come walks up with empty hands.
     Object.assign(person, { from: person.job ?? "watch", fromBeat: person.beat ?? beat, job, eased: 0 });
@@ -100,6 +109,18 @@ function easedPose(person, job, beat) {
   }
   const share = person.eased * person.eased * (3 - 2 * person.eased);
   return watchPose(jobPose(person.from, person.fromBeat), job, beat, share);
+}
+
+/** Draws somebody with both hands on a thing: so far in front of them, so high above their feet, turned so far, and held so
+ * wide, all of it on the map. With nothing `out` in front the arms hang down. */
+export function drawHandling(x, z, turn, number, { up, out, askew = 0, half, y }) {
+  const size = sizeOf(number, false, workerLook(number));
+  const reach = [up / size, out / size, askew, half / size].map((one) => one.toFixed(3));
+  drawAtWork(x, z, turn, `handles:${reach.join(":")}`, number, 0, {
+    y,
+    still: true,
+    look: workerLook(number),
+  });
 }
 
 // Somebody who works, sits or stands in one place. `beat` is where they are in the movement of their work, and `of` is what

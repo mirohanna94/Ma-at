@@ -11,6 +11,7 @@ import {
 } from "three";
 import { TAU } from "../lib/maths.js";
 import { fitScene } from "./small-scenes.js";
+import { dimAtNight } from "./daylight.js";
 import { world } from "./stage.js";
 
 const WHITE = [0.95, 0.98, 0.95];
@@ -92,7 +93,7 @@ const SHAPES = {
     ),
   drop: dropShape,
 };
-const ROOM = { ripple: 90, foam: 12, wall: 8, drop: 700 };
+const ROOM = { ripple: 200, foam: 70, wall: 8, drop: 700 };
 const pools = {};
 const place = new Object3D();
 
@@ -104,6 +105,7 @@ function look() {
     depthWrite: false,
     side: DoubleSide,
   });
+  dimAtNight(fades.color);
   fades.onBeforeCompile = (shader) => {
     shader.vertexShader =
       "attribute float seen;\nvarying float howMuch;\n" +

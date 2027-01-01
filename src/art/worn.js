@@ -9,6 +9,7 @@ import {
   RepeatWrapping,
   RGBAFormat,
 } from "three";
+import { SAIL_IN_VERTEX, SAIL_NAMES, SAIL_WORK } from "./sail-cloth.js";
 
 const GRAIN_SIZE = 128;
 let grain;
@@ -28,7 +29,7 @@ function between(cellX, cellY, partX, partY, chanceAt) {
 }
 
 // Cloudy patches in red, finer mottling in green and single grains in blue. It repeats without a seam.
-function grainPicture() {
+export function grainPicture() {
   if (grain) {
     return grain;
   }
@@ -76,11 +77,27 @@ const MOTTLED = `#include <color_fragment>
   vec3 facing = abs(wornFacing);
   bool level = facing.y > max(facing.x, facing.z);
   vec2 at = level ? wornPlace.xz : facing.x > facing.z ? wornPlace.zy : wornPlace.xy;
+  SAIL_PLACE
   float cloud = texture2D(grainPicture, at * 0.33).r - 0.5;
   float mottle = texture2D(grainPicture, at * 0.9 + 0.31).g - 0.5;
   float speck = texture2D(grainPicture, at * 2.3).b - 0.5;
   WALLS
-  diffuseColor.rgb *= 1.0 + (cloud * 0.5 + mottle * 0.42 + speck * 0.1) * STRENGTH;
+  float worn = 1.0 + (cloud * 0.5 + mottle * 0.42 + speck * 0.1) * STRENGTH;
+  WEARS
+}`;
+// A sail has its own spots, so that nothing on it starts and stops where the way it faces changes.
+const ON_SAILS = {
+  SAIL_PLACE: `bool isSail = sailSpot.z > 0.5;
+  vec2 blurs = fwidth(sailSpot.xy);
+  at = isSail ? sailSpot.xy * vec2(2.6, 1.7) : at;`,
+  WEARS: "diffuseColor.rgb = isSail ? sailColour(sailSpot, blurs, cloud, mottle) : diffuseColor.rgb * worn;",
+};
+/** The line that wears a colour down. Other materials put their own work in front of it. */
+export const WEARS_DOWN = "diffuseColor.rgb *= worn;";
+const ELSEWHERE = { SAIL_PLACE: "", WEARS: WEARS_DOWN };
+const SMOOTH_SAILS = `#include <normal_fragment_begin>
+if (sailSpot.z > 0.5) {
+  normal = normalize(sailFacing);
 }`;
 
 // Paint flakes off in patches down to the plaster, rain and dirt run down, and the rows of brick show through.
@@ -101,20 +118,103 @@ const WALLS = `
     diffuseColor.rgb *= 1.0 - joint * clear * 0.13 * smoothstep(-0.2, 0.15, cloud + 0.05);
   }`;
 
-// Puts the wear into a material. `walls` is for buildings, and leaves out nothing.
-export function wearDown(look, { strength = 1, walls = false } = {}) {
+// Down in a town that you walk into, walls show how they were made. A house has plaster smoothed by hand, which has come off in a
+// few places with the mud brick under it, and a temple has blocks of cut stone. Dust has blown against the foot of both.
+// `wallHeight` is how far the surface stands out, which UNEVEN turns into light and shade.
+export const wallsUpClose = { value: 0 };
+const closeWalls = (madeOf) => `
+  if (wallsUpClose > 0.01) {
+    float dots = max(fwidth(at.x), fwidth(at.y));
+    float seen = wallsUpClose * (1.0 - smoothstep(0.008, 0.03, dots));
+    float lump = texture2D(grainPicture, at * 0.3 + 0.13).r;
+    float hand = texture2D(grainPicture, at * 0.34 + 0.57).g;
+    wallHeight = hand * 0.01 * seen;
+    if (!level) {
+      ${madeOf}
+      float dust = smoothstep(0.13, 0.0, wornPlace.y + (hand - 0.5) * 0.14) * step(0.0, wornPlace.y);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.44, 0.26), dust * wallsUpClose * 0.4);
+    }
+  }`;
+const PLASTER = `
+      // It comes off near the foot first, where the ground is damp.
+      float whole = lump * 0.55 + hand * 0.45 - smoothstep(0.5, 0.0, wornPlace.y) * 0.07;
+      float pale = smoothstep(0.3, 0.42, weakest);
+      float soft = max(0.005, fwidth(whole) * 0.7);
+      float bare = smoothstep(0.368 + soft, 0.368 - soft, whole) * pale;
+      float rim = smoothstep(0.41, 0.368, whole) * (1.0 - bare) * pale;
+      vec2 brickAt = vec2(at.x / 0.1, at.y / 0.042);
+      brickAt.x += 0.5 * mod(floor(brickAt.y), 2.0);
+      float mortar = max(smoothstep(0.76, 0.9, fract(brickAt.y)), smoothstep(0.86, 0.95, fract(brickAt.x)));
+      float each = fract(sin(dot(floor(brickAt), vec2(12.99, 78.23))) * 43758.5);
+      vec3 mud = vec3(0.5, 0.32, 0.18) * (0.84 + each * 0.28) * (1.0 - mortar * 0.32 * seen);
+      diffuseColor.rgb = mix(diffuseColor.rgb, mud, bare * wallsUpClose * 0.8);
+      diffuseColor.rgb *= 1.0 + rim * seen * 0.07;
+      wallHeight += (1.0 - bare) * 0.004 * seen;`;
+const CUT_STONE = `
+      vec2 blockAt = vec2(at.x / 0.46, at.y / 0.17);
+      blockAt.x += 0.5 * mod(floor(blockAt.y), 2.0) + 0.13 * mod(floor(blockAt.y), 3.0);
+      vec2 edge = min(fract(blockAt), 1.0 - fract(blockAt)) * vec2(0.46, 0.17);
+      float joint = 1.0 - smoothstep(0.002, 0.006 + dots, min(edge.x, edge.y));
+      float each = fract(sin(dot(floor(blockAt), vec2(12.99, 78.23))) * 43758.5);
+      float bareStone = smoothstep(0.35, 0.5, diffuseColor.g / max(diffuseColor.r, 0.01)) * (1.0 - cool);
+      diffuseColor.rgb *= 1.0 + (each - 0.5) * 0.13 * wallsUpClose * bareStone;
+      diffuseColor.rgb *= 1.0 - joint * seen * 0.32 * bareStone;`;
+/** Turns how far a surface stands out, a number called `high` in the shader, into light and shade. */
+export const unevenBy = (high) => `#include <normal_fragment_begin>
+{
+  vec3 alongX = dFdx(vViewPosition);
+  vec3 alongY = dFdy(vViewPosition);
+  vec3 ownX = cross(alongY, normal);
+  vec3 ownY = cross(normal, alongX);
+  float size = dot(alongX, ownX);
+  vec3 slope = sign(size) * (dFdx(${high}) * ownX + dFdy(${high}) * ownY);
+  normal = normalize(abs(size) * normal + clamp(slope, -abs(size), abs(size)));
+}`;
+const UNEVEN = `#include <normal_fragment_begin>
+if (wallsUpClose > 0.01) {
+  vec3 alongX = dFdx(vViewPosition);
+  vec3 alongY = dFdy(vViewPosition);
+  vec3 ownX = cross(alongY, normal);
+  vec3 ownY = cross(normal, alongX);
+  float size = dot(alongX, ownX);
+  vec3 slope = sign(size) * (dFdx(wallHeight) * ownX + dFdy(wallHeight) * ownY);
+  normal = normalize(abs(size) * normal + clamp(slope, -abs(size), abs(size)));
+}`;
+
+// Puts the wear into a material. `walls` is for buildings, and leaves out nothing. `stone` is for those of cut stone. `sails` is for whatever has linen that
+// bends (sail-cloth.js).
+export function wearDown(look, { strength = 1, walls = false, stone = false, sails = false } = {}) {
+  const more = sails ? ON_SAILS : ELSEWHERE;
+  const mottled = MOTTLED.replace("WALLS", () =>
+    walls ? WALLS + closeWalls(stone ? CUT_STONE : PLASTER) : "",
+  )
+    .replace("STRENGTH", strength.toFixed(2))
+    .replace("SAIL_PLACE", () => more.SAIL_PLACE)
+    .replace("WEARS", () => more.WEARS);
   look.onBeforeCompile = (shader) => {
     shader.uniforms.grainPicture = { value: grainPicture() };
+    if (walls) {
+      shader.uniforms.wallsUpClose = wallsUpClose;
+    }
     shader.vertexShader =
-      VERTEX_NAMES + shader.vertexShader.replace("#include <begin_vertex>", () => VERTEX_WORK);
+      VERTEX_NAMES +
+      (sails ? "attribute vec3 sail;\n" + SAIL_NAMES : "") +
+      shader.vertexShader.replace(
+        "#include <begin_vertex>",
+        () => VERTEX_WORK + (sails ? SAIL_IN_VERTEX : ""),
+      );
     shader.fragmentShader =
       VERTEX_NAMES +
       "uniform sampler2D grainPicture;\n" +
-      shader.fragmentShader.replace("#include <color_fragment>", () =>
-        MOTTLED.replace("WALLS", () => (walls ? WALLS : "")).replace("STRENGTH", strength.toFixed(2)),
-      );
+      (walls ? "uniform float wallsUpClose;\nfloat wallHeight = 0.0;\n" : "") +
+      (sails ? SAIL_NAMES + SAIL_WORK : "") +
+      shader.fragmentShader
+        .replace("#include <color_fragment>", () => mottled)
+        .replace("#include <normal_fragment_begin>", (usual) =>
+          sails ? SMOOTH_SAILS : walls ? UNEVEN : usual,
+        );
   };
-  look.customProgramCacheKey = () => "worn" + strength + walls;
+  look.customProgramCacheKey = () => "worn" + strength + walls + stone + sails;
   return look;
 }
 

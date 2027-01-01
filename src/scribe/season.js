@@ -11,6 +11,7 @@ import {
   harvestOfCity,
   hungryCrewAt,
   MARCHING,
+  isTaught,
   skillAt,
   tradeOf,
 } from "../rules/city-crews.js";
@@ -26,9 +27,9 @@ import { quarrelAt } from "../rules/quarrels.js";
 import { state } from "../rules/state.js";
 import { stoneComing } from "../rules/stone-boats.js";
 import {
-  CREW_GRAIN,
   crewCost,
   crewsEat,
+  eatenAt,
   handsAt,
   harvestByField,
   shortHandedPlace,
@@ -103,7 +104,7 @@ export const crewsAt = (job) =>
   crewsOf(job)
     .map(({ id }) => id)
     .sort((one, other) => (isGuildTask(job) ? isExpert(other, job) - isExpert(one, job) : 0));
-export const isBest = (crew, job) => skillAt(crewById(crew), job) === "best";
+export const isBest = (crew, job) => isTaught(skillAt(crewById(crew), job));
 // Why these people can't go there, or nothing if they can.
 export function cannotGo(crew, job) {
   const why = isGuildTask(job) && whyNotTo(crewById(crew), job);
@@ -168,7 +169,7 @@ export const eatenNow = () => inHundreds(crewsEat());
 export const leftNow = () => inHundreds(spareGrain());
 
 // ---------- what comes of the work ----------
-const eats = (job, count) => count * CREW_GRAIN[job] + (job === "mine" ? mineGrain(state.at.mine || 0) : 0);
+const eats = (job) => eatenAt(job) + (job === "mine" ? mineGrain(state.at.mine || 0) : 0);
 export const oneEats = (job) => inHundreds(crewCost(job));
 const good = (text) => ({ text, kind: "gain" });
 const bad = (text) => ({ text, kind: "cost" });
@@ -203,13 +204,16 @@ const FITS = 44; // letters, on the two lines beside the signs
 export function comesTo(job, more = null, nobodyYet = more !== null) {
   const look = () => {
     const lines = resultOf(job)
-      .filter(({ text }, index) => !index || text.length <= FITS)
+      .filter(({ text, kind }, index) => (index ? text.length <= FITS : kind || job !== "scrolls"))
       .filter(({ text }) => !nobodyYet || text !== SHOP_WORDS.stay) // first what they would bring in
-      .sort((one, other) => RANK[one.kind] - RANK[other.kind]);
-    const use = lines[0]?.text.startsWith("+") ? goodFor(job) : "";
+      .sort((one, other) => RANK[one.kind] - RANK[other.kind])
+      .map(({ text }) => text.replace(/^\+(\d)/, "+$1"))
+      // Papyrus is worth what it buys, so that has to fit in as well.
+      .map((text) => (job === "scrolls" ? text.replace(/( rolls) a season$/, "$1") : text));
+    const use = lines[0]?.startsWith("+") ? goodFor(job) : "";
     return [
-      COMES_TO.eats + ` ${inHundreds(eats(job, crewsAt(job).length))} ${COIL}`,
-      ...lines.flatMap(({ text }, index) => (index || !use ? [text] : [text, use])),
+      COMES_TO.eats + ` ${inHundreds(eats(job))} ${COIL}`,
+      ...lines.flatMap((text, index) => (index || !use ? [text] : [text, use])),
     ];
   };
   return more === null ? look().slice(0, 4) : withCrew(more, job, look).slice(0, 3);

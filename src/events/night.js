@@ -6,6 +6,7 @@ import { catchIllness } from "../rules/doctor.js";
 import { FACTION_LEADER, FACTIONS } from "../rules/factions.js";
 import { answer } from "../rules/family.js";
 import { cheerEveryone } from "../rules/moods.js";
+import { deedPullsKing } from "../rules/nature.js";
 import { nameOfPost } from "../rules/people-names.js";
 import { pick, random } from "../rules/random.js";
 import { reignEnds } from "../rules/reign.js";
@@ -58,6 +59,7 @@ function nightWalk() {
     })),
   };
   function nightChoices2(place) {
+    deedPullsKing("disguised");
     if (chance < danger * 0.16) {
       state.nights = 0;
       reignEnds("night");
@@ -118,6 +120,7 @@ function nightWalk() {
                     recordDeed("fed", 1);
                     hearLater("night-street", [2, 4]);
                   },
+                  unlike: "very grasping",
                 },
               ),
               enough("I should go."),

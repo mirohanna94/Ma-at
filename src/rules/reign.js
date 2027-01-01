@@ -7,7 +7,6 @@ import { rememberedFrom } from "../marriage/adopting.js";
 import { whoTakesTheThrone } from "../marriage/takes-it.js";
 import { clamp } from "../lib/maths.js";
 import { MONUMENTS } from "../map/sites.js";
-import { askWhatToBuild } from "./building.js";
 import { newHolder, peopleGrowOld } from "./characters.js";
 import { rollNature } from "./sliders.js";
 import { queueScene, shiftLoyalty } from "./chronicle.js";
@@ -17,7 +16,7 @@ import { forgetChangedOrders } from "./changed-orders.js";
 import { clearFeelings } from "./feelings.js";
 import { childDies, heirsAlive, newChild, newRoyalChild, writeInBook } from "./family.js";
 import { addCousins } from "./kin.js";
-import { askForOath, makeKing } from "./king.js";
+import { makeKing } from "./king.js";
 import { cheerEveryone } from "./moods.js";
 import { inTheirNames, pickName } from "./people-names.js";
 import { freshName, pick, randInt, random, rollTraits } from "./random.js";
@@ -285,12 +284,6 @@ function beginReign(from, past) {
     FACTIONS.forEach((faction) => shiftLoyalty(faction, -6));
   }
   fitWorkers();
-  if (!state.site) {
-    askWhatToBuild();
-  }
-  askForOath();
-  const scene = state.q.pop();
-  state.q.unshift(scene);
   if (past) {
     doctorOnTrial();
   }
@@ -406,6 +399,7 @@ function crownChild(child, from, familyShift = 0) {
   state.gold = Math.ceil(state.gold / 2);
   const yearsLeft = Math.max(tooYoung ? 16 - child.age + 8 : 5, randInt(25, 31) - child.age, randInt(5, 9));
   state.king = makeKing(child.n, child.f, child.tr, child.age, from);
+  state.king.god = child.god; // the one their mother taught them to love, if she did
   Object.assign(state.king, {
     nick: child.nick,
     kid: 1,

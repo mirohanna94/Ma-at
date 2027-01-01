@@ -6,7 +6,6 @@ import { goodsIcon } from "../art/goods-icons.js";
 import { byId, make } from "../lib/dom.js";
 import { TO_BUILD } from "../rules/boats.js";
 import { guessAt, SCRIBES_USE, storesAreCounted } from "../rules/papyrus.js";
-import { KEPT as PAPYRUS_ROOM, WORTH as PAPYRUS_PRICE } from "../rules/papyrus-season.js";
 import { state } from "../rules/state.js";
 import {
   amountHeld,
@@ -54,8 +53,6 @@ function wordsFor(thing) {
     fill(TABLET.uses[thing], {
       temple: amountOf("stone", BUILDINGS.temple.c * stoneNeeded()),
       used: amountOf("papyrus", SCRIBES_USE),
-      room: amountOf("papyrus", PAPYRUS_ROOM),
-      price: amountOf("gold", PAPYRUS_PRICE),
       boat: amountOf("cedar", TO_BUILD.cedar),
     });
   if (isGuess(thing, amount)) {

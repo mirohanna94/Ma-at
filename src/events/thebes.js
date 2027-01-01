@@ -2,7 +2,6 @@
 // (`at` and `sign` on an option), and some of them can be looked into without spending a week: the granary and the two quarters
 // for guilds. Without the picture of the city it all works as an ordinary list.
 import { harbourIsClosed } from "../guilds/harbours.js";
-import { fill } from "../guilds/scenes.js";
 import { clamp } from "../lib/maths.js";
 import { note, shiftLoyalty } from "../rules/chronicle.js";
 import { addBond, addFolk, addTrust, canPay, costText, feedCity, payOrGain } from "../rules/cities.js";
@@ -13,11 +12,10 @@ import { pleaseCity } from "../rules/moods.js";
 import { withQuestions } from "../rules/questions.js";
 import { pick, random } from "../rules/random.js";
 import { state } from "../rules/state.js";
-import { guildsBySide, SIDES, THEBES, thebes } from "../rules/thebes.js";
+import { guildsBySide, THEBES, thebes } from "../rules/thebes.js";
 import { CITIES } from "../text/cities.js";
-import { QUARTERS } from "../text/guild-quarters.js";
 import { BYBLOS, FREE, GRANARY, PAINTERS, SIGNS, STILL_TIME, STREET, STREETS_PLACE } from "../text/thebes.js";
-import { quarterName, visitEmptyQuarter, visitGuild } from "./guild-quarter.js";
+import { quartersToSee } from "./look-into-quarters.js";
 import { playThen } from "./play-then.js";
 import { bins, comeAshore, today, weekPasses } from "./thebes-look.js";
 import { visitStreet } from "./thebes-street.js";
@@ -37,12 +35,7 @@ export function visitThebes(scenes) {
   const seen = {};
   const free = {
     granary: { about: () => FREE.granary, sign: () => SIGNS.granary, scene: () => granary(seen) },
-    ...Object.fromEntries(
-      SIDES.map((side) => [
-        side,
-        { about: () => quarterWords(side), sign: () => quarterSign(side), scene: () => intoQuarter(side) },
-      ]),
-    ),
+    ...quartersToSee(THEBES, guildsBySide),
   };
   return {
     city: comeAshore(),
@@ -64,34 +57,16 @@ export function visitThebes(scenes) {
     stillTime: () => pick(STILL_TIME),
     // the options that don't take a week
     looks: (next) =>
-      Object.entries(free).map(([at, { about, sign, scene }]) => ({
+      Object.entries(free).map(([at, { about, sign, scene, needs }]) => ({
         at,
         sign: sign(),
-        needs: needsYou(at),
+        needs: !!needs?.(),
         t: about()[0],
         sub: about()[1],
         f: () => playThen(scene(), next),
       })),
   };
 }
-
-const guildAt = (side) => guildsBySide()[side];
-const quarterWords = (side) => {
-  const guild = guildAt(side);
-  return guild ? [fill(FREE.quarter[0], { trade: quarterName(guild) }), FREE.quarter[1]] : FREE.empty;
-};
-const quarterSign = (side) => {
-  const guild = guildAt(side);
-  return guild ? fill(SIGNS.quarter, { trade: QUARTERS[guild.trade].sign }) : SIGNS.empty;
-};
-const needsYou = (side) => {
-  const guild = SIDES.includes(side) && guildAt(side);
-  return !!guild && ["struggling", "fading"].includes(guild.how);
-};
-const intoQuarter = (side) => {
-  const guild = guildAt(side);
-  return guild ? visitGuild(guild) : visitEmptyQuarter(THEBES);
-};
 
 // ---------- The granary ----------
 
@@ -218,6 +193,7 @@ function theStreet() {
     opts: [
       {
         t: STREET.keep.t,
+        unlike: "very harsh, very devout",
         sub: STREET.keep.sub,
         f: () =>
           decide("keep", () => {
@@ -230,6 +206,7 @@ function theStreet() {
       },
       {
         t: STREET.build.t,
+        unlike: "very harsh",
         sub: costText(NEW_HOUSES),
         ok: () => canPay(NEW_HOUSES),
         f: () =>
@@ -248,6 +225,7 @@ function theStreet() {
       },
       {
         t: STREET.god.t,
+        unlike: "very gentle, very doubting",
         sub: STREET.god.sub,
         f: () =>
           decide("god", () => {

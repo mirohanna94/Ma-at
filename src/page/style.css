@@ -347,6 +347,7 @@ b {
 #dlg {
   position: fixed;
   inset: 0;
+  z-index: 2; /* over the wall of the court, which has the same and comes before it */
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -814,6 +815,49 @@ h1 {
 }
 .settlement.small {
   background: #f6dfad8c;
+}
+/* a town that grew by itself: its name, and why it is there once somebody points at it */
+.settlement.growing {
+  pointer-events: auto;
+  font-family: inherit;
+  border: 0;
+  cursor: default;
+}
+.settlement.growing b {
+  font-weight: inherit;
+}
+.settlement.growing.grown {
+  cursor: pointer;
+  font-size: 17px;
+  padding: 1px 11px 2px;
+  border: 2px solid #2b1d10;
+  border-radius: 13px;
+  color: #2b1d10;
+  background: #ecdab0d9;
+}
+.settlement .why {
+  display: none;
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 5px);
+  transform: translateX(-50%);
+  width: 236px;
+  white-space: normal;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.32;
+  padding: 7px 12px 8px;
+  border-radius: 9px;
+  color: #4a2d1a;
+  background: #fbeccbf7;
+  box-shadow: 0 2px 8px #4a2d1a55;
+}
+.settlement.growing:is(:hover, :focus-visible, .pointed, .told) {
+  z-index: 5;
+}
+.settlement.growing:is(:hover, :focus-visible, .pointed, .told) .why {
+  display: block;
 }
 .land-name {
   position: absolute;
@@ -1931,6 +1975,47 @@ h1 {
   background: var(--gold);
   color: #fbeecb;
 }
+#pn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 2px 0 6px;
+  font-size: 16px;
+}
+#pn[hidden] {
+  display: none;
+}
+#statuename {
+  flex: 1 1 180px;
+  min-width: 0;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-bottom: 1.5px solid var(--line);
+  padding: 3px 2px;
+}
+#placeb.statue {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 22px;
+  align-items: center;
+}
+#placeb.statue[hidden] {
+  display: none;
+}
+#placeb.statue > * {
+  grid-column: 1 / -1;
+}
+#placeb.statue > #pl {
+  grid-column: 1;
+}
+#placeb.statue > #pn {
+  grid-column: 2;
+}
 #pd {
   font-size: 18px;
   line-height: 1.3;
@@ -1962,6 +2047,10 @@ h1 {
     font-size: 14.5px;
     line-height: 1.2;
   }
+  #placeb.statue > #pl,
+  #placeb.statue > #pn {
+    grid-column: 1 / -1;
+  }
   #pl button {
     max-width: 165px;
     font-size: 14.5px;
@@ -1975,6 +2064,9 @@ h1 {
     font-size: 16px;
     padding: 9px 12px;
   }
+}
+#placeb.statue #pd {
+  min-height: 1.4em;
 }
 #card,
 #endc .t,
@@ -2261,18 +2353,6 @@ h1 {
 #people .pp {
   width: 88px;
   font-size: 14.5px;
-}
-#night {
-  display: block;
-  margin: 12px auto 0;
-  min-height: 46px;
-  padding: 8px 20px;
-  border-radius: 5px;
-  background: var(--deep);
-  font-size: 17px;
-}
-#night:disabled {
-  opacity: 0.5;
 }
 #info {
   z-index: 3;
@@ -3445,9 +3525,7 @@ body::after {
   font-size: 20px;
   font-weight: 700;
 }
-#court .x:hover,
-#court #walk:hover,
-#court #night:hover:not(:disabled) {
+#court .x:hover {
   background: #fff0c84d;
 }
 #court #people {
@@ -3528,57 +3606,54 @@ canvas.signs {
 #court .pp.heir .carvedname {
   border-bottom: 2px solid #1f5fa8;
 }
-#court #walk,
-#court #night {
-  margin-top: 6px;
-  min-height: 44px;
-  background: none;
-  font-size: 21px;
-  font-weight: 700;
-}
-/* the boat at the foot of the wall, between the two other ways out */
+/* the ways out at the foot of the wall: the palace, the boat, the scrolls and the moon, standing on one line */
 #waysout {
+  --share: 1;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  gap: 4px 12px;
+  gap: 4px 30px;
 }
-#court #waysout :is(#walk, #night) {
-  flex: 1 1 0;
-  width: auto;
-  text-align: center;
-}
-#court #sail {
+#court #waysout > button {
   display: flex;
+  flex: none;
   flex-direction: column;
   align-items: center;
-  flex: none;
   width: auto;
-  margin-top: 6px;
-  padding: 4px 12px 3px;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 6px 0 0;
+  padding: 4px 10px 3px;
   border-radius: 2px;
   background: none;
   font-size: 19px;
   font-weight: 700;
   line-height: 1.2;
+  text-align: center;
 }
-#court #sail[hidden] {
+#court #waysout > button[hidden] {
   display: none;
 }
-#court #sail:disabled {
+#court #waysout > button:disabled {
   opacity: 1;
 }
-#court #sail .boat {
+#court #waysout > button:hover:not(:disabled) {
+  background: #fff0c84d;
+}
+.stands {
+  display: flex;
+  align-items: flex-end;
+  height: calc(var(--stand) * var(--share) * var(--tallest));
+  margin-bottom: 4px;
+}
+#court .way {
   position: static;
   display: block;
   width: auto;
-  height: calc(var(--stand) * var(--tallest));
+  height: calc(var(--stand) * var(--share) * var(--tall));
   transition: transform 0.15s;
 }
-#court #sail:hover:not(:disabled) {
-  background: #fff0c84d;
-}
-#court #sail:hover:not(:disabled) .boat {
+#court #waysout > button:hover:not(:disabled) .way {
   transform: scale(1.04);
 }
 @media (min-width: 1500px) and (min-height: 1050px) {
@@ -3590,10 +3665,6 @@ canvas.signs {
 @media (max-width: 760px) {
   #court .sh h3 {
     font-size: 21px;
-  }
-  #court #walk,
-  #court #night {
-    margin-top: 2px;
   }
   #court.sheet {
     --stand: 100px;
@@ -3625,27 +3696,26 @@ canvas.signs {
   #court #waysout > button {
     margin-top: 0;
   }
-  #court #sail {
-    flex-direction: row;
-    gap: 6px;
-  }
-  #court #waysout :is(#walk, #night) {
-    font-size: 17px;
+  #court #waysout > button {
+    font-size: 16px;
   }
 }
 
-/* on a narrow screen the boat has a row of its own */
+/* on a narrow screen all four still fit beside each other */
 @media (max-width: 760px) and (min-height: 481px) {
   #waysout {
-    flex-wrap: wrap;
+    --share: 0.62;
+    gap: 2px;
   }
-  #court #sail {
-    order: -1;
-    flex: 1 0 100%;
-  }
-  #court #waysout :is(#walk, #night) {
-    font-size: 18px;
+  #court #waysout > button {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 4px 1px 3px;
+    font-size: 15px;
     line-height: 1.15;
+  }
+  #court #waysout > #sail {
+    flex-grow: 1.35;
   }
 }
 
@@ -3699,6 +3769,7 @@ canvas.signs {
 }
 #intro.bigstone,
 #endc.bigstone,
+#naming.bigstone,
 #sebayt.bigstone {
   background:
     radial-gradient(ellipse 75% 62% at 50% 42%, #ffd9860d 0, #7a3c1238 45%, #3d1a08c0 115%),
@@ -3706,6 +3777,7 @@ canvas.signs {
 }
 #intro.bigstone .t,
 #endc.bigstone .t,
+#naming.bigstone .t,
 #sebayt.bigstone .t,
 #mpop .stela {
   isolation: isolate;
@@ -3915,6 +3987,55 @@ canvas.signs {
   display: grid;
   place-items: center;
   padding: calc(18px + var(--st)) 18px 18px;
+}
+#naming {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: calc(18px + var(--st)) 18px 18px;
+}
+#naming[hidden] {
+  display: none;
+}
+#naming.bigstone .t {
+  max-width: 560px;
+}
+#naming .p {
+  padding: 10px 40px 16px;
+}
+#naming h2 {
+  margin: 0 0 8px;
+  font-size: 28px;
+  line-height: 1.15;
+  text-align: center;
+}
+#naming p {
+  margin: 0 0 16px;
+  font-size: 18px;
+}
+/* a hollow in the stone to write in */
+#naming input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 3px;
+  background: #8a552633;
+  box-shadow:
+    inset 0 3px 5px #4f2a0c99,
+    0 1px 0 #fff0cb;
+  color: #5b2410;
+  font:
+    700 26px Caudex,
+    serif;
+  text-align: center;
+}
+@media (max-width: 480px) {
+  #naming .p {
+    padding: 8px 20px 12px;
+  }
 }
 #sebayt[hidden] {
   display: none;
@@ -4252,10 +4373,10 @@ canvas.signs {
   z-index: 7;
   overflow: hidden;
 }
-#palace :is(h2, #pout, .view) {
+#palace :is(h2, #pout, #pname, .view) {
   transition: opacity 0.4s;
 }
-#palace.moving :is(h2, #pout, .view) {
+#palace.moving :is(h2, #pout, #pname, .view) {
   opacity: 0;
   pointer-events: none;
   transition-duration: 0.15s;
@@ -4277,7 +4398,8 @@ canvas.signs {
   clip-path: inset(50%);
 }
 /* cut into the same stone as the names of the rooms */
-#pout {
+#pout,
+#pname {
   position: absolute;
   top: calc(10px + var(--st));
   right: 14px;
@@ -4303,7 +4425,19 @@ canvas.signs {
   text-transform: uppercase;
   text-shadow: 0 1px 0 #fff3d2;
 }
-#pout:is(:hover, :focus-visible) {
+#pname {
+  right: auto;
+  left: 14px;
+  max-width: calc(100vw - 150px);
+  overflow-wrap: anywhere;
+}
+#pname small {
+  display: block;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+:is(#pout, #pname):is(:hover, :focus-visible) {
   background: #4a1f0b;
   color: #ffd86b;
   outline-color: #ffd86b;
@@ -4340,19 +4474,9 @@ canvas.signs {
 #palace:not([hidden]) ~ #dlg {
   z-index: 8;
 }
-#palace:not([hidden]) ~ #sebayt {
+#palace:not([hidden]) ~ :is(#sebayt, #naming) {
   z-index: 9;
 }
-#walk {
-  display: block;
-  margin: 12px auto 0;
-  min-height: 46px;
-  padding: 8px 20px;
-  border-radius: 5px;
-  background: #ecdab0e0;
-  font-size: 17px;
-}
-
 /* the wall of a hungry year: see src/ui/hunger-wall.js */
 #hunger {
   position: fixed;
@@ -4708,6 +4832,65 @@ canvas.signs {
     inset 0 0 0 1.5px var(--line),
     0 2px 8px #2b170640;
 }
+/* Something the pharaoh had done to Egypt is being watched (src/ui/center-stage.js), so everything else makes way. */
+#curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: #1c1008;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+.curtained #curtain {
+  opacity: 1;
+}
+#hud,
+#tags {
+  transition: opacity 0.4s ease;
+}
+.onstage :is(#hud, #tags, #turn, #landnews, #realm, #citysigns, #info) {
+  opacity: 0;
+  pointer-events: none;
+}
+.onstage :is(#hud, #tags, #turn, #landnews, #realm, #citysigns, #info) * {
+  pointer-events: none;
+}
+#stagebar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 21;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 34px max(18px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom))
+    max(18px, env(safe-area-inset-left));
+  background: linear-gradient(#1c100800, #1c1008c0);
+  pointer-events: none;
+}
+#stagebar[hidden] {
+  display: none;
+}
+#stagesays {
+  margin: 0;
+  font-size: clamp(18px, 2.4vw, 26px);
+  color: #fbeed2;
+  text-shadow: 0 1px 6px #1c1008;
+}
+#stagego {
+  flex: none;
+  min-height: 44px;
+  padding: 6px 20px;
+  border-radius: 22px;
+  font-size: 16px;
+  background: var(--night);
+  color: var(--ink);
+  box-shadow:
+    inset 0 0 0 1.5px var(--line),
+    0 2px 8px #2b170640;
+  pointer-events: auto;
+}
 /* A stay in the city that has its true size on the map (src/ui/city-view.js) */
 #city {
   position: fixed;
@@ -4715,7 +4898,9 @@ canvas.signs {
   overflow: hidden;
   pointer-events: none;
 }
-.citysign {
+/* only the word and its light can be tapped, because the room around them covers other signs */
+.citysign span,
+.citysign::after {
   pointer-events: auto;
 }
 .incity :is(#tags, #news, #foot, #more, #turn, #marks, #landnews) {
@@ -4775,6 +4960,8 @@ canvas.signs {
   color: #ffe2a0;
 }
 .citysign span {
+  margin: -5px -8px;
+  padding: 5px 8px;
   transform: translateY(calc(-1 * var(--up, 0px)));
 }
 .citysign::before {
@@ -4814,6 +5001,67 @@ canvas.signs {
 }
 #citysigns.flying .citysign {
   opacity: 0;
+}
+/* Memphis, where you go through the town yourself (src/ui/city-stroll.js) */
+.strolls #c {
+  cursor: grab;
+}
+.strolls #c:active {
+  cursor: grabbing;
+}
+.strolls .citysign.far {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.4s,
+    visibility 0s 0.4s;
+}
+.strolls #citysigns.flying .citysign:not(.far) {
+  opacity: 1;
+}
+/* moving its trees and flower beds (src/ui/move-gardens.js) */
+#gardening {
+  position: absolute;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  max-width: 70vw;
+}
+#gardening[hidden],
+#gardening [hidden] {
+  display: none;
+}
+#gardening .wall {
+  padding: 9px 14px;
+  font-size: 16px;
+}
+#gardening button {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.gardening #citysigns {
+  display: none;
+}
+.gardening.overgarden #c {
+  cursor: pointer;
+}
+.setoff :is(#pic, #say, #txt, #card .band) {
+  display: none;
+}
+.setoff #in {
+  display: block;
+  padding: 6px 12px;
+}
+.setoff #card {
+  width: auto;
+}
+#citysigns.flying .citysign span,
+#citysigns.flying .citysign::after,
+.citysign.off::after {
   pointer-events: none;
 }
 @media (min-aspect-ratio: 1/1) {
@@ -5755,5 +6003,243 @@ canvas.signs {
   }
   .choice .ink b {
     font-size: 17px;
+  }
+}
+
+/* the name of whatever the mouse points at, on a slip of papyrus over the lit ground */
+#c.points {
+  cursor: pointer;
+}
+.pointed-name {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 14px 6px;
+  border-radius: 4px;
+  background: #f3dfb1 var(--pap) 0 0/460px;
+  background-blend-mode: multiply;
+  color: var(--ink);
+  box-shadow:
+    inset 0 0 0 1.5px var(--line),
+    0 2px 8px #1d100466;
+  font-size: 19px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s;
+}
+.pointed-name.shown {
+  opacity: 1;
+}
+.pointed-name .hg {
+  color: var(--gold);
+  font-size: 23px;
+  line-height: 1;
+}
+.pointed-name .hg:empty {
+  display: none;
+}
+
+/* the first morning: only the way to the palace */
+#steps.only-court {
+  display: flex;
+  justify-content: center;
+}
+#bar:has(#steps.only-court) {
+  width: fit-content;
+  min-width: 0;
+}
+#steps.only-court button {
+  min-width: 190px;
+}
+
+/* three signs to choose a seal from */
+.sealsigns {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 12px;
+}
+.bigstone .t .p .sealsigns button.sealsign:not(.flag) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 20px;
+}
+.sealsigns .hg {
+  font-size: 44px;
+  line-height: 52px;
+}
+@media (min-width: 761px) {
+  .sealsign:nth-child(2) .hg {
+    translate: 0 -14px;
+  }
+  .sealsign:nth-child(3) .hg {
+    translate: 0 -7px;
+  }
+  #endc:has(.sealsigns) .carved {
+    max-height: 24vh;
+    object-fit: contain;
+  }
+}
+@media (max-width: 760px) {
+  .sealsigns {
+    gap: 8px;
+  }
+  .bigstone .t .p .sealsigns button.sealsign:not(.flag) {
+    flex-direction: column;
+    gap: 0;
+    font-size: 16px;
+  }
+}
+
+/* the pharaoh's own colour, over whoever speaks in a room of the palace (src/ui/palace-room.js) */
+#dlg:has(.room) #card > .band {
+  background-color: var(--royal);
+}
+
+/* the crown of the great wife is tall, so her stone stands up over the card (src/ui/dialog.js) */
+#card.crowned {
+  overflow: visible;
+  position: relative;
+}
+#card.crowned #pic {
+  align-self: end;
+  width: min(210px, 32vh);
+  margin-top: max(-250px, -34vh);
+}
+@media (max-width: 760px) {
+  #card.crowned #pic {
+    width: 92px;
+    margin-top: -96px;
+  }
+}
+
+/* the room with the crowns: see src/ui/crown-room.js */
+#crowns {
+  position: fixed;
+  inset: 0;
+  z-index: 12;
+  background: #120a05;
+  animation: into-the-room 0.6s ease-out;
+}
+#crowns.leaving {
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+@keyframes into-the-room {
+  from {
+    opacity: 0;
+  }
+}
+#crowncanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+#crowncanvas:active {
+  cursor: grabbing;
+}
+#crownsays {
+  position: absolute;
+  right: max(5vw, 24px);
+  top: 50%;
+  width: min(330px, 34vw);
+  transform: translateY(-50%);
+  color: #f3e2bd;
+  text-shadow: 0 1px 6px #000c;
+  transition: opacity 0.4s;
+}
+/* a shadow behind the words, for when the next crown stands there */
+#crownsays:not(.atdoor)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -50px -60px;
+  background: radial-gradient(closest-side, #120a05e6 62%, #120a0500);
+}
+#crownsays.quiet {
+  opacity: 0;
+}
+/* from the door you see all of them, so the words lie low on the floor in front */
+#crownsays.atdoor {
+  top: auto;
+  right: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  width: min(420px, 90vw);
+  transform: translateX(50%);
+  text-align: center;
+}
+#crownsays.atdoor #crownopts {
+  margin-top: 10px;
+  justify-content: center;
+}
+#crownsays.atdoor #crownname {
+  margin-bottom: 4px;
+}
+#crownsays.atdoor #crownlines p {
+  margin: 0;
+}
+/* a face that a crown was put on (src/art/worn-crowns.js) */
+#pic canvas.face {
+  position: static;
+  height: auto;
+}
+#crownname {
+  margin: 0 0 10px;
+  font-size: 32px;
+  line-height: 1.1;
+  color: #f0bf5c;
+}
+#crownlines p {
+  margin: 0 0 8px;
+  font-size: 20px;
+  line-height: 1.35;
+}
+#crownopts {
+  display: grid;
+  gap: 8px;
+  margin-top: 20px;
+}
+#crownopts .sure {
+  margin: 0;
+  font-size: 20px;
+}
+#crownopts button {
+  padding: 9px 14px;
+  border: 1px solid #c9912a80;
+  border-radius: 4px;
+  background: #1c1008c9;
+  color: #f3e2bd;
+  font-size: 18px;
+  line-height: 1.25;
+  text-align: left;
+}
+#crownopts button:is(:hover, :focus-visible) {
+  border-color: #f0bf5c;
+  background: #3a2210e0;
+}
+#crownopts small {
+  display: block;
+  font-size: 15px;
+  color: #c9ae7c;
+}
+@media (max-aspect-ratio: 1/1) {
+  #crownsays {
+    top: auto;
+    right: 18px;
+    bottom: max(18px, env(safe-area-inset-bottom));
+    left: 18px;
+    width: auto;
+    transform: none;
   }
 }

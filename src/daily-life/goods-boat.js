@@ -14,6 +14,7 @@ import { copperMakes } from "../rules/copper-goods.js";
 import { manLook, workerLook } from "../movement/looks.js";
 import { turnBetween } from "../movement/noticing.js";
 import { workAt } from "../movement/river-clock.js";
+import { bend } from "../movement/landing.js";
 import { mooredAt } from "../movement/moorings.js";
 import { hullSize, passes } from "../movement/river-traffic.js";
 import { measured, onPath } from "../movement/caravans.js";
@@ -25,7 +26,6 @@ const DECK = 0.36 * SIZE;
 const BESIDE_THE_DOCK = 1.62;
 const COMES_FROM = 6;
 export const ARRIVES = 12; // seconds
-const ALONGSIDE = 0.3; // the share of that in which a boat only moves towards the bank, or away from it
 const SAILS_OUT = 2.4; // from the bank
 
 const MEN = 2;
@@ -59,6 +59,7 @@ const SPEARS = bundles("spearBundle", 1, 3, [0.4, 0.08, 0.05]);
 const GOLD = bundles("goldBag", 3, 2, [0.15, 0.14, 0.09]);
 const FROM_COPPER = {
   homes: bundles("bowlStack", 3, 2, [0.16, 0.16, 0.1]),
+  abroad: bundles("bowlStack", 3, 2, [0.16, 0.16, 0.1]),
   tools: bundles("adzeBundle", 1, 3, [0.36, 0.08, 0.055]),
 };
 export const ALL_BUNDLES = [POTS, CLOTH, ROLLS, SPEARS, GOLD, ...Object.values(FROM_COPPER), BREAD];
@@ -207,20 +208,16 @@ function drawAshore(quay, pieces, { thing, size }, share = 1) {
   }
 }
 
-// The boat of the month before goes on up the river while the new one comes in.
+// The boat of the month before goes on up the river while the new one comes in. Both go where their bow points.
 function pathOf(index, quay, share, leaving) {
-  const part = leaving ? share : 1 - share; // from 0 at the bank to 1 far away
-  const smooth = (value) => value * value * (3 - 2 * value);
-  const out = smooth(clamp(part / ALONGSIDE, 0, 1));
-  const gone = clamp((part - ALONGSIDE * 0.7) / (1 - ALONGSIDE * 0.7), 0, 1);
-  const eased = leaving ? gone * gone : smooth(gone);
-  const x = quay.boat.x + eased * (leaving ? -COMES_FROM - 2 : COMES_FROM);
-  const from = mooredAt(quay.boat.x, quay.side, WIDE, quay.season) - out * SAILS_OUT;
-  const z = riverZ(x) + quay.side * from;
-  const slope = riverZ(x + 0.1) - riverZ(x - 0.1);
+  const { boat, side, season } = quay;
+  const at = side * mooredAt(boat.x, side, WIDE, season);
+  const far = { x: boat.x + (leaving ? -COMES_FROM - 2 : COMES_FROM), d: at - side * SAILS_OUT };
+  const near = { x: boat.x, d: at };
+  const { x, d, turn } = leaving ? bend(near, far)(share * share) : bend(far, near)(1 - (1 - share) ** 1.6);
   // It is far enough away to grow small.
   const size = leaving ? 1 - clamp((share - 0.88) / 0.12, 0, 1) * 0.99 : 1;
-  return { x, z, turn: -Math.PI / 2 - Math.atan(slope * 5), size };
+  return { x, z: riverZ(x) + d, turn, size };
 }
 
 // ---- The two who carry ----
