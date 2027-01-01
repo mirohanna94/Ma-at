@@ -6,7 +6,6 @@ import { withQuestions } from "../rules/questions.js";
 import { is } from "../rules/sliders.js";
 import { state } from "../rules/state.js";
 import {
-  COLOURS,
   crownById,
   crowns,
   CROWNS,
@@ -14,6 +13,7 @@ import {
   daughters,
   goldInCrowns,
   isInherited,
+  offered,
   PHARAOHS,
   pharaohsCrown,
   palaceColour,
@@ -22,12 +22,13 @@ import {
   wifesCrown,
   tasteOfPharaoh,
 } from "./store.js";
-import { chooseColour, fill, round, setScenes } from "./season.js";
+import { chooseColour, fill, leaveItPlain, round, setScenes } from "./season.js";
 import {
   ATE,
   COLOUR_NAMES,
   CROWN_NAMES,
   CROWN_NOTES,
+  HOUSE_PAINTER,
   HUNGRY,
   JEWELLER,
   OLD_CROWN,
@@ -38,42 +39,90 @@ import {
 const calm = (asks) => asks.map((ask) => ({ mood: "calm", ...ask }));
 const lower = (text) => text[0].toLowerCase() + text.slice(1);
 
+// The two boards to choose from. `answers` is what is said about each when it's chosen.
+const boards = (says, answers, plain) =>
+  offered().map((colour) => {
+    const [t, sub] = PAINTER.boards[colour];
+    return {
+      t,
+      sub,
+      f: () => {
+        chooseColour(colour, plain);
+        return says("pleased", answers[colour]);
+      },
+    };
+  });
+const byThePainters = Object.fromEntries(
+  Object.entries(PAINTER.boards).map(([colour, [, , answer]]) => [colour, answer]),
+);
+
+/** Every pharaoh can have the walls done by somebody from the house. It costs nothing, and it looks like it. */
+export function housePainterComes() {
+  const who = newGuest(HOUSE_PAINTER.role, { f: 0, old: 1 });
+  const old = palaceColour();
+  const says = (mood, text) => ({ who, mood, text });
+  return withQuestions({
+    who,
+    mood: "calm",
+    text: old ? fill(HOUSE_PAINTER.again, { old: COLOUR_NAMES[old] }) : HOUSE_PAINTER.first,
+    asks: calm(HOUSE_PAINTER.asks),
+    opts: [
+      ...boards(says, HOUSE_PAINTER.answers, true),
+      ...(old ? [] : [{ t: PAINTER.keep, f: () => says("calm", HOUSE_PAINTER.kept) }]),
+    ],
+  });
+}
+
+/** The royal painters have looked at what the house painter did. */
+export function painterMendsIt() {
+  const who = newGuest(PAINTER.role, { f: 0 });
+  const now = palaceColour();
+  const other = offered().find((colour) => colour !== now);
+  const says = (mood, text) => ({ who, mood, text });
+  return withQuestions({
+    who,
+    mood: "calm",
+    text: PAINTER.sawIt,
+    asks: calm([PAINTER.whoDidIt, ...PAINTER.asks]),
+    opts: [
+      {
+        t: PAINTER.properly,
+        f: () => {
+          chooseColour(now);
+          return says("pleased", byThePainters[now]);
+        },
+      },
+      {
+        t: PAINTER.another,
+        sub: PAINTER.boards[other][1],
+        f: () => {
+          chooseColour(other);
+          return says("pleased", byThePainters[other]);
+        },
+      },
+      {
+        t: PAINTER.likesIt,
+        f: () => {
+          leaveItPlain();
+          return says("calm", PAINTER.leftIt);
+        },
+      },
+    ],
+  });
+}
+
 export function painterComes() {
   const who = newGuest(PAINTER.role, { f: 0 });
   const old = palaceColour();
   const says = (mood, text) => ({ who, mood, text });
-  const facts = { old: COLOUR_NAMES[old] };
   return withQuestions({
     who,
     mood: "pleased",
-    text: old ? fill(PAINTER.again, facts) : PAINTER.first,
+    text: old ? fill(PAINTER.again, { old: COLOUR_NAMES[old] }) : PAINTER.first,
     asks: calm(PAINTER.asks),
     opts: [
-      ...(old
-        ? [
-            {
-              t: fill(PAINTER.keepOld, facts),
-              f: () => {
-                chooseColour(old);
-                return says("pleased", PAINTER.keptOld);
-              },
-            },
-          ]
-        : []),
-      ...Object.keys(COLOURS)
-        .filter((colour) => colour !== old)
-        .map((colour) => {
-          const [t, sub, answer] = PAINTER.pots[colour];
-          return {
-            t,
-            sub,
-            f: () => {
-              chooseColour(colour);
-              return says("pleased", answer);
-            },
-          };
-        }),
-      { t: PAINTER.keep, f: () => says("calm", PAINTER.kept) },
+      ...boards(says, byThePainters, false),
+      ...(old ? [] : [{ t: PAINTER.keep, f: () => says("calm", PAINTER.kept) }]),
     ],
   });
 }
@@ -392,4 +441,4 @@ onLater({
   },
 });
 
-setScenes({ painterComes, jewellerComes });
+setScenes({ housePainterComes, painterComes, painterMendsIt, jewellerComes });
