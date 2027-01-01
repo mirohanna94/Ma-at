@@ -15,7 +15,7 @@ import { buildPalace, buildPalaceQuay } from "./palace.js";
 import { buildRoyalColour } from "./royal-colour.js";
 import { buildBlownSand } from "./blown-sand.js";
 import { buildBodies } from "./people-bodies.js";
-import { peopleFiles, templePicture } from "./people-files.js";
+import { peopleFiles, templePictures } from "./people-files.js";
 import { hangCarvings } from "./temple-carvings.js";
 import { buildPeople } from "./people-models.js";
 import { loadRecordings } from "../movement/recordings.js";
@@ -63,7 +63,7 @@ export function buildWorld() {
   makeRoomForMonuments();
   buildPeople();
   buildBodies(peopleFiles);
-  hangCarvings(templePicture);
+  hangCarvings(templePictures);
   loadRecordings(peopleFiles);
   buildDust();
   buildGroundLights();

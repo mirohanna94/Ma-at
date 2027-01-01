@@ -1,12 +1,14 @@
-"""Sculpts the stone statues that cities put up for themselves, and packs them for the game.
+"""Sculpts the stone statues that stand in cities, and packs them for the game.
 
-All five were measured off photographs by the Metropolitan Museum, which it marks as free to use:
+All six were measured off photographs by the Metropolitan Museum, which it marks as free to use:
 
     seated     a pharaoh on a throne, limestone, about 1473-1458 BC, Met 29.3.2 (Hatshepsut)
     kneeling   a pharaoh offering two jars, granite, about 1473-1458 BC, Met 29.3.1 (Hatshepsut)
     sphinx     a pharaoh with a lion's body, granite, about 1473-1458 BC, Met 31.3.166 (Hatshepsut)
     lioness    the goddess Sakhmet on a throne, granodiorite, about 1386-1347 BC, Met 15.8.2
     scribe     a man writing on his lap, granodiorite, about 1328-1314 BC, Met 23.10.1 (Haremhab)
+    baboon     Thoth's animal, limestone, 4th century BC, Met 1971.51. The mane is that of an older one in faience, about 1400 BC,
+               Cleveland 1988.154. It is like the giants that Amenhotep III put up for Thoth at Hermopolis
 
 x is the figure's left, y is up and z is forwards. What has broken off is put back.
 
@@ -226,11 +228,108 @@ def scribe(clay):
     mans_face(clay, 12.75, 1.15, -0.5)
 
 
+def baboon(clay):
+    f = 1.5  # the top of the stone he sits on
+    slab(clay, (0, 0.75, 0.9), (2.75, 0.75, 3.75), 0.05)
+    # A heavy body that leans forward a little, with its weight on the rump.
+    clay.lathe(
+        [
+            [f - 0.2, 0, 2.05, -2.3, 1.6],
+            [f + 1.2, 0, 2.15, -2.45, 1.7],
+            [f + 2.8, 0, 1.85, -2.35, 1.75],
+            [f + 4.4, 0, 1.85, -2.2, 1.75],
+            [f + 6.0, 0, 1.9, -1.95, 1.55],
+            [f + 7.2, 0, 1.3, -1.5, 1.1],
+        ],
+        0.2,
+        power=2.2,
+    )
+    for side in BOTH:
+        # Folded legs: the haunch, the knee up in front, the shin down to a long foot.
+        clay.ball((side * 1.55, f + 1.35, -0.75), (1.05, 1.4, 1.65), 0.5)
+        clay.rod([(side * 1.6, f + 1.5, -0.7), (side * 1.72, f + 2.45, 2.55)], [1.0, 0.68], 0.35)
+        clay.rod([(side * 1.72, f + 2.4, 2.75), (side * 1.68, f + 1.2, 2.45), (side * 1.62, f + 0.4, 2.1)], [0.62, 0.5, 0.42], 0.25, bend=True)
+        clay.rod([(side * 1.62, f + 0.3, 1.9), (side * 1.66, f + 0.26, 3.7)], [0.42, 0.44], 0.2, flat=(0.85, 1.25, 1))
+        for toe in range(4):
+            across = side * 1.66 + (toe - 1.5) * 0.27
+            clay.rod([(across, f + 0.27, 3.6), (across, f + 0.17, 4.35 - 0.1 * abs(toe - 1.5))], [0.17, 0.14], 0.05)
+        # The arms come out from under the mane, and the hands hang over the knees.
+        clay.rod([(side * 2.05, f + 5.0, -0.1), (side * 2.3, f + 3.9, 0.5), (side * 1.95, f + 3.35, 2.1), (side * 1.76, f + 3.2, 2.9)], [0.75, 0.62, 0.48, 0.38], 0.2, bend=True)
+        clay.ball((side * 1.74, f + 3.1, 3.15), (0.5, 0.34, 0.5), 0.15)
+        for finger in range(4):
+            across = side * 1.74 + (finger - 1.5) * 0.25
+            clay.rod([(across, f + 3.12, 3.2), (across, f + 2.8, 3.5), (across, f + 2.15 + 0.1 * abs(finger - 1.5), 3.46)], [0.16, 0.15, 0.12], 0.04, bend=True)
+    # The mane is a cape over the shoulders, which ends in a clear edge above the elbows.
+    clay.lathe(
+        [
+            [f + 3.35, 0, 2.72, -2.55, 1.85],
+            [f + 3.7, 0, 2.8, -2.65, 2.0],
+            [f + 5.2, 0, 2.62, -2.55, 2.05],
+            [f + 6.6, 0, 2.15, -2.3, 1.75],
+            [f + 7.6, 0, 1.6, -1.95, 1.3],
+            [f + 8.4, 0, 1.2, -1.6, 0.9],
+        ],
+        0.06,
+        power=2.15,
+    )
+    # Tufts of hair, in rows that lie over each other like tiles.
+    def tufts(x, y, z):
+        row = (f + 9.0 - y) / 0.62
+        number = np.floor(row)
+        down = row - number
+        around = np.arctan2(x, z + 0.3) * 5.2 + number * 0.5
+        across = np.mod(around, 1) - 0.5
+        tip = 1 - 1.5 * across**2 * 1.6
+        return 0.1 * down * smooth_step(0.0, 0.12, tip - down) * smooth_step(f + 3.3, f + 3.7, y) - 0.05 * ridge(np.abs(across) - 0.5, 0.1)
+
+    clay.press((-3.2, f + 3.3, -3), (3.2, f + 7.5, 2.6), tufts)
+    # The head: a ruff of hair, which is wide beside the face, and a long muzzle.
+    clay.lathe(
+        [
+            [f + 6.5, 0, 1.75, -1.7, 0.95],
+            [f + 7.3, 0, 2.0, -1.85, 0.95],
+            [f + 8.4, 0, 1.95, -1.8, 0.95],
+            [f + 9.3, 0, 1.55, -1.5, 0.95],
+            [f + 10.0, 0, 0.9, -0.9, 0.7],
+            [f + 10.2, 0, 0.35, -0.4, 0.3],
+        ],
+        0.12,
+        power=2.2,
+    )
+    clay.press(
+        (-2.3, f + 6.4, -2.2),
+        (2.3, f + 10.2, 0.9),
+        lambda x, y, z: -0.07 * ridge(np.mod(np.arctan2(y - f - 8.6, np.abs(x) + 0.35 * np.abs(z - 0.9)) * 4.6, 1) - 0.5, 0.16) * smooth_step(1.05, 1.3, np.hypot(x, (y - f - 8.6) * 0.9)),
+    )
+    clay.ball((0, f + 8.75, 0.75), (1.12, 1.15, 0.75), 0.15)
+    clay.rod([(0, f + 8.45, 0.9), (0, f + 7.85, 1.9), (0, f + 7.55, 2.4)], [0.86, 0.72, 0.64], 0.3, flat=(1, 1.02, 1))
+    clay.ball((0, f + 7.72, 2.85), (0.54, 0.5, 0.26), 0.2)
+    # Nose ridge, nostrils and mouth.
+    clay.rod([(0, f + 9.0, 1.45), (0, f + 8.45, 2.15), (0, f + 8.1, 2.8)], [0.2, 0.2, 0.24], 0.2)
+    for side in BOTH:
+        clay.rod([(side * 0.48, f + 8.6, 1.55), (side * 0.46, f + 8.1, 2.35)], [0.2, 0.17], 0.18)
+        clay.ball((side * 0.17, f + 8.05, 3.08), (0.1, 0.1, 0.14), 0.03, carve=True)
+        clay.rod([(side * 0.05, f + 9.28, 1.42), (side * 0.95, f + 9.2, 1.2)], [0.26, 0.2], 0.1)
+        clay.ball((side * 0.52, f + 8.9, 1.52), (0.34, 0.22, 0.24), 0.06, carve=True)
+        clay.ball((side * 0.52, f + 8.9, 1.28), (0.25, 0.18, 0.2), 0.02)
+        clay.ball((side * 1.42, f + 9.1, 0.55), (0.28, 0.42, 0.3), 0.06)
+        clay.ball((side * 1.55, f + 9.08, 0.78), (0.16, 0.27, 0.16), 0.04, carve=True)
+    clay.press((-0.9, f + 7.0, 1.9), (0.9, f + 7.75, 3.6), lambda x, y, z: -0.09 * ridge(y - f - 7.4 - 0.1 * np.abs(x), 0.06))
+    # The full moon in the new moon, which Thoth wears.
+    clay.rod([(0, f + 10.0, -0.3), (0, f + 10.6, -0.3)], [0.55, 0.4], 0.1)
+    clay.ball((0, f + 12.25, -0.3), (1.6, 1.6, 0.32), 0.04)
+    bow = [(1.95 * np.sin(t), f + 12.25 - 1.85 * np.cos(t), -0.3) for t in np.linspace(-1.6, 1.6, 13)]
+    clay.rod(bow, 0.1 + 0.27 * np.cos(np.linspace(-1.5, 1.5, 13)), 0.05)
+    # The tail lies round his side.
+    clay.rod([(0.6, f + 0.3, -2.4), (2.2, f + 0.25, -2.1), (2.62, f + 0.22, -0.6), (2.5, f + 0.22, 1.0)], [0.34, 0.3, 0.27, 0.24], 0.08, bend=True)
+
+
 STATUES = {
     "seated": dict(make=seated, low=(-3.0, -0.1, -2.6), high=(3.0, 15.8, 6.3), size=0.05, middle=1.8),
     "kneeling": dict(make=kneeling, low=(-3.0, -0.1, -3.9), high=(3.0, 16.0, 4.5), size=0.045, middle=0.3),
     "sphinx": dict(make=sphinx, low=(-3.1, -0.1, -8.5), high=(3.1, 11.8, 8.5), size=0.045, middle=0.0),
     "lioness": dict(make=lioness, low=(-3.0, -0.1, -2.6), high=(3.0, 18.8, 6.3), size=0.047, middle=1.8),
+    "baboon": dict(make=baboon, low=(-3.1, -0.1, -3.0), high=(3.1, 15.9, 4.8), size=0.05, middle=0.9, triangles=10000),
     "scribe": dict(make=scribe, low=(-4.6, -0.1, -3.7), high=(4.6, 15.2, 4.3), size=0.05, middle=0.3),
 }
 
@@ -242,7 +341,7 @@ def make(name):
     statue["make"](figure)
     cut, _, y, _ = figure.part(low, (high[0], 0.3, high[2]))
     figure.d[cut] = np.maximum(figure.d[cut], -y)
-    points, normals, shade, faces = cast(figure, 5000)
+    points, normals, shade, faces = cast(figure, statue.get("triangles", 5000))
     least, scale = points.min(0), (points.max(0) - points.min(0)).max() / 65535
     text = lambda array: base64.b64encode(array.tobytes()).decode()
     return name, dict(

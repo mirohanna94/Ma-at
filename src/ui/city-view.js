@@ -1,4 +1,4 @@
-// A stay in Thebes or Memphis, as they stand on the map (src/art/great-city.js). The camera comes down into it, the places to go
+// A stay in a city, as it stands on the map (src/art/great-city.js). The camera comes down into it, the places to go
 // have signs, and it flies to where the pharaoh is going. It is the same city that you see from far away, so nothing opens or
 // closes. What happens there is in src/events/thebes.js and
 // src/events/walk-into-city.js.
@@ -13,7 +13,7 @@ import { byId, make } from "../lib/dom.js";
 import { clamp, lerp, TAU } from "../lib/maths.js";
 import { FLOOR_HEIGHT, HOUSE_SIZE, LARGEST } from "../map/city-plan.js";
 import { GREAT_CITY, TEMPLE_FRONT } from "../map/great-city.js";
-import { riverZ } from "../map/geography.js";
+import { CITY_SPOTS, riverZ } from "../map/geography.js";
 import { cityPlans } from "../map/growing-cities.js";
 import { roadAt } from "../map/road-lines.js";
 import { viewGoal } from "../movement/camera.js";
@@ -25,6 +25,7 @@ import { MEMPHIS } from "../rules/masons.js";
 import { state } from "../rules/state.js";
 import { SETTLEMENTS } from "../text/settlements.js";
 import { endStroll, keepInTown, signReach, startStroll, strollOn } from "./city-stroll.js";
+import { insideOf } from "./inside-cities.js";
 import { offerGardens, stopGardening } from "./move-gardens.js";
 import { spreadSigns } from "./spread-signs.js";
 
@@ -66,7 +67,7 @@ const MEMPHIS_PLACES = {
   north: { u: -5.55, v: 10.1, d: 4.8, el: 0.76, side: -0.2 },
 };
 // `arrive` is what you see first, and `views` are the ones with signs to choose from. `spreads` if places are further apart in a
-// larger town, and `far` is the size at which the whole city needs the whole distance.
+// larger town, and `far` is the size at which the whole city needs the whole distance. The other cities: inside-cities.js.
 const INSIDES = {
   thebes: {
     index: GREAT_CITY,
@@ -252,9 +253,9 @@ function stopStrolling() {
   endStroll();
 }
 
-// Comes back once the camera is down there. `name` is one of INSIDES.
+// Comes back once the camera is down there. `name` is "thebes" or the id of a city.
 export async function openCityView(name) {
-  const inside = INSIDES[name];
+  const inside = INSIDES[name] ?? insideOf(CITY_SPOTS.findIndex(({ id }) => id === name));
   const city = grownCities[inside.index];
   const { dead, at } = state.cities[inside.index];
   if (dead || at || !city.size) {

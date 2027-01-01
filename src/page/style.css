@@ -5141,7 +5141,8 @@ canvas.signs {
 }
 /* moving its trees and flower beds (src/ui/move-gardens.js) */
 #gardening {
-  position: absolute;
+  position: fixed;
+  pointer-events: none;
   right: max(16px, env(safe-area-inset-right));
   bottom: max(16px, env(safe-area-inset-bottom));
   display: flex;
@@ -5163,7 +5164,8 @@ canvas.signs {
   pointer-events: auto;
   cursor: pointer;
 }
-.gardening #citysigns {
+.gardening :is(#citysigns, #tags, #marks),
+.onstage #gardening {
   display: none;
 }
 .gardening.overgarden #c {

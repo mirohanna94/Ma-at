@@ -37,6 +37,14 @@ import { walkThePalace } from "./palace.js";
 import { PALACE, pointAt } from "./pointed-place.js";
 import { openQuay } from "./quay-view.js";
 import { raidIsSteered } from "./raid-view.js";
+import {
+  carry,
+  holdsSomething,
+  isMovingGardens,
+  letGo,
+  pickUp,
+  pointAt as pointAtGarden,
+} from "./move-gardens.js";
 import { busy } from "./session.js";
 import { runQueue } from "./turn.js";
 import { openWorkers } from "./workers-sheet.js";
@@ -47,6 +55,7 @@ const REACH = 1.3; // how far from the middle of a workplace you can still point
 let pinchGap = 0;
 let turning = null;
 let pinchTurn = null;
+let carrier; // the finger that holds something from a garden
 export let cityDragged = 0;
 
 function placeNear(x, y, reach = 2.6) {
@@ -81,6 +90,9 @@ const boatAt = ({ x, z }) =>
 
 function pointerDown(event, place) {
   sound.start();
+  if (holdsSomething()) {
+    return;
+  }
   if (event.button === 2 || event.button === 1 || (event.button === 0 && event.altKey)) {
     turning = {
       id: event.pointerId,
@@ -89,6 +101,10 @@ function pointerDown(event, place) {
     };
     byId("info").hidden = true;
     byId("c").classList.add("turning");
+    return;
+  }
+  if (!pointers.size && pickUp(event.clientX, event.clientY)) {
+    carrier = event.pointerId;
     return;
   }
   const choosing = !byId("placeb").hidden;
@@ -110,6 +126,12 @@ function pointerDown(event, place) {
 }
 
 function pointerMove(event) {
+  if (holdsSomething()) {
+    if (event.pointerId === carrier) {
+      carry(event.clientX, event.clientY);
+    }
+    return;
+  }
   if (turning && turning.id === event.pointerId) {
     raidIsSteered();
     turnView(-(event.clientX - turning.x) * 0.0062, (event.clientY - turning.y) * 0.0045);
@@ -165,6 +187,10 @@ function pointerMove(event) {
 
 // What the mouse points at, unless something else lies there. Its name is shown until the mouse moves on.
 function lookUnder(event) {
+  if (isMovingGardens()) {
+    pointAtGarden(event.clientX, event.clientY);
+    return;
+  }
   const ground = !busy && !flying() && event.target === byId("c") && groundAt(event.clientX, event.clientY);
   const city =
     ground &&
@@ -184,6 +210,12 @@ function lookUnder(event) {
 }
 
 function pointerUp(event) {
+  if (holdsSomething()) {
+    if (event.pointerId === carrier) {
+      letGo(event.type === "pointerup");
+    }
+    return;
+  }
   if (turning && turning.id === event.pointerId) {
     turning = null;
     byId("c").classList.remove("turning");
@@ -194,7 +226,14 @@ function pointerUp(event) {
   }
   pinchGap = 0;
   if (drag) {
-    if (raid.city < 0 && !drag.pan && !drag.city && event.type === "pointerup" && !busy) {
+    if (
+      raid.city < 0 &&
+      !drag.pan &&
+      !drag.city &&
+      event.type === "pointerup" &&
+      !busy &&
+      !isMovingGardens()
+    ) {
       const ground = groundAt(event.clientX, event.clientY);
       const placeIndex =
         ground && !drag.k

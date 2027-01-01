@@ -6,7 +6,10 @@ import { visitCity } from "../src/events/city-visits.js";
 import { cityBelief } from "../src/gods/belief-store.js";
 import { guildStore, makeGuildOf } from "../src/guilds/guilds.js";
 import { TRADE_IDS } from "../src/guilds/trades.js";
+import { CITY_SPOTS } from "../src/map/geography.js";
+import { GREAT_CITY } from "../src/map/great-city.js";
 import { cityPlans } from "../src/map/growing-cities.js";
+import { insideOf } from "../src/ui/inside-cities.js";
 import { inAYard, YARD } from "../src/map/district-ground.js";
 import { inTheWay } from "../src/map/statue-ground.js";
 import { cityCrews } from "../src/rules/city-crews.js";
@@ -59,13 +62,30 @@ const begin = () => {
 beforeEach(begin);
 
 test("no house, tree or street stands in a yard, and each has streets of its own", () => {
-  for (const { x, z } of [...plan.plots, ...plan.trees]) {
-    assert.ok(!inAYard(plan, ...plan.toPlan(x, z)));
+  for (const town of cityPlans.filter(({ index }) => index !== GREAT_CITY)) {
+    const { id } = CITY_SPOTS[town.index];
+    assert.equal(town.yards.length, 2, id);
+    for (const { x, z } of [...town.plots, ...town.trees]) {
+      assert.ok(!inAYard(town, ...town.toPlan(x, z)), id);
+    }
+    for (const { side, u, v } of town.yards) {
+      assert.ok(town.plots.filter(({ district }) => district === side).length > 5, `${id} ${side}`);
+      assert.ok(town.reachedAt(u, v) < 0.45, `${id} never reaches its ${side} yard`);
+    }
   }
-  for (const { side } of plan.yards) {
-    assert.ok(plan.plots.filter(({ district }) => district === side).length > 12, side);
+});
+
+test("everything that has a sign stands apart in every town", () => {
+  for (const { index } of cityPlans.filter((town) => ![GREAT_CITY, MEMPHIS].includes(town.index))) {
+    const { spots } = insideOf(index);
+    const all = Object.entries(spots);
+    for (const [i, [name, one]] of all.entries()) {
+      for (const [other, two] of all.slice(i + 1)) {
+        const apart = Math.hypot(one.u - two.u, one.v - two.v);
+        assert.ok(apart > 1, `${CITY_SPOTS[index].id}: ${name} and ${other}`);
+      }
+    }
   }
-  assert.ok(cityPlans.every(({ yards }, index) => index === MEMPHIS || !yards.length));
 });
 
 test("every trade has buildings and things for its roofs, and every love of Ptah has a corner", () => {

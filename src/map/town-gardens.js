@@ -43,7 +43,32 @@ const GROUPS = {
   ],
 };
 
-const BUNCHES = [-9.4, -6.5, -4.4, 4.6, 8.7];
+const BUNCHES = { mem: [-9.4, -6.5, -4.4, 4.6, 8.7] };
+
+// In the other towns they stand wherever there is room, the nearest to the landing first.
+const MOST_GROUPS = 9;
+const KINDS_TOGETHER = ["sycamore bed bush", "sycamore bush", "bed bush", "sycamore bush", "bush"];
+function groupsWithRoom(plan, isOpen) {
+  const groups = [];
+  for (let v = 0.9; v < 11 && groups.length < MOST_GROUPS; v += 0.4) {
+    for (let u = 1.3; u < 9 && groups.length < MOST_GROUPS; u += 0.4) {
+      for (const side of [-1, 1]) {
+        const free =
+          plan.reachedAt(side * u, v) < 0.6 &&
+          isOpen(side * u, v, 0.44) &&
+          groups.every(([a, b]) => Math.hypot(a - side * u, b - v) > 2.4);
+        if (free) {
+          groups.push([side * u, v, KINDS_TOGETHER[groups.length % KINDS_TOGETHER.length]]);
+        }
+      }
+    }
+  }
+  return groups;
+}
+const bunchesOf = (id, { plots, toPlan }) => {
+  const along = plots.filter(({ from }) => from < 0.6).map(({ x, z }) => toPlan(x, z)[0]);
+  return BUNCHES[id] ?? [-0.85, -0.5, 0.55, 0.9].map((share) => share * Math.max(...along.map(Math.abs)));
+};
 
 /** What is in the way of something that needs so much `room` around it, or nothing. `spot` is in the plan of the town, and
  * `size` is how far the town has grown, if houses that have made way for the temple no longer count. */
@@ -96,8 +121,7 @@ export function whatIsAt(plan, [u, v], room, gardens, size = -1) {
 
 /** The gardens of a city: [{ kind, x, z, size, turn, luck, from, until }]. */
 export function gardensOf(id, plan) {
-  const groups = GROUPS[id] ?? [];
-  if (!groups.length) {
+  if (!plan.yards.length) {
     return [];
   }
   const dice = chance(77);
@@ -106,7 +130,7 @@ export function gardensOf(id, plan) {
   const put = (kind, u, v, size, turn, from) =>
     gardens.push({ kind, ...plan.toMap(u, v), size, turn, luck: dice(), from, until: Infinity });
 
-  for (const [u, v, kinds] of groups) {
+  for (const [u, v, kinds] of GROUPS[id] ?? groupsWithRoom(plan, isOpen)) {
     let last;
     for (const kind of kinds.split(" ")) {
       const many = { sycamore: 2, bush: 5, bed: 1 }[kind];
@@ -146,7 +170,7 @@ export function gardensOf(id, plan) {
     }
   }
   // In the shallow water at the foot of the bank, in thick bunches with open water between them.
-  for (const middle of BUNCHES) {
+  for (const middle of bunchesOf(id, plan)) {
     for (let i = 0; i < 7; i++) {
       const u = middle + (dice() - 0.5) * 1.3;
       const from = Math.min(0.5, plan.reachedAt(u, 0.6));

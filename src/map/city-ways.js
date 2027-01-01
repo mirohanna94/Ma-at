@@ -89,6 +89,14 @@ export function groundOf(plan, lifted) {
   for (let v = 4.2 * T; v < 13.2 * T; v += 0.3) {
     inHouses(0, v, 3.75 * T, 0.3);
   }
+  // The great statues before it, as far apart as each size of temple has them (src/art/temples-by-god.js).
+  for (const { small, size } of plan.yards.length ? plan.temples : []) {
+    const as = T * size * (small ? 1 : 1.25);
+    const [inner, outer] = [Math.max(0.36 * T, 0.47 * as), 0.98 * as];
+    for (const side of outer > inner ? [-1, 1] : []) {
+      inHouses((side * (inner + outer)) / 2, plan.templeFront - 1.3 * as, (outer - inner) / 2, 0.33 * as);
+    }
+  }
   smallTemples.forEach(({ u, v }) => inHouses(u, v + 2.4, 2, 2.9));
   plan.yards.forEach(({ u, v }) => inHouses(u, v, YARD.wide, YARD.deep));
   if (plan.shrines) {
@@ -292,7 +300,7 @@ export function waysThrough(plan) {
           add([begin, end], "stroll", from);
         } else {
           // The middle of the town, where it began, is always the busiest.
-          const many = from < 0.3 ? 2 : 1;
+          const many = from < 0.3 ? (plan.yards.length ? 3 : 2) : 1;
           for (let one = 0; one < many; one++) {
             doors.push(spot(i / long));
           }

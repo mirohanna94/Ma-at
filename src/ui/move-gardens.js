@@ -2,14 +2,19 @@
 // Everything grows by itself, so nobody has to. city-stroll.js passes on what the finger or the mouse does.
 import { DoubleSide, Mesh, MeshBasicMaterial, RingGeometry } from "three";
 import { floorUnder } from "../art/city-floor.js";
-import { drawGardens } from "../art/great-city.js";
+import { drawGardens, grownCities } from "../art/great-city.js";
 import { world } from "../art/stage.js";
 import { byId, make } from "../lib/dom.js";
 import { HOUSE_SIZE } from "../map/city-plan.js";
 import { groundWithout, isGrown, movableIn, whyNot } from "../map/moved-gardens.js";
+import { riverZ } from "../map/geography.js";
+import { flying, view } from "../movement/camera.js";
 import { groundAt, screenAt } from "../movement/picking.js";
 import { forgetMoves, movedIn, rememberMove } from "../rules/moved-gardens.js";
+import { state } from "../rules/state.js";
 import { MOVING } from "../text/moving-gardens.js";
+import { saveGame } from "./saves.js";
+import { busy } from "./session.js";
 
 const GOLD = "#f3c14b";
 const RED = "#c2412d";
@@ -19,10 +24,12 @@ const FINGER = 14; // how far beside it a finger may land, on the screen
 // How high and how wide they are, in houses.
 const LOOKS = { sycamore: [1.2, 0.45], palm: [1.3, 0.3], bush: [0.18, 0.2], bed: [0.06, 0.42] };
 
-let city; // while a town is open
+let city; // the town whose gardens can be moved now
+let visiting = false; // or else it is only looked at from close by, on the map
 let isOn = false;
 let hand; // { thing, ground, from, offset, start, moved, why } while something is held
 let ring;
+const withGardens = grownCities.filter(({ plan }) => plan.gardens.length);
 
 const heightOf = ({ kind, one }) => LOOKS[kind][0] * one.size * HOUSE_SIZE;
 const widthOf = ({ kind, one }) => LOOKS[kind][1] * one.size * HOUSE_SIZE;
@@ -111,6 +118,13 @@ export function carry(x, y) {
   }
 }
 
+// During a visit the game is saved when the visit is over.
+function keep() {
+  if (!visiting) {
+    saveGame();
+  }
+}
+
 /** Lets go of it. It goes back if it can't stand there, or if `keeps` is false. */
 export function letGo(keeps) {
   const { thing, from, moved } = hand;
@@ -126,6 +140,7 @@ export function letGo(keeps) {
     Object.assign(one, from);
   }
   hand = undefined;
+  keep();
   showRing(null);
   drawGardens();
   byId("gardensback").hidden = !movedIn(city.plan.index);
@@ -157,8 +172,7 @@ function turnOn(on) {
   }
 }
 
-/** Puts the button up in a town that has gardens. `begin` is called as soon as somebody starts. */
-export function offerGardens(where, begin) {
+function putUp(where, begin) {
   city = where;
   if (!byId("gardening")) {
     const button = (id, text, press) => {
@@ -176,20 +190,52 @@ export function offerGardens(where, begin) {
       button("gardensback", MOVING.back, () => {
         forgetMoves(city.plan.index);
         byId("gardensback").hidden = true;
+        keep();
       }),
       button("gardenmove", MOVING.begin, () => {
         turnOn(!isOn);
         if (isOn) {
-          byId("gardening").begin();
+          byId("gardening").begin?.();
         }
       }),
     );
-    byId("city").append(bar);
+    document.body.append(bar);
   }
   const bar = byId("gardening");
   bar.begin = begin;
   bar.hidden = false;
+  bar.style.bottom = visiting ? "" : byId("foot").offsetHeight + 12 + "px";
   turnOn(false);
+}
+
+/** Puts the button up in a town that the pharaoh visits. `begin` is called as soon as somebody starts. */
+export function offerGardens(where, begin) {
+  visiting = true;
+  putUp(where, begin);
+}
+
+const CLOSE = 15; // how near the camera has to be
+const BESIDE = 7;
+const isNear = ({ plan, size }) =>
+  size > 0 &&
+  view.d < CLOSE &&
+  Math.hypot(view.x - plan.middle.x, riverZ(view.x) * 0.6 + view.z - plan.middle.z) < BESIDE;
+
+/** With every picture: on the map the button is there for as long as you look at a town from close by. */
+export function offerGardensNearby() {
+  if (visiting) {
+    return;
+  }
+  const near =
+    !busy && !flying() && state.cities && !state.opening
+      ? withGardens.find((one) => !state.cities[one.plan.index].dead && isNear(one))
+      : undefined;
+  if (near !== city) {
+    stopGardening();
+    if (near) {
+      putUp(near);
+    }
+  }
 }
 
 export function stopGardening() {
@@ -198,4 +244,5 @@ export function stopGardening() {
     byId("gardening").hidden = true;
     city = undefined;
   }
+  visiting = false;
 }

@@ -252,7 +252,8 @@ export function animateCityPeople(time) {
     return;
   }
   const lookZ = riverZ(view.x) * 0.6 + view.z;
-  const reach = view.d < JOINTS_FROM ? Math.min(6, view.d * 0.42) : 0;
+  // From right above the street, those who walk towards you are the nearest, and not those in the middle.
+  const reach = view.d < JOINTS_FROM ? Math.min(6, 2.4 + view.d * 0.3) : 0;
   const inSight = 6 + view.d * 1.1;
   let withJoints = 0;
   const seconds = Math.min(0.2, Math.max(0, time - (lastTime ?? time)));

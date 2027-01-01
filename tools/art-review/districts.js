@@ -6,7 +6,7 @@ import { cityPlans } from "../../src/map/growing-cities.js";
 import { cityCrews } from "../../src/rules/city-crews.js";
 import { day } from "../../src/art/daylight.js";
 import { landMemory } from "../../src/rules/land.js";
-import { riverZ } from "../../src/map/geography.js";
+import { CITY_SPOTS, riverZ } from "../../src/map/geography.js";
 import { MEMPHIS } from "../../src/rules/masons.js";
 import { state } from "../../src/rules/state.js";
 import { GOD_FACETS } from "../../src/text/god-facets.js";
@@ -104,6 +104,71 @@ export const MEMPHIS_VIEWS = {
     at: inMemphis(u, v),
     ...{ d, el, az },
   })),
+};
+
+// Any of the other seven, grown as far as most of them get, with guilds in both quarters.
+const OTHERS = ["bub", "her", "hrm", "sai", "abd", "edf", "ele"];
+function grownWith(index, trades) {
+  landMemory().cities[index].built = SIZE;
+  day.at = 0.12;
+  guildStore().list = guildStore().list.filter(({ city }) => city !== index);
+  trades.forEach((trade, i) => {
+    const crew = { ...cityCrews()[0], id: 950 + index * 4 + i, city: index, guild: undefined };
+    cityCrews().push(crew);
+    Object.assign(makeGuildOf(crew, trade), { how: "thriving" });
+  });
+}
+/** Each of the other seven twice: the whole town, and from the landing. */
+export const OTHER_CITY_VIEWS = {
+  id: "other-cities",
+  group: "cities",
+  name: "The other seven from close by",
+  forms: OTHERS.flatMap((id) => {
+    const index = CITY_SPOTS.findIndex((one) => one.id === id);
+    const { facing } = cityPlans[index];
+    return [
+      ["the town", 0, 3.2, 11.5, 0.5, 0.15],
+      ["the landing", 0.3, 1.6, 6, 0.44, 0.25],
+    ].map(([name, u, v, d, el, side]) => ({
+      name: `${id}, ${name}`,
+      set: () => grownWith(index, ["weavers", "smiths"]),
+      at() {
+        const { x, z } = cityPlans[index].toMap(u, v);
+        return [x, z];
+      },
+      ...{ d, el, az: facing + side },
+    }));
+  }),
+};
+
+/** The temples that look like their gods. */
+export const TEMPLES_BY_GOD = {
+  id: "temples-by-god",
+  group: "cities",
+  name: "Temples by the kind of god",
+  forms: [
+    ["Thoth, from the landing", "hrm", 0.2, 4, 6.4, 0.34, 0.26],
+    ["Thoth, close by", "hrm", 0.1, 5.6, 3.5, 0.36, 0.1],
+    ["Bastet, from the landing", "bub", 0.2, 4, 6.4, 0.34, 0.26],
+    ["Bastet, close by", "bub", 0.1, 5.6, 3.5, 0.36, 0.1],
+    ["Horus, from the landing", "edf", 0.2, 4, 6.4, 0.34, 0.26],
+    ["Horus, close by", "edf", 0.1, 5.6, 3.5, 0.36, 0.1],
+  ].map(([name, city, u, v, d, el, side]) => {
+    const index = CITY_SPOTS.findIndex(({ id }) => id === city);
+    return {
+      name,
+      set: () =>
+        grownWith(
+          index,
+          ["papyrus", "scribes"].filter((trade) => TRADE_IDS.includes(trade)),
+        ),
+      at() {
+        const { x, z } = cityPlans[index].toMap(u, v);
+        return [x, z];
+      },
+      ...{ d, el, az: cityPlans[index].facing + side },
+    };
+  }),
 };
 
 // ---- The clip that shows Memphis: arriving, a hall that is going up, and a quarter at work ----

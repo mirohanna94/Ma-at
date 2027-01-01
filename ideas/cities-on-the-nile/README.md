@@ -251,3 +251,32 @@ Yousef, about a clip of boats: "What's happening with the crazy shift in color o
 - The same work found that the green land of the delta, the Fayum and Nubia had turned to bare sand in the live game. It was
   painted by replacing a line of the worn look, and that line changed when the sails were redone. Both now use `WEARS_DOWN`
   from `src/art/worn.js`, and `tests/worn.test.js` fails if it goes missing.
+
+## The other seven open too (2026-12-31)
+
+Yousef: "i think it's time to do the other cities". Two steps were agreed. Yousef said to put it all in on 2027-01-01,
+after two more temples.
+
+- **Step one, built.** Bubastis, Herakleopolis, Hermopolis, Sais, Abydos, Edfu and Elephantine can be walked into like Memphis:
+  paved streets, a stone quay, Egyptian gardens that can be moved, a market, and two yards that go to the town's own guilds.
+  `src/map/district-ground.js` says where the yards are, `src/map/town-gardens.js` finds room for the gardens by itself, and
+  `src/ui/inside-cities.js` works out the signs and the camera from the plan, so a new city only needs its yards.
+- The yards take ground near the landing, so the smallest towns begin with fewer houses than before, Sais with 16.
+- The gates of the temples show the frieze and the pharaoh. Ptah himself is only on the walls of Memphis.
+- **Step two, begun with Thoth's.** Temples by type of god, about ten for about thirty gods, going with the god that a city has now and not
+  with the city, since a city may change its god. Thoth's at Hermopolis first. Then a landmark or two for each city.
+- Thoth's (`src/art/temple-of-writing.js`): no gate with towers, but a deep porch of thick columns, as Hermopolis really had later,
+  with great baboons before it, a moon on top and a house of scrolls behind. Any city that turns to him gets it, and Hermopolis
+  loses it if it turns to another. A first rough look, no verdict yet. The change isn't seen being built yet: it happens while
+  nobody looks.
+- Yousef on the first look: "Baboons need work" (2027-01-01). Sculpted again by `tools/statues/town_statues.py`, with the body of a
+  real statue (Met 1971.51) and the mane of an older one (Cleveland 1988.154).
+  Yousef's answer to the new ones: "Yes" (2027-01-01).
+- Yousef, the same day: "Make 2 more temples then add it all". `src/art/temples-by-god.js` lists the kinds.
+  - Bastet's (`src/art/temple-of-joy.js`), for gods of joy and of the home: low and open, water on both sides and trees around
+    it, as Herodotus saw it, columns with the face of Hathor, painted cats and two great cats of bronze.
+  - Horus's (`src/art/temple-of-the-sky.js`), for gods of the sky and of the pharaoh: the highest gate, a sun with wings over the
+    door, tall masts and two great falcons of dark stone.
+- The palms nearest to these temples are gone, because they hid the statues, and people walk round the statues.
+- The gods of Herakleopolis, Sais and Elephantine still have the plain gate. Each could take one of the kinds that are there, or
+  get its own.

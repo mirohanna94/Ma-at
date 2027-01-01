@@ -415,7 +415,8 @@ function meshesIn(group) {
 function buildTempleOf(plan, stage) {
   const { small, size } = plan.temples[stage];
   const { id } = CITY_SPOTS[plan.index];
-  const group = buildTemple(small ? "small" : "great", id === "wst" ? 0 : plan.index, id);
+  const god = CITY_SPOTS[homeOfGod(plan.index)].id;
+  const group = buildTemple(small ? "small" : "great", id === "wst" ? 0 : plan.index, id, god);
   const { x, z } = plan.toMap(0, plan.templeFront);
   group.position.set(x, FLOOR, z);
   group.rotation.y = plan.facing;
@@ -428,11 +429,15 @@ function buildTempleOf(plan, stage) {
 // one is only taken down when the walls around it are high, so the gods are never without a house.
 const TEMPLE_TAKES = 0.026;
 const TEMPLE_ROWS = 24;
-// Its gate, in the measurements of src/art/great-temple.js. The temple of Abydos has steps instead.
+// Its gate, in the measurements of src/art/great-temple.js. Some gods have a temple of their own kind, and the
+// ids are of the cities that those gods come from. Osiris, from Abydos, has steps.
 const GATES = {
   small: { wide: 3.2, deep: 0.5, high: 1.9, z: 0 },
   great: { wide: 4, deep: 0.62, high: 2.5, z: 0 },
-  steps: { wide: 3, deep: 1.2, high: 1.4, z: -1.2 },
+  abd: { wide: 3, deep: 1.2, high: 1.4, z: -1.2 },
+  hrm: { wide: 4.5, deep: 1.3, high: 1.8, z: -0.5 },
+  bub: { wide: 3.1, deep: 1.2, high: 1.9, z: -0.4 },
+  edf: { wide: 4.2, deep: 0.7, high: 2.75, z: 0 },
 };
 const templeBuilt = ({ temples }, stage, size) =>
   stage ? clamp((size - temples[stage].from) / TEMPLE_TAKES, 0, 1) : 1;
@@ -440,11 +445,14 @@ const templeBuilt = ({ temples }, stage, size) =>
 function showTemple(city) {
   const { plan, size } = city;
   const stage = plan.templeAt(size);
-  if (city.temple?.stage !== stage) {
+  // A city that turns to another god gets another temple. Nobody sees it change while they look.
+  const god = homeOfGod(plan.index);
+  const hasTurned = city.temple && city.temple.god !== god && !inSight(city);
+  if (city.temple?.stage !== stage || hasTurned) {
     [city.temple?.group, city.temple?.old].forEach((group) => group && world.remove(group));
     const group = buildTempleOf(plan, stage);
     const old = stage && buildTempleOf(plan, stage - 1);
-    city.temple = { stage, group, laid: allInRows(group), old, takenDown: old && allInRows(old) };
+    city.temple = { stage, god, group, laid: allInRows(group), old, takenDown: old && allInRows(old) };
   }
   const { temple } = city;
   temple.built = templeBuilt(plan, stage, size);
@@ -472,7 +480,7 @@ export function templeBeingBuilt({ plan, temple, size }) {
   }
   const { small, size: scale } = plan.temples[temple.stage];
   const [mesh] = temple.group.children;
-  const gate = GATES[!small ? "great" : CITY_SPOTS[plan.index].id === "abd" ? "steps" : "small"];
+  const gate = GATES[CITY_SPOTS[temple.god].id] ?? GATES[small ? "small" : "great"];
   const rows = Math.ceil((TEMPLE_ROWS * gate.high) / highest(mesh.geometry));
   const s = plan.templeSize * scale;
   const { x, z } = plan.toMap(0, plan.templeFront);
