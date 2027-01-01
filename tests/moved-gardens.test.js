@@ -4,10 +4,11 @@ import { test } from "node:test";
 import { groundOf, stepsTo, waysThrough, wayRound } from "../src/map/city-ways.js";
 import { cityPlans } from "../src/map/growing-cities.js";
 import { groundWithout, movableIn, putInPlace, whyNot } from "../src/map/moved-gardens.js";
+import { MEMPHIS } from "../src/rules/masons.js";
 import { forgetMoves, movedIn, rememberMove } from "../src/rules/moved-gardens.js";
 import { freshState, setState, state } from "../src/rules/state.js";
 
-const plan = cityPlans.find(({ gardens }) => gardens.length);
+const plan = cityPlans[MEMPHIS];
 const SIZE = 0.45;
 const bed = movableIn(plan).find(({ kind }) => kind === "bed");
 

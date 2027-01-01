@@ -15,7 +15,7 @@
 import { landModel, onStand } from "./game-on-film.js";
 import { BROKEN_THINGS, gods } from "./broken.js";
 import { DITCH_THINGS } from "./ditches.js";
-import { DISTRICT_THINGS, MEMPHIS_CLIP, MEMPHIS_VIEWS } from "./districts.js";
+import { DISTRICT_THINGS, MEMPHIS_CLIP, MEMPHIS_VIEWS, OTHER_CITY_VIEWS } from "./districts.js";
 import { TOGETHER_THINGS } from "./together.js";
 import { FALLS } from "./falls.js";
 import { GIZA_VIEWS, SPHINX_ALONE } from "./giza.js";
@@ -716,6 +716,7 @@ export const THINGS = [
   ...DISTRICT_THINGS,
   MEMPHIS_CLIP,
   MEMPHIS_VIEWS,
+  OTHER_CITY_VIEWS,
   GIZA_VIEWS,
   SPHINX_ALONE,
   festival,

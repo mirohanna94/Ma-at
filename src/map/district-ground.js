@@ -9,12 +9,25 @@ export const BANK = -0.8;
 /** Half as wide and half as deep as a yard. All of them have the same size, so that every trade fits in each. */
 export const YARD = { wide: 1.62, deep: 1.02 };
 
+const STREETS = { wide: 2.9, deep: 2.6 };
+function pair(south, north) {
+  const [one, other] = [south, north].map(([u, v]) => ({ u, v, streets: STREETS }));
+  return { south: one, north: other };
+}
 // `streets` is how far from the middle of the yard the houses of the trade stand.
 const YARDS = {
   mem: {
     south: { u: 2.86, v: 2.15, streets: { wide: 3.6, deep: 6 } },
     north: { u: -5.55, v: 9.95, streets: { wide: 3.4, deep: 3.4 } },
   },
+  // The others are smaller. `south` is always the one nearest to the landing.
+  bub: pair([-2.6, 1.45], [5.35, 5.65]),
+  her: pair([-2.6, 1.45], [4.9, 5.35]),
+  hrm: pair([-2.75, 1.45], [4.95, 6.9]),
+  sai: pair([-2.6, 1.45], [4.6, 4.9]),
+  abd: pair([2.65, 1.45], [4.95, 5.35]),
+  edf: pair([-2.75, 1.45], [-5.1, 3.85]),
+  ele: pair([4.3, 1.6], [8.2, 1.45]),
 };
 
 // Beside the gate of the temple, with a small square in front of it, where people show what they love about their god, and smaller signs of it in the town.

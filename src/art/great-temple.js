@@ -174,8 +174,8 @@ export function buildTemple(kind, number = 0, city = "wst") {
   if (trees) {
     addMesh(trees, builtMaterial, 0, 0, 0, 0, group).userData.isTree = true;
   }
-  if (carved) {
-    carvingsOn(group, kind === "small" ? SMALL_GATES : GREAT_GATES);
+  if (carved && city !== "abd") {
+    carvingsOn(group, kind === "small" ? SMALL_GATES : GREAT_GATES, city === "mem");
   }
   return group;
 }

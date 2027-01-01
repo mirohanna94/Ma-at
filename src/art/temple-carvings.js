@@ -40,37 +40,55 @@ export function hangCarvings(picture) {
 const FOOT = 0.2; // as a share of the height of the tower, above the painted bands
 const TOP = 0.96;
 
+// Which parts of the picture: [from, to] across and up, in the picture and on the tower. Other gods than Ptah have no carvings of
+// their own yet, so their temples only show the frieze and the pharaoh.
+const WHOLE = [{ across: [0, 1], up: [0, 1], at: [0, 1] }];
+const WITHOUT_HIM = [
+  { across: [0, 1], up: [0.74, 1], at: [0, 1] },
+  { across: [0.33, 1], up: [0, 0.74], at: [0.165, 0.835] },
+];
+
 /** Where the picture goes on both towers of a gate: { places, spots }. Ptah stands next to the door, so one side is turned round. */
-export function towerPictures({ z, width, height, depth }) {
+export function towerPictures({ z, width, height, depth }, ofPtah = true) {
   // The same measures as pylon() in city-parts.js.
   const gap = 0.2 + width * 0.03;
   const tower = (width - gap) / 2;
   const lean = height * 0.045;
   const long = Math.min((TOP - FOOT) * height, tower - lean * 2 - 0.04);
   const low = FOOT * height;
+  const parts = ofPtah ? WHOLE : WITHOUT_HIM;
   const places = [];
   const spots = [];
   for (const side of [-1, 1]) {
     const middle = side * (gap / 2 + tower / 2);
-    const corner = (across, up) => {
+    const corner = (part, right, top) => {
+      const up = part.up[top];
+      const across = part.at[side > 0 ? right : 1 - right];
+      const shown = part.across[side > 0 ? right : 1 - right];
       const y = low + up * long;
-      places.push(middle + (across - 0.5) * long, y, z + depth / 2 - (lean * y) / height + 0.006);
-      spots.push(side > 0 ? across : 1 - across, up);
+      places.push(
+        middle + (side > 0 ? across - 0.5 : 0.5 - across) * long,
+        y,
+        z + depth / 2 - (lean * y) / height + 0.006,
+      );
+      spots.push(shown, up);
     };
-    [
-      [0, 0],
-      [1, 0],
-      [1, 1],
-      [0, 0],
-      [1, 1],
-      [0, 1],
-    ].forEach(([across, up]) => corner(across, up));
+    for (const part of parts) {
+      [
+        [0, 0],
+        [1, 0],
+        [1, 1],
+        [0, 0],
+        [1, 1],
+        [0, 1],
+      ].forEach(([right, top]) => corner(part, right, top));
+    }
   }
   return { places, spots };
 }
 
-export function carvingsOn(group, gates) {
-  const all = gates.map(towerPictures);
+export function carvingsOn(group, gates, ofPtah) {
+  const all = gates.map((gate) => towerPictures(gate, ofPtah));
   const shape = new BufferGeometry();
   const flat = (name) => all.flatMap((one) => one[name]);
   shape.setAttribute("position", new Float32BufferAttribute(flat("places"), 3));

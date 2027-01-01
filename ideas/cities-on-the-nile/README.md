@@ -251,3 +251,16 @@ Yousef, about a clip of boats: "What's happening with the crazy shift in color o
 - The same work found that the green land of the delta, the Fayum and Nubia had turned to bare sand in the live game. It was
   painted by replacing a line of the worn look, and that line changed when the sails were redone. Both now use `WEARS_DOWN`
   from `src/art/worn.js`, and `tests/worn.test.js` fails if it goes missing.
+
+## The other seven open too (2026-12-31)
+
+Yousef: "i think it's time to do the other cities". Two steps were agreed. The first is built and waits for a verdict, not live.
+
+- **Step one, built.** Bubastis, Herakleopolis, Hermopolis, Sais, Abydos, Edfu and Elephantine can be walked into like Memphis:
+  paved streets, a stone quay, Egyptian gardens that can be moved, a market, and two yards that go to the town's own guilds.
+  `src/map/district-ground.js` says where the yards are, `src/map/town-gardens.js` finds room for the gardens by itself, and
+  `src/ui/inside-cities.js` works out the signs and the camera from the plan, so a new city only needs its yards.
+- The yards take ground near the landing, so the smallest towns begin with fewer houses than before, Sais with 16.
+- The gates of the temples show the frieze and the pharaoh. Ptah himself is only on the walls of Memphis.
+- **Step two, not begun.** Temples by type of god, about ten for about thirty gods, going with the god that a city has now and not
+  with the city, since a city may change its god. Thoth's at Hermopolis first. Then a landmark or two for each city.
