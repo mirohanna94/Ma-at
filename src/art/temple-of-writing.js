@@ -2,7 +2,8 @@
 // where the god is carved, a court, and a house of scrolls behind it. Its front is at +z, and it stands on the same ground as
 // the small temple in great-temple.js.
 import { ball, column, cornice, GOLD, LIMEWASH, sloping } from "./city-parts.js";
-import { box, cylinder, placeShape } from "./shapes.js";
+import { addMesh, box, cylinder, placeShape } from "./shapes.js";
+import { statueInTwoColours, statueLook } from "./town-statues.js";
 
 const PAVING = "#ecd5a6";
 const BRICK = "#e6c48d";
@@ -48,54 +49,28 @@ const moon = (y, z) => [
   }),
 ];
 
-// One of the great baboons of hard brown stone that sat before his temple: a heavy mane like a cape, a long muzzle, and the hands
-// on the knees.
-const QUARTZ = "#b9835a";
-const LIGHT = "#cf9d73";
-export function greatBaboon(x, z, size) {
-  const at = (radius, colour, side, up, forward, ...stretch) =>
-    ball(radius * size, colour, x + side * size, up * size, z + forward * size, ...stretch);
-  const limb = (from, to, radius, side, up, forward, tilt) =>
-    placeShape(
-      cylinder(from * size, to * size, radius * size, LIGHT, 0, 0, 0, 10),
-      x + side * size,
-      up * size,
-      z + forward * size,
-      tilt,
+// The great baboons of hard brown stone that sat before his temple, with a golden moon on their heads.
+const QUARTZITE = "#ab8765";
+const BABOONS_AT = { x: 0.7, z: 1.32, size: 2.1 };
+let baboonShape;
+export function addBaboons(group, size) {
+  baboonShape ??= statueInTwoColours("baboon", { stone: QUARTZITE, top: GOLD, from: 0.595 });
+  for (const side of [-1, 1]) {
+    const one = addMesh(
+      baboonShape,
+      statueLook,
+      side * BABOONS_AT.x * size,
+      0,
+      BABOONS_AT.z * size,
+      0,
+      group,
     );
-  return [
-    box(0.56 * size, 0.34 * size, 0.66 * size, "#d9c094", x, 0, z),
-    box(0.6 * size, 0.05 * size, 0.7 * size, "#c9ad80", x, 0.34 * size, z),
-    // the mane, widest at the elbows
-    cylinder(0.21 * size, 0.25 * size, 0.2 * size, QUARTZ, x, 0.52 * size, z - 0.05 * size, 14),
-    cylinder(0.25 * size, 0.15 * size, 0.28 * size, QUARTZ, x, 0.72 * size, z - 0.05 * size, 14),
-    at(0.16, QUARTZ, 0, 1, -0.03, 1.08, 0.72, 1),
-    // face
-    at(0.105, LIGHT, 0, 1.03, 0.07, 1, 0.95, 0.9),
-    box(0.11 * size, 0.085 * size, 0.2 * size, LIGHT, x, 0.945 * size, z + 0.17 * size),
-    box(0.17 * size, 0.03 * size, 0.05 * size, "#a06f4b", x, 1.05 * size, z + 0.145 * size),
-    ...[-1, 1].flatMap((side) => [
-      at(0.14, QUARTZ, side * 0.13, 0.5, 0.02, 0.85, 0.95, 1.35),
-      limb(0.05, 0.045, 0.3, side * 0.13, 0.39, 0.2, 0),
-      box(0.1 * size, 0.05 * size, 0.17 * size, LIGHT, x + side * 0.13 * size, 0.39 * size, z + 0.24 * size),
-      limb(0.05, 0.042, 0.3, side * 0.17, 0.66, 0.2, -0.5),
-      at(0.05, LIGHT, side * 0.13, 0.68, 0.22, 1, 0.6, 1.3),
-    ]),
-    // the moon on his head
-    placeShape(
-      cylinder(0.13 * size, 0.13 * size, 0.04 * size, GOLD, 0, 0, 0, 18),
-      x,
-      1.25 * size,
-      z,
-      Math.PI / 2,
-    ),
-  ];
+    one.scale.setScalar(BABOONS_AT.size * size);
+  }
 }
 
 /** What stands in front of it, in the measures of the temple. */
 export const beforeWriting = () => [
-  ...greatBaboon(-0.7, 1.32, 1.05),
-  ...greatBaboon(0.7, 1.32, 1.05),
   // The black pillar of the scribes: a pen case set on end, with its two cakes of ink.
   box(0.14, 0.95, 0.08, "#2b211c", 1.62, 0, 1.1),
   ball(0.042, RED, 1.59, 0.8, 1.145, 1, 1, 0.4),

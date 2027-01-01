@@ -268,3 +268,5 @@ Yousef: "i think it's time to do the other cities". Two steps were agreed. The f
   with great baboons before it, a moon on top and a house of scrolls behind. Any city that turns to him gets it, and Hermopolis
   loses it if it turns to another. A first rough look, no verdict yet. The change isn't seen being built yet: it happens while
   nobody looks.
+- Yousef on the first look: "Baboons need work" (2027-01-01). Sculpted again by `tools/statues/town_statues.py`, with the body of a
+  real statue (Met 1971.51) and the mane of an older one (Cleveland 1988.154).

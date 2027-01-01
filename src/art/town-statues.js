@@ -22,3 +22,21 @@ export const TOWN_STATUE_BUILDERS = {
   lionGoddess: statue("lioness", DARK_GRANITE),
   scribeStatue: statue("scribe", DARK_GRANITE),
 };
+
+// For statues that are part of something else, and are coloured themselves.
+export const statueLook = wearDown(
+  material("#ffffff", { vertexColors: true, flatShading: false, roughness: 0.7 }),
+  { strength: 0.5 },
+);
+/** A statue whose top, `from` this high, has another colour than its stone. */
+export function statueInTwoColours(name, { stone, top, from }) {
+  const shape = unpackFigure(TOWN_STATUES_MODEL[name], 0, new Color("#5a4634")).part(0);
+  const { position, color } = shape.attributes;
+  const shade = new Color();
+  const [low, high] = [new Color(stone), new Color(top)];
+  for (let i = 0; i < position.count; i++) {
+    shade.fromBufferAttribute(color, i).multiply(position.getY(i) > from ? high : low);
+    color.setXYZ(i, shade.r, shade.g, shade.b);
+  }
+  return shape;
+}

@@ -9,7 +9,7 @@ import { godShapes, goldenLook } from "./gods.js";
 import { addMesh, box, builtMaterial, stoneMaterial } from "./shapes.js";
 import { world } from "./stage.js";
 import { carvingsOn, piecesOn } from "./temple-carvings.js";
-import { beforeWriting, carvingsOfWriting, templeOfWriting } from "./temple-of-writing.js";
+import { addBaboons, beforeWriting, carvingsOfWriting, templeOfWriting } from "./temple-of-writing.js";
 import { aged } from "./worn.js";
 import { chance } from "../lib/chance.js";
 import { HOUSE_SIZE } from "../map/city-plan.js";
@@ -183,6 +183,7 @@ export function buildTemple(kind, number = 0, city = "wst", god = city) {
   }
   if (carved && isOfWriting) {
     const size = WRITING_SIZE[kind];
+    addBaboons(group, size);
     piecesOn(
       group,
       "thoth",

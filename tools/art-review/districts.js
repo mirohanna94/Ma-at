@@ -148,7 +148,7 @@ export const TEMPLES_BY_GOD = {
   name: "Temples by the kind of god",
   forms: [
     ["Thoth, from the landing", 0.2, 4, 6.4, 0.34, 0.26],
-    ["Thoth, close by", 0.2, 5, 4.4, 0.3, 0.16],
+    ["Thoth, close by", 0.1, 5.6, 3.5, 0.36, 0.1],
   ].map(([name, u, v, d, el, side]) => {
     const index = CITY_SPOTS.findIndex(({ id }) => id === "hrm");
     return {
