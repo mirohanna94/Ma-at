@@ -1,5 +1,7 @@
 // The pharaoh's orders. Farming runs by itself. Everything big is done by crews, and grain is what limits them: the towns
 // eat first, and whatever is left over can feed a crew. Crews stay at their work until they are sent home.
+import { canalToOpen } from "../canals/opening-fields.js";
+import { roomOnNewFields } from "../canals/settlers.js";
 import { greatWorkPace } from "../guilds/great-works.js";
 import { canSendTo, isGuildTask, nobodyStaysForNothing } from "../guilds/guild-tasks.js";
 import { roomFor } from "./advisers.js";
@@ -47,6 +49,7 @@ export const CREW_PLACES = [
   "quarry",
   "old",
   "canals",
+  "newFields",
   "vines",
   "barracks",
   "border",
@@ -78,15 +81,20 @@ const canWorkAt = {
   vines: () => state.season > 0 && !state.dry,
   copper: () => copperFound() && !isDry("copper"),
   mine: () => !isDry("gold"),
+  newFields: () => !!canalToOpen(),
 };
 export const crewPlacesNow = () => CREW_PLACES.filter((place) => !canWorkAt[place] || canWorkAt[place]());
+
+// For farmers: what the brewers' guild sows first, and the new fields beside canals.
+const moreRoom = (place) =>
+  FIELDS.includes(place) ? (place === sownFirst() ? MORE_FIELDS : 0) + roomOnNewFields(place) : 0;
 
 // Everybody's place: the farmers do ordinary work, and the crews go where they were sent.
 export function placeEveryone() {
   const at = Object.fromEntries(Object.keys(state.at).map((place) => [place, 0]));
   let hands = state.people + state.guests - farmersAway();
   const send = (place, wanted) => {
-    const room = roomFor(place) + (place === sownFirst() ? MORE_FIELDS : 0);
+    const room = roomFor(place) + moreRoom(place);
     const going = Math.max(0, Math.min(hands, wanted, room - at[place]));
     at[place] += going;
     hands -= going;
@@ -101,9 +109,7 @@ export function placeEveryone() {
     for (const field of fields) {
       send(
         field,
-        state.season === 1
-          ? WORKPLACES[field].cap + (field === sownFirst() ? MORE_FIELDS : 0)
-          : Math.ceil(state.planted[field] || 0),
+        state.season === 1 ? WORKPLACES[field].cap + moreRoom(field) : Math.ceil(state.planted[field] || 0),
       );
     }
     send("canals", 2);

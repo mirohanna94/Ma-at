@@ -83,3 +83,24 @@ they are, and a canal in an older game has them all. The road along the river ha
 over each canal. The extra harvest comes in with
 the fields (`madeOf`), and so does the green round the cities on the canal. That was picked without Yousef, who can change it. Film:
 `canal-fields`.
+
+## Sending people to open fields, and more workers (in the game, 2027-01-01)
+
+Yousef (spoken): "if you're in a jam and you want to boom your Egypt with food, I think we should give you the options to do
+that." On workers: "giving people maximum of 100 new workers a year feels not like a lot." On people retiring: "I like the warning
+that people are going to retire, especially if it's timed", and "a generation after a boom, which you also caused".
+
+All numbers below are Claude's picks:
+
+- **Open fields by the … canal** is one job on the scroll of the land. It's there only while a canal has land without fields
+  (`src/canals/opening-fields.js`). Alone, the families need twelve seasons. With one group it's about five, with two three, with
+  three two. A group eats 3 grain a season there, is missed from its own fields, and goes home when everything is sown.
+- **More workers.** A good year brings 100 to 300 people and not just 100. Families also settle on finished fields, up to 300 a
+  year. Without canals there's still room for 2,000, and each canal adds about 300 to 500 (`src/canals/settlers.js`). They have
+  new fields to work in, so the harvest grows with them, and they eat from the day they come. The groups with seals come from
+  the cities, not from this number, so a city whose canal has all its fields sends one more group.
+- **A generation later.** If 300 or more came in one year, two in three of them stop together 18 seasons later, about one reign
+  (`src/rules/generations.js`). A headman comes to court a year before, says which year they came in, and you can ask for one
+  more year. The sheet of the workers counts the seasons until then.
+
+Nobody has played this through a long game, so how fast Egypt grows now is a guess. Picture: `crews-in-fields`.

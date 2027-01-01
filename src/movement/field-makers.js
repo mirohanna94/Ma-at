@@ -1,12 +1,13 @@
 // The families who make the fields beside a canal, one after another (src/canals/making-fields.js). They turn the earth and
 // build up its little walls, carry water to it from the canal, and sow it. Nothing turns green where nobody has worked.
-import { besideCanals, canalRuns, canalsWithFields, housesAlong } from "../art/canals.js";
+import { canalRuns, canalsWithFields, housesAlong } from "../art/canals.js";
 import { drawSmall } from "../art/small-scenes.js";
 import { nextPlot, toMake, TURNED, WATERED, workOn } from "../canals/making-fields.js";
+import { canalToOpen } from "../canals/opening-fields.js";
 import { clamp } from "../lib/maths.js";
-import { pastEdge } from "../map/mouth-lines.js";
 import { unevenness } from "../map/land-spots.js";
 import { state } from "../rules/state.js";
+import { crewsMakeFields, spotIn, SPOTS } from "./crews-in-fields.js";
 import { turnBetween } from "./noticing.js";
 import { drawAtWork, drawWalking, peopleShow } from "./river-people.js";
 
@@ -16,13 +17,6 @@ const HANDS = 4;
 const PACE = 0.5;
 const SIZE = 0.44;
 const TENDS = 14; // seconds that they stay at a field that is finished
-// Where each of them stands in a field, along it and across it.
-const SPOTS = [
-  [-0.36, -0.12],
-  [0.05, 0.14],
-  [0.4, -0.1],
-  [-0.12, -0.3],
-];
 const families = {}; // by canal
 
 function newFamily(canal, id, index) {
@@ -41,23 +35,13 @@ function newFamily(canal, id, index) {
   return { way, index, id, people, at: start, stays: TENDS * unevenness(index, 8), round: index };
 }
 
-// Beside the houses and never in the water.
-function spotIn({ houses }, plot, i, round = 0) {
-  for (let tries = 0; tries < 12; tries++) {
-    const [along, across] = SPOTS[(i + tries) % HANDS];
-    const [x, z] = [
-      plot.x + along * plot.ahead[0] - across * plot.ahead[1] + (unevenness(i + tries, round) - 0.5) * 0.14,
-      plot.z + along * plot.ahead[1] + across * plot.ahead[0] + (unevenness(round, i + tries) - 0.5) * 0.14,
-    ];
-    if (
-      !canalRuns(x, z, 0.45) &&
-      pastEdge([x, z]) > 0.35 &&
-      houses.every(([atX, atZ]) => Math.hypot(atX - x, atZ - z) > 0.55)
-    ) {
-      return [x, z];
-    }
-  }
-  return [besideCanals(plot.x, plot.z, 0.5), plot.z];
+// Where a canal bends, the straight way can lead through the water, so they turn aside and walk along the bank.
+const TURNS = [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6, 2, -2];
+function wayRound({ x, z, heads }, step) {
+  const ahead = step + 0.1;
+  const wet = (turn) =>
+    canalRuns(x + Math.sin(heads + turn) * ahead, z + Math.cos(heads + turn) * ahead, 0.36);
+  return canalRuns(x, z, 0.36) ? 0 : (TURNS.find((turn) => !wet(turn)) ?? 0);
 }
 
 function walksTo(one, [toX, toZ], seconds) {
@@ -66,6 +50,7 @@ function walksTo(one, [toX, toZ], seconds) {
   if (one.walks) {
     const step = Math.min(far, seconds * PACE);
     one.heads = Math.atan2(toX - one.x, toZ - one.z);
+    one.heads += wayRound(one, step);
     one.x += Math.sin(one.heads) * step;
     one.z += Math.cos(one.heads) * step;
     one.walked += step;
@@ -88,12 +73,19 @@ function drawOne(one, { does, load, faces, of, low }, seconds, time, shows) {
       amount: 0.9,
       group: number,
       beat: time * 3 + number,
+      keeps: canalRuns(x, z, 0.95), // at the water there's no room to step aside
     });
   } else if (low !== undefined) {
     drawAtWork(x, z, turn, "putDown:basket:0", number, low, { still: true });
   } else {
     drawAtWork(x, z, turn, does, number, time * 3 + number * 1.7, { eases: true, still: true, of });
   }
+}
+
+// Beside each other at the water, but never in it, whichever way the canal runs there.
+function atBank({ bank: [x, z], ahead }, along) {
+  const spots = [ahead, [-ahead[1], ahead[0]]].map(([dx, dz]) => [x + along * dx, z + along * dz]);
+  return spots.find((spot) => !canalRuns(...spot, 0.42)) ?? [x, z];
 }
 
 const HOE = { does: "hoe", of: "earth" };
@@ -110,9 +102,7 @@ function works(canal, family, seconds, time, shows, making) {
     let look = { ...HOE, faces: inwards };
     if (i > 1 && (thirsty || (one.fetches && !one.back))) {
       // To the canal with empty jars, and back with full ones.
-      goal = one.back
-        ? goal
-        : [plot.bank[0] + (i - 2.5) * 0.3 * plot.ahead[0], plot.bank[1] + (i - 2.5) * 0.3 * plot.ahead[1]];
+      goal = one.back ? goal : atBank(plot, (i - 2.5) * 0.3);
       const toWater = Math.atan2(plot.bank[0] - plot.x, plot.bank[1] - plot.z);
       look = { does: "watch", load: "waterYoke", faces: one.back ? inwards : toWater };
       one.fetches = true;
@@ -186,6 +176,9 @@ export function animateFieldMakers(seconds, time) {
     const { all, houses } = families[id];
     const land = { plots, houses };
     const waiting = toMake(plots, share);
+    if (road === canalToOpen()) {
+      crewsMakeFields(canal, houses, waiting, seconds);
+    }
     for (
       let index = all.length;
       index < FAMILIES && plots.some((plot) => plot.stage >= 1 || waiting.length);

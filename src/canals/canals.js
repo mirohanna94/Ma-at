@@ -36,6 +36,11 @@ const NEW_LAND = {
 };
 const MORE_IN_A_BAD_FLOOD = 0.15;
 
+export const CANALS = [...new Set([...Object.keys(WATERS), ...Object.keys(NEW_LAND)])];
+/** The farming area that most of a canal's fields belong to. */
+export const areaOfCanal = (id) =>
+  NEW_LAND[id]?.field ?? Object.keys(FIELDS).find((area) => FIELDS[area].includes(WATERS[id].at(-1)[0]));
+
 const citiesOf = (id) => WATERS[id] ?? []; // a canal to a town in the desert passes none
 export const wateredBy = (id) => citiesOf(id).map(([city]) => city);
 export const citiesReached = (id, before, now) =>

@@ -13,11 +13,19 @@ import {
 import { crewsWorking } from "../rules/city-crews.js";
 import { openingIsOver, openingStage } from "../rules/first-morning.js";
 import { placeEveryone } from "../rules/orders.js";
+import { whoStopsNext } from "../rules/generations.js";
 import { callUpTownspeople, populationText } from "../rules/population.js";
 import { state } from "../rules/state.js";
 import { vizierWritesPlan } from "../rules/vizier-plan.js";
 import { MOST_TOWNSPEOPLE } from "../rules/work.js";
-import { openScrolls, prepareRoom, refreshRoom, sealScrolls, vizierGreets } from "../scribe/room.js";
+import {
+  openScrolls,
+  prepareRoom,
+  refreshRoom,
+  sealScrolls,
+  vizierAgrees,
+  vizierGreets,
+} from "../scribe/room.js";
 import { sound } from "../sound/music.js";
 import { OVER_HIS_SHOULDER } from "../text/childhood.js";
 import { CALLED_UP, CHANGING, NEW_BUILDING } from "../text/orders.js";
@@ -106,7 +114,8 @@ function changedOnAStone() {
 function refreshCallUp() {
   const called = state.called || 0;
   const [more, fewer] = [byId("call-up"), byId("send-home")];
-  byId("souls").textContent = `About ${populationText()} people live in the Two Lands.`;
+  byId("souls").textContent =
+    `About ${populationText()} people live in the Two Lands. ${whoStopsNext()}`.trim();
   byId("called").textContent = called ? CALLED_UP.now.replace("{count}", called) : CALLED_UP.before;
   more.textContent = called ? "Summon 100 more" : "Summon 100 people";
   more.disabled = called >= MOST_TOWNSPEOPLE;
@@ -126,6 +135,10 @@ function showCallUp(shown) {
 
 async function sealOrders() {
   closeStones();
+  const learning = state.childhood || openingStage();
+  if (!learning && !(await vizierAgrees())) {
+    return;
+  }
   const mine = ++sealing;
   const page = byId("work");
   page.classList.add("settling");

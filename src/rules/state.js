@@ -63,6 +63,7 @@ export function freshState() {
       old: 0,
       barracks: 0,
       ovens: 0,
+      newFields: 0,
       vines: 0,
       mine: 0,
       copper: 0,

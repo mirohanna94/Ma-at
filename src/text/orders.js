@@ -4,6 +4,7 @@ export const CREW_WORK = {
   quarry: "Bring stone from Aswan",
   old: "Take stone from the old temple",
   canals: "Mend the canals",
+  newFields: "Open fields by {canal}",
   vines: "Tend the vineyards",
   barracks: "Train soldiers",
   border: "Guard the border",

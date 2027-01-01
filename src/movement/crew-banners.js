@@ -159,7 +159,8 @@ export function drawBanners(crews, time) {
     if (bearer && bearer.x != null) {
       const { group, cloth } = bannerOf(crew);
       group.visible = true;
-      group.scale.setScalar(BANNER_SIZE * bannerSize(crew));
+      // In the fields everybody is smaller (people.js), so the banner is as well.
+      group.scale.setScalar(BANNER_SIZE * bannerSize(crew) * (1 - 0.5 * (bearer.farming ?? 0)));
       group.position.set(bearer.x - 0.3, bearer.walking ? 0.12 : 0.05, bearer.z - 0.12);
       group.rotation.z = bearer.walking ? Math.sin(time * 9 + crew.id) * 0.05 : 0;
       cloth.rotation.x = Math.sin(time * 1.7 + crew.id) * 0.05 - 0.04;

@@ -154,29 +154,6 @@ b {
   font-size: 15px;
   line-height: 1.2;
 }
-#res {
-  display: flex;
-  gap: 2px 16px;
-  padding: 8px 14px;
-  border-radius: 12px;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
-#res div {
-  line-height: 1.1;
-  text-align: right;
-}
-#res b {
-  font-size: 22px;
-  display: block;
-}
-#res span {
-  font-size: 14px;
-  color: var(--dim);
-}
-#res .low b {
-  color: #ff9d80;
-}
 #tags {
   position: fixed;
   inset: 0;
@@ -659,17 +636,6 @@ h1 {
   #oath {
     font-size: 13.5px;
   }
-  #res {
-    gap: 1px 11px;
-    padding: 6px 9px;
-    max-width: 150px;
-  }
-  #res b {
-    font-size: 18px;
-  }
-  #res span {
-    font-size: 12.5px;
-  }
   #foot {
     flex-direction: column-reverse;
     align-items: stretch;
@@ -1064,7 +1030,6 @@ h1 {
   color: var(--ink);
 }
 #who,
-#res,
 #court,
 #info,
 .lk {
@@ -1142,28 +1107,10 @@ h1 {
 #oath {
   color: var(--ink);
 }
-#res b {
-  font-weight: 700;
-}
-#res .low b,
-#res .low span {
-  color: #b3260e;
-}
 .hg {
   font-family: Glyph;
   font-weight: 400;
   font-style: normal;
-}
-#res .hg {
-  font-size: 23px;
-  color: var(--gold);
-  line-height: 1;
-  margin-right: 5px;
-}
-#res div > p {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
 }
 #suns i {
   border: 0 !important;
@@ -1303,10 +1250,6 @@ h1 {
   }
   #txt {
     font-size: 18.5px;
-  }
-  #res .hg {
-    font-size: 18px;
-    margin-right: 3px;
   }
   #kname {
     padding: 0 10px;
@@ -1577,8 +1520,15 @@ h1 {
     margin-top: 12px;
   }
 }
-.float .hg {
-  margin-right: 4px;
+.float .goods {
+  display: inline-block;
+  width: 40px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+.float .goods[data-of="rope"] {
+  width: 24px;
+  margin: 0 0 0 4px;
 }
 @keyframes rise {
   0% {
@@ -1600,13 +1550,6 @@ h1 {
     opacity: 0;
     margin-top: -62px;
   }
-}
-#res .up b {
-  animation: bump 0.6s;
-  color: #1f6a3c;
-}
-#res .dn b {
-  animation: bump 0.6s;
 }
 @keyframes bump {
   35% {
@@ -1909,10 +1852,6 @@ h1 {
   }
   #tip {
     bottom: 272px;
-  }
-  #res {
-    max-width: 200px;
-    gap: 1px 9px;
   }
 }
 .city.dead {
@@ -2226,6 +2165,33 @@ h1 {
   font-size: 14.5px;
   padding: 1px 9px;
 }
+/* closed, it is only the stone that opens it */
+#realm.lesson .stonetab {
+  display: none;
+}
+#realm:not(.open) {
+  padding: 0 !important;
+  background: none;
+  box-shadow: none !important;
+}
+#realm:not(.open) > :not(.stonetab) {
+  display: none;
+}
+#realm .stonetab {
+  margin: 0 auto;
+}
+#realm.open .stonetab {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  min-height: 30px;
+  gap: 0;
+  padding: 0 11px 2px;
+  font-size: 0;
+}
+#realm.open #rt {
+  padding: 0 38px;
+}
 #realm {
   position: fixed;
   left: 50%;
@@ -2277,55 +2243,89 @@ h1 {
   justify-content: center;
   flex-direction: row;
 }
+/* whitewashed like the scribe's tablet at the top, with the steps written on it */
+#bar,
+.stonetab {
+  background: url("./images/tablet-long.webp") 0 0 / 100% 100%;
+  filter: var(--board);
+}
+#hud,
+#realm {
+  --board: sepia(0.2) brightness(1.05) drop-shadow(0 1px 0 #6e5a38) drop-shadow(0 2px 4px #3a220a66);
+}
 #bar {
-  border-radius: 5px;
-  box-shadow:
-    inset 0 0 0 1.5px var(--line),
-    0 2px 6px #3a220a40;
-  padding: 11px 14px 13px;
-  width: min(720px, 100%);
+  padding: 9px 20px 11px;
+  width: min(600px, 100%);
+}
+#foot.lesson #bar {
+  background-image: url("./images/tablet.webp");
 }
 #cl {
-  font-size: 18px;
-  line-height: 1.3;
+  font-size: 16px;
+  line-height: 1.25;
   text-align: center;
-  margin: 0 0 10px;
+  margin: 0 0 5px;
+  color: #5b4630;
   text-wrap: balance;
+}
+#cl:empty {
+  display: none;
 }
 #steps {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr 1.15fr;
-  gap: 8px;
+  grid-template-columns: repeat(4, 1fr);
 }
 #steps button {
-  min-height: 56px;
-  padding: 6px 6px;
-  border-radius: 5px;
-  background: var(--deep);
-  color: var(--ink);
+  position: relative;
+  min-height: 44px;
+  padding: 2px 6px 4px;
+  background: none;
+  color: #2b1d10;
   box-shadow: none;
   font-size: 18px;
   font-weight: 700;
   text-align: center;
   line-height: 1.15;
 }
+/* a line ruled in red between two steps, as on the tablet */
+#steps:not(.learning, .only-court) button + button::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  bottom: 7px;
+  width: 1px;
+  background: linear-gradient(#a3341c00, #a3341c88 15%, #a3341c66 60%, #a3341c00);
+  rotate: 0.8deg;
+}
+#steps button:hover:not(:disabled) {
+  color: #a3341c;
+}
 #steps small {
   display: block;
   font-weight: 400;
-  font-size: 13.5px;
-  color: var(--dim);
+  font-size: 13px;
+  color: #6b573d;
 }
 #steps button:disabled {
-  opacity: 0.5;
+  opacity: 0.45;
   cursor: default;
 }
-#steps button.next {
-  background: var(--gold);
-  color: #fbeecb;
-  box-shadow: inset 0 0 0 1.5px #6d1e0e;
-}
+/* what comes next is in red ink, with a stroke of the brush under it */
+#steps button.next,
 #steps .next small {
-  color: #f3d9a6;
+  color: #a3260f;
+}
+#steps button.next::after {
+  content: "";
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  bottom: -1px;
+  height: 3.5px;
+  border-radius: 60% 40% 70% 30% / 90% 60% 80% 50%;
+  background: linear-gradient(90deg, #a3260f, #b8391fd9 60%, #b8391f59);
+  rotate: -0.7deg;
 }
 #more {
   position: fixed;
@@ -2427,69 +2427,72 @@ h1 {
 #whatnext {
   display: none;
 }
-/* On a phone the bar would cover too much of Egypt, so only a small stone is left of it. Pressing the stone brings the bar
-   up over the map (src/ui/what-next.js). */
-@media (max-width: 760px), (max-height: 480px) {
-  #hud #foot:not(.lesson) {
-    flex-direction: column;
-    align-items: center;
-    gap: 7px;
-    pointer-events: none;
-  }
-  #foot:not(.lesson, .open) #bar {
-    display: none;
-  }
-  #foot.open #bar {
-    animation: barUp 0.22s ease-out;
-  }
-  #hud:not(.placing, .far, .sheeted, .sailing) #foot:not(.lesson) #whatnext {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-  }
-  .in-palace #whatnext {
-    visibility: hidden;
-  }
-  #whatnext {
-    min-height: 44px;
-    padding: 4px 18px 6px;
-    border-radius: 9px 12px 8px 11px;
-    color: #6d1e0e;
-    font-size: 17px;
-    font-weight: 700;
-    text-shadow: 0 1px 0 #fff0cba0;
-    background:
-      linear-gradient(150deg, #fbe0ad99, #f0cb9173 45%, #cf985c80),
-      #f0c78b url("./images/stone-grain.webp") 0 0/420px;
-    background-blend-mode: normal, multiply;
-    box-shadow:
-      inset 2px 2px 0 #fff0cd,
-      inset -2px -3px 0 #8a5a2c,
-      0 2px 6px #3a220a60;
-  }
-  /* red, like the lit step in the bar, while there is something to do before the season ends */
-  #whatnext.waits {
-    color: #fbeecb;
-    text-shadow: 0 1px 1px #2f0c04;
-    background: linear-gradient(150deg, #b8482f, #96301a 60%, #7d2413);
-    box-shadow:
-      inset 1px 1px 0 #d98a6a,
-      inset -2px -3px 0 #5e1c0d,
-      0 2px 6px #3a220a60;
-  }
-  #whatnext::after {
-    content: "";
-    width: 9px;
-    height: 9px;
-    margin-top: 5px;
-    border: solid;
-    border-width: 2.5px 0 0 2.5px;
-    rotate: 45deg;
-  }
-  .open #whatnext::after {
-    margin-top: -5px;
-    rotate: 225deg;
-  }
+/* The bar can be put away. A small stone is left of it, and pressing that brings it back (src/ui/what-next.js). */
+#hud #foot:not(.lesson) {
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  pointer-events: none;
+}
+#foot:not(.lesson, .open) #bar {
+  display: none;
+}
+#foot.open #bar {
+  animation: barUp 0.22s ease-out;
+}
+#hud:not(.placing, .far, .sheeted, .sailing) #foot:not(.lesson) #whatnext {
+  display: flex;
+}
+.in-palace #whatnext {
+  visibility: hidden;
+}
+.stonetab {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 38px;
+  padding: 2px 18px 4px;
+  color: #2b1d10;
+  font-size: 17px;
+  font-weight: 700;
+  pointer-events: auto;
+}
+.stonetab::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  margin-top: 5px;
+  border: solid;
+  border-width: 2px 0 0 2px;
+  rotate: 45deg;
+}
+/* in red ink, like the next step in the bar, while there is something to do before the season ends */
+#whatnext.waits {
+  color: #a3260f;
+}
+/* while the bar is there, only an arrow on top of it, to put it away */
+#foot.open #whatnext {
+  order: -1;
+  gap: 0;
+  justify-content: center;
+  width: 52px;
+  min-height: 24px;
+  margin-bottom: -5px;
+  padding: 0;
+  color: #5b4630;
+  font-size: 0;
+}
+#foot.open #whatnext::before {
+  content: "";
+  position: absolute;
+  width: 74px;
+  height: 44px;
+  translate: 0 -9px;
+}
+#foot.open #whatnext::after,
+#realm.open .stonetab::after {
+  margin-top: -5px;
+  rotate: 225deg;
 }
 @keyframes barUp {
   from {
@@ -3391,9 +3394,6 @@ body::after {
   }
 }
 /* Growing up: only what the pharaoh's son has learned about is on the screen. */
-#res.only-grain > div:not(:first-child) {
-  display: none;
-}
 #intro .lk,
 #endc .big + .lk {
   display: block;
@@ -3469,9 +3469,6 @@ body::after {
 }
 #steps.learning {
   margin-top: 11px;
-}
-#res.look-at-grain > div:first-child {
-  animation: wanted 1.6s ease-in-out 4;
 }
 /* the years going by */
 #years {
@@ -3799,59 +3796,6 @@ canvas.signs {
   #court .x {
     font-size: 18px;
     white-space: nowrap;
-  }
-}
-
-/* The top corner shows only signs and numbers. The words come up under a mouse, or after a tap. */
-#res {
-  position: relative;
-  align-items: center;
-}
-#res div {
-  cursor: help;
-  outline: none;
-}
-#res .coil {
-  margin: 0 0 0 4px;
-}
-#res span {
-  position: absolute;
-  z-index: 5;
-  top: calc(100% + 7px);
-  right: 0;
-  width: max-content;
-  max-width: min(300px, 80vw);
-  padding: 8px 13px 9px;
-  border-radius: 5px;
-  background: var(--night) var(--pap);
-  background-size: 460px;
-  background-blend-mode: multiply;
-  box-shadow:
-    inset 0 0 0 1.5px var(--line),
-    0 2px 6px #3a220a40;
-  color: var(--ink);
-  font-size: 16px;
-  line-height: 1.3;
-  text-align: left;
-  pointer-events: none;
-  visibility: hidden;
-}
-#res div:focus span,
-#res div:hover span {
-  visibility: visible;
-}
-#res:hover div:focus:not(:hover) span {
-  visibility: hidden;
-}
-#top:has(#res div:hover, #res div:focus) {
-  z-index: 6;
-}
-@media (max-width: 760px) {
-  #res {
-    flex: 0 1 auto;
-    max-width: 214px;
-    gap: 3px 7px;
-    padding: 7px 8px;
   }
 }
 
@@ -5892,6 +5836,256 @@ canvas.signs {
 @media (prefers-reduced-motion: reduce) {
   #line .stonepiece.new {
     animation: none;
+  }
+}
+
+/* The scribe's tablet in the top corner (src/ui/tablet.js): a whitewashed board, about four thousand years old, with five things
+   from the stores painted on it. */
+.goods {
+  display: block;
+  font-style: normal;
+}
+.goods svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#res {
+  --icon: 24px;
+  --hand: 104px;
+  position: relative;
+  display: flex;
+  flex: none;
+  align-self: flex-start;
+  padding: 3px 10px 5px 9px;
+  background: url("./images/tablet-long.webp") 0 0 / 100% 100%;
+  filter: var(--board);
+}
+.written,
+.choice {
+  position: relative;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: #2b1d10;
+  font: inherit;
+  cursor: pointer;
+}
+.written {
+  width: 78px;
+  height: 30px;
+}
+.written + .written::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 3px;
+  width: 1px;
+  background: linear-gradient(#a3341c00, #a3341c88 12%, #a3341c66 55%, #a3341c99 80%, #a3341c00);
+  rotate: 0.8deg;
+}
+.ink {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  mix-blend-mode: multiply;
+}
+.written .ink {
+  position: absolute;
+  inset: 0;
+  flex-direction: row;
+  justify-content: center;
+  gap: 5px;
+}
+.ink > .goods {
+  width: var(--icon);
+}
+.ink p {
+  display: flex;
+  align-items: center;
+  margin: 1px 0 0;
+  line-height: 1.1;
+}
+.ink b {
+  font-size: 16px;
+  font-weight: 700;
+}
+.ink p .goods {
+  width: 12px;
+  margin-left: 2px;
+}
+.ink.low b {
+  color: #b3260e;
+}
+.written:hover .goods,
+.choice:hover .goods {
+  translate: 0 -1px;
+}
+.written:focus-visible,
+.choice:focus-visible {
+  outline: 2px solid #a3341c;
+}
+.written[aria-expanded="true"] .ink::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 70%;
+  height: 2px;
+  border-radius: 2px;
+  background: #a3341c;
+  rotate: -1deg;
+}
+/* what it means, under a mouse */
+.says {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 8px);
+  right: 0;
+  width: max-content;
+  max-width: 300px;
+  padding: 9px 14px 10px;
+  border-radius: 5px;
+  background: var(--night) var(--pap);
+  background-size: 460px;
+  background-blend-mode: multiply;
+  box-shadow:
+    inset 0 0 0 1.5px var(--line),
+    0 2px 6px #3a220a40;
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.3;
+  text-align: left;
+  pointer-events: none;
+  visibility: hidden;
+}
+@media (hover: hover) {
+  #res:not(.asking) .written:hover .says {
+    visibility: visible;
+  }
+}
+#res:not(.asking) .written:focus-visible .says {
+  visibility: visible;
+}
+#top:has(.written:hover, .asking) {
+  z-index: 6;
+}
+/* the scribe washes it and writes it again */
+.wet {
+  position: absolute;
+  top: 4px;
+  bottom: 6px;
+  border-radius: 44% 52% 46% 56% / 38% 46% 40% 50%;
+  background: #8a725066;
+  filter: blur(4px);
+  mix-blend-mode: multiply;
+  opacity: 0;
+  pointer-events: none;
+}
+.hand {
+  position: absolute;
+  z-index: 4;
+  left: calc(var(--hand) / -2);
+  top: calc(var(--hand) * -1.72);
+  width: var(--hand);
+  height: calc(var(--hand) * 2);
+  background: 0 0 / 100% 100% no-repeat;
+  transform: translate(0, -400px);
+  transform-origin: 50% 86%;
+  filter: drop-shadow(-3px 6px 4px #3a220a70);
+  pointer-events: none;
+}
+.hand.with-cloth {
+  background-image: url("./images/hand-cloth.webp");
+}
+.hand.with-pen {
+  background-image: url("./images/hand-pen.webp");
+}
+/* the other board, with everything else that could be written there */
+.otherboard {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 6px);
+  right: 0;
+  box-sizing: border-box;
+  width: min(440px, calc(100vw - 16px));
+  padding: 20px 26px 24px 24px;
+  background: url("./images/tablet.webp") 0 0 / 100% 100%;
+  color: #2b1d10;
+  text-align: left;
+}
+.otherboard p {
+  margin: 0;
+}
+.about {
+  font-size: 17px;
+  line-height: 1.3;
+}
+.question {
+  padding-top: 9px;
+  color: #a3341c;
+  font-size: 17px;
+  font-weight: 700;
+}
+.choices {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px 4px;
+  padding-top: 9px;
+}
+.choice .ink {
+  --icon: 40px;
+}
+.choice .ink b {
+  font-size: 20px;
+}
+.choice small {
+  display: block;
+  text-align: center;
+  color: #4d3820;
+  font-size: 14px;
+  line-height: 1.15;
+}
+#res.only-grain .written:not(:first-child) {
+  display: none;
+}
+#res.look-at-grain .written:first-child {
+  animation: wanted 1.6s ease-in-out 4;
+}
+@media (max-width: 760px) {
+  #res {
+    --icon: 19px;
+    --hand: 84px;
+    padding: 3px 6px 5px;
+  }
+  #who {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .written {
+    width: 35px;
+    height: 34px;
+  }
+  .written .ink {
+    flex-direction: column;
+    gap: 0;
+  }
+  .written .ink p {
+    margin: 0;
+  }
+  .ink b {
+    font-size: 12px;
+  }
+  .ink p .goods {
+    width: 9px;
+    margin-left: 1px;
+  }
+  .choice .ink {
+    --icon: 38px;
+  }
+  .choice .ink b {
+    font-size: 17px;
   }
 }
 

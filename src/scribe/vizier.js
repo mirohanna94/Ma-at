@@ -23,7 +23,7 @@ import {
   nameOf,
   PARTS,
 } from "./season.js";
-import { ANSWERS, GREETING, LATER, NOBODY, REASONS, WISH, WISHES } from "./text.js";
+import { ANSWERS, GREETING, LATER, NOBODY, REASONS, WARNING, WISH, WISHES } from "./text.js";
 
 const KEEP = 40; // hundreds of sacks that a careful vizier likes to see left
 const GREEN = 9; // hundreds of sacks that one group makes on good land
@@ -142,6 +142,15 @@ function aboutGrain() {
     fill(ANSWERS[left < 0 ? "short" : "grain"], { eats: sacks(eatenNow()), left: sacks(Math.abs(left)) }) +
     ANSWERS[left < 0 ? "bringThemHome" : left < KEEP ? "little" : "enough"]
   );
+}
+// What the vizier says against orders that the grain won't last for, or nothing when it does.
+export function warning() {
+  const short = -leftNow();
+  if (short <= 0) {
+    return "";
+  }
+  const kind = short > eatenNow() ? "anyway" : kindOfVizier();
+  return fill(WARNING[kind] ?? WARNING.honest, { sacks: sacks(short) });
 }
 export const explain = ({ crew = null, where = null, city = null }) =>
   crew !== null

@@ -4,14 +4,14 @@ export const SHEET = {
   held: "Not ours now",
   dead: "Nobody lives there",
   underWater: "The fields are under water",
-  oneEats: "A group eats",
 };
 export const COMES_TO = {
-  eats: "Eats",
   nothing: "Nothing yet",
   waits: "{stone} will wait for a boat",
   fighting: "Two of these groups are fighting",
   hungry: "One group is hungry",
+  ready: ["Ready this season", "Ready next season", "Ready in {seasons} seasons"],
+  more: "Later they bring {sacks} sacks more at each harvest",
   // The overseer's guesses, as they fit on a scroll.
   short: {
     "The overseer thinks it’ll be finished this season": "Done this season",
@@ -21,6 +21,51 @@ export const COMES_TO = {
     "The overseer says three or four years, if nothing goes wrong": "Three or four years",
     "The overseer would rather not say how long it’ll take": "A very long time",
   },
+};
+// What each kind of work is, on the scroll under its numbers.
+export const JOB_SAYS = {
+  barracks: "They learn to fight as your soldiers.",
+  border: "They watch for anyone who crosses it.",
+  smithy: "Smiths turn copper into weapons.",
+  site: "They raise it a little every season.",
+  quarry: "You need stone for all that you build.",
+  old: "It’s close by, but the priests will mind.",
+  wood: "Acacia is for boats and furnaces.",
+  statues: "They carve the gods, or you, in stone.",
+  works: "They wall a city, or put it up again.",
+  canals: "Strong banks keep a high flood out.",
+  newFields: "With help they’re ready years sooner.",
+  vines: "The wine goes to feasts and temples.",
+  scrolls: "Scribes need it, and the rest is sold.",
+  looms: "Linen is for sails, burials and trade.",
+  shipyard: "A cedar boat carries what ten small ones do.",
+  mine: "Gold buys whatever you can’t grow.",
+  copper: "The smiths can’t do much without it.",
+  refine: "Gold is worth more once it’s refined.",
+  crafts: "Smiths make useful things of copper.",
+};
+// What the numbers mean, on the slip that comes up when you point at some work.
+export const EXACTLY = {
+  instead: { "No boat": "There’s no boat to fetch it with" },
+  here: "{people} are doing this.",
+  nobody: "Nobody is doing this. This is what one group would do:",
+  with: "With the {people} here as well:",
+  alone: "With the {people} here:",
+  eats: "They eat {sacks} sacks of grain this season.",
+  brings: "They bring in {what}.",
+  fields: "While they’re away, the harvest loses {sacks} sacks.",
+  leaders: "{leaders} have to lead it.",
+  wouldLeave: "That would leave {sacks} sacks to spare until the harvest.",
+  wouldStarve: "That would leave you {sacks} sacks short before the harvest, and people would go hungry.",
+  left: "After all your orders, {sacks} sacks are left until the harvest.",
+  short: "After all your orders, you’re {sacks} sacks short before the harvest, and people will go hungry.",
+};
+// What the things that come of it are good for. Each has to fit on a line or two beside the signs.
+export const WORTH = {
+  linen: "Sells for {gold} deben",
+  stone: "{building} takes {stone} blocks",
+  copper: "Makes weapons for {men} men",
+  acacia: "A furnace burns {logs} a season",
 };
 export const WHY_NOT = {
   nothing: "There’s nothing to do there yet",
@@ -135,6 +180,8 @@ export const REASONS = {
   works: "Only the builders’ guild knows how to do that, Pharaoh, so I let them get on with it.",
   canals:
     "If the flood comes too high, the banks are all that stands between the river and the villages, so I’d never leave a season without somebody on them.",
+  newFields:
+    "There’s water beside that land already, Pharaoh, and the families there can only turn so much of it in a season. With more hands we’ll be eating from it years sooner, and more families will come to live on it.",
   vines: "The wine keeps, Pharaoh, and it’s welcome at every feast and every temple.",
   scrolls: "Your scribes use more papyrus than you’d believe, and what they don’t use, we can sell.",
   looms: "We need linen for sails and for burials, and neither of those can wait until somebody has time.",
@@ -149,6 +196,8 @@ export const NOBODY = {
   mine: "I’ve left the mine alone this season. It eats more grain than nearly anything else on these scrolls.",
   works:
     "Your builders could do it, Pharaoh, but they need something to begin on. Touch a city on the map, and they can wall it, or tell me that you’d like to see a canal.",
+  newFields:
+    "The families there are making those fields by themselves, Pharaoh, and they’ll get to the end of it one day. If you need the grain sooner, send them some help, but then somebody else’s fields will have to do without.",
   shipyard: "The boatmen are waiting for you to order a big boat, Pharaoh.",
 };
 export const LATER = [
@@ -199,6 +248,19 @@ export const ANSWERS = {
   little: "It’s less than I’d like, Pharaoh, if the flood should fail.",
   enough: "I like to keep some back, Pharaoh, in case the flood fails.",
   bringThemHome: "I’d bring somebody home, Pharaoh, before the towns find out.",
+};
+
+// Said when you want to seal orders that the grain won't last for.
+export const WARNING = {
+  honest:
+    "I can’t let you seal this without saying so, Pharaoh. We’d be {sacks} short before the harvest is in, and it’s the children in the villages who’d go hungry first. I’d bring somebody home.",
+  gold: "It’s a fine plan, Pharaoh, but there is the matter of the grain. We’d be {sacks} short before the harvest, and hungry people are so very hard to tax. I’d bring somebody home.",
+  army: "We’d be {sacks} short before the harvest, Pharaoh. I’ve seen what hungry men do, and I wouldn’t want them at our own gates. I’d bring somebody home.",
+  anyway:
+    "We’d be {sacks} short before the harvest, Pharaoh, even if everybody stayed at home. I’d still send fewer people out, because every one of them has to be fed while the others go hungry.",
+  answers: ["Seal it anyway", "Let me change it"],
+  sealed: "As you wish, Pharaoh. I’ll have the stores guarded.",
+  changing: "Thank you, Pharaoh. The scrolls are still open.",
 };
 
 // ---------- people who come in ----------

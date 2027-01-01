@@ -5,6 +5,8 @@ import { guildSkill } from "../guilds/guilds.js";
 import { greatWorkPace } from "../guilds/great-works.js";
 import { stoneComing } from "./stone-boats.js";
 import { clamp } from "../lib/maths.js";
+import { nextFields } from "../canals/making-fields.js";
+import { canalToOpen, helpFor } from "../canals/opening-fields.js";
 import {
   crewsAt,
   crewsCount,
@@ -31,6 +33,7 @@ import { WORKPLACES } from "../text/places.js";
 export const CREW_HUNDREDS = 2;
 export const CREW_GRAIN = {
   canals: 2,
+  newFields: 3,
   vines: 2,
   old: 3,
   barracks: 3,
@@ -124,7 +127,7 @@ export function workersAtHome() {
 }
 
 export function kindOfWork(place) {
-  return FIELDS.includes(place) || place === "canals" || place === "vines"
+  return FIELDS.includes(place) || ["canals", "newFields", "vines"].includes(place)
     ? "fields"
     : place === "barracks"
       ? "army"
@@ -182,13 +185,14 @@ export function grainEaten() {
   const atMine = crewsAt("mine") * CREW_HUNDREDS;
   const atVines = crewsAt("vines") * CREW_HUNDREDS;
   const atCopper = crewsAt("copper") * CREW_HUNDREDS;
+  const atNewFields = crewsAt("newFields") * CREW_HUNDREDS;
   const hardWork =
     where.site +
     where.quarry +
     where.canals +
     where.old +
     where.barracks -
-    (hired - atMine - atVines - atCopper);
+    (hired - atMine - atVines - atCopper - atNewFields);
   return Math.round(
     workersAtHome() -
       hired +
@@ -290,6 +294,10 @@ export function workResult(place, hands = handsAt(place)) {
       "%",
       hands && stoneReady < 0.5 ? "No stone" : "built",
     );
+  }
+  if (place === "newFields") {
+    const canal = canalToOpen();
+    return result(canal ? Math.round(nextFields(canal, helpFor(canal)) * 100) : 0, "%", "new fields");
   }
   return place === "canals"
     ? result(Math.round((clamp(state.dyke + hands * 0.07, 0, 1) - state.dyke) * 100), "%", "flood walls")
