@@ -46,6 +46,8 @@ function hear(scene, depth = 0) {
   }
   return scene;
 }
+/** Settles which two palettes this pharaoh is shown. */
+const offer = (...two) => (store.regalia().offer = { reign: now().reign, two });
 const choose = (scene, words) => {
   const option = scene.opts.find((one) => one.t.startsWith(words));
   assert.ok(option && (!option.ok || option.ok()), words);
@@ -69,6 +71,7 @@ test("extra gold is taken once a year, and not again for changing your mind", ()
 
 test("the painter comes after three seasons, and the palace and a city that loves you take the colour", () => {
   start();
+  offer("palace", "geese");
   season.giveExtra("painters", true);
   for (let i = 0; i < 2; i++) {
     now().turn++;
@@ -86,6 +89,7 @@ test("the painter comes after three seasons, and the palace and a city that love
   assert.equal(now().cities.filter((city) => city.colour).length, 1);
   // The next pharaoh walks past the old colour, and the city keeps it until it loves them too.
   now().reign++;
+  offer("geese", "tent");
   now().q = [];
   now().cities[3].you = 30;
   now().turn += 10;
@@ -107,6 +111,7 @@ test("the painter comes after three seasons, and the palace and a city that love
 test("a pharaoh without painters has it done plainly, and paid painters do it again", () => {
   start();
   delete now().regalia;
+  offer("geese", "feathers");
   const pass = (seasons = 1) => {
     for (let i = 0; i < seasons; i++) {
       now().turn++;
@@ -141,12 +146,41 @@ test("a pharaoh without painters has it done plainly, and paid painters do it ag
   pass(9);
   assert.equal(now().q.length, 0);
   assert.equal(store.palaceLook(), "tomb-plain");
-  // And whoever comes after them is asked by the house painter again, and may keep it.
+  // And whoever comes after them is asked by the house painter again, and has to choose something new.
   now().reign++;
+  now().q = [];
   season.giveExtra("painters", false);
   pass(3);
-  choose(hear(now().q[0]), "Keep the old one");
-  assert.equal(store.palaceLook(), "tomb-plain");
+  const last = hear(now().q[0]);
+  assert.equal(last.opts.filter((one) => !one.asking).length, 2);
+  hear(last.opts.find((one) => !one.asking).f());
+  assert.notEqual(store.palaceColour(), "tomb");
+  assert.ok(store.isPlain());
+});
+
+test("who the pharaoh is decides which two are offered, and never the last one's", () => {
+  start();
+  const seen = new Set();
+  for (let reign = 1; reign <= 60; reign++) {
+    now().reign = reign;
+    now().king.tr = now().king.tr.map(() => Math.floor(Math.random() * 4));
+    const last = store.palaceColour();
+    const two = store.offered();
+    assert.equal(new Set(two).size, 2);
+    assert.ok(!two.includes(last), "the same as the last pharaoh");
+    assert.deepEqual(store.offered(), two, "the two stay the same for a reign");
+    season.chooseColour(two[reign % 2]);
+    assert.deepEqual(store.offered(), two);
+    two.forEach((name) => seen.add(name));
+  }
+  assert.equal(seen.size, 10, "every palette turns up sooner or later");
+  for (const name of Object.keys(store.COLOURS)) {
+    assert.ok(text.COLOUR_NAMES[name] && text.PAINTER.boards[name] && text.HOUSE_PAINTER.answers[name], name);
+  }
+  // A brave pharaoh who is ordinary otherwise sees the old boats.
+  delete now().regalia;
+  now().king.tr = [0, 1, 2, 1, 2];
+  assert.ok(store.offered().includes("boats"));
 });
 
 test("a colour that was chosen before there were palettes becomes one", () => {

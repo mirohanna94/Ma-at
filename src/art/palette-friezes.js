@@ -215,6 +215,165 @@ const PATTERNS = {
       );
     }
   },
+  // Little tiles of glaze, no two of them the same blue, in rows between white bands.
+  tiles(pen, x, y, size, { light, stone, cloth, others: [deep, pale, green] }) {
+    area(pen, stone, x, y, size, size);
+    const inks = [cloth, pale, green, cloth, deep, green, pale, cloth, green, deep, cloth, pale, green];
+    for (let row = 0; row < 3; row++) {
+      for (let i = 0; i < 8; i++) {
+        pen.fillStyle = inks[(i * 5 + row * 3) % inks.length];
+        pen.beginPath();
+        pen.roundRect(
+          x + (i + 0.06) * (size / 8),
+          y + (row / 3 + 0.05) * size,
+          size * 0.11,
+          size * 0.26,
+          size * 0.03,
+        );
+        pen.fill();
+      }
+      area(pen, light, x, y + (row / 3) * size - size * 0.015, size, size * 0.045);
+    }
+  },
+  // A boat with its cabins and all of its oars, over the water, as on the oldest pots.
+  boats(pen, x, y, size, { light, others: [red, , brown] }) {
+    area(pen, light, x, y, size, size);
+    pen.strokeStyle = red;
+    pen.lineWidth = size * 0.016;
+    for (let i = 0; i < 20; i++) {
+      const at = 0.2 + i * 0.0315;
+      const low = 0.62 + 0.1 * Math.sin(((at - 0.1) / 0.8) * Math.PI);
+      pen.beginPath();
+      pen.moveTo(x + at * size, y + (low - 0.06) * size);
+      pen.lineTo(x + (at - 0.03) * size, y + (low + 0.1) * size);
+      pen.stroke();
+    }
+    pen.fillStyle = red;
+    pen.beginPath();
+    pen.moveTo(x + size * 0.07, y + size * 0.4);
+    pen.quadraticCurveTo(x + size * 0.5, y + size * 0.72, x + size * 0.93, y + size * 0.4);
+    pen.quadraticCurveTo(x + size * 0.5, y + size * 0.96, x + size * 0.07, y + size * 0.4);
+    pen.fill();
+    for (const at of [0.34, 0.54]) {
+      area(pen, red, x + at * size, y + size * 0.32, size * 0.13, size * 0.27);
+      area(pen, light, x + (at + 0.03) * size, y + size * 0.37, size * 0.07, size * 0.1);
+    }
+    area(pen, brown, x + size * 0.49, y + size * 0.08, size * 0.018, size * 0.45);
+    pen.fillStyle = brown;
+    pen.beginPath();
+    pen.moveTo(x + size * 0.508, y + size * 0.08);
+    pen.lineTo(x + size * 0.68, y + size * 0.15);
+    pen.lineTo(x + size * 0.508, y + size * 0.22);
+    pen.fill();
+    pen.strokeStyle = brown;
+    for (const low of [0.91, 0.96]) {
+      pen.beginPath();
+      for (let i = 0; i <= 24; i++) {
+        pen.lineTo(x + (i / 24) * size, y + (low + 0.014 * Math.sin((i / 24) * TAU * 4)) * size);
+      }
+      pen.stroke();
+    }
+  },
+  // Open lotus flowers and daisies, as they were made of glaze at Amarna.
+  garden(pen, x, y, size, { light, stone, cloth, others: [lilac, yellow, red] }) {
+    area(pen, stone, x, y, size, size);
+    const petal = (lean, long, wide, ink) => {
+      pen.save();
+      pen.translate(x + size / 2, y + size * 0.9);
+      pen.rotate(lean);
+      pen.fillStyle = ink;
+      pen.beginPath();
+      pen.moveTo(0, 0);
+      pen.quadraticCurveTo(-wide * size, -long * size * 0.6, 0, -long * size);
+      pen.quadraticCurveTo(wide * size, -long * size * 0.6, 0, 0);
+      pen.fill();
+      pen.restore();
+    };
+    for (const lean of [-0.52, -0.18, 0.18, 0.52]) {
+      petal(lean, 0.82, 0.15, lilac);
+      petal(lean, 0.68, 0.13, light);
+    }
+    for (const lean of [-0.74, 0, 0.74]) {
+      petal(lean, 0.78, 0.13, cloth);
+    }
+    disc(pen, x + size / 2, y + size * 0.9, size * 0.09, yellow);
+    for (const at of [0.03, 0.97]) {
+      for (let i = 0; i < 8; i++) {
+        const turn = (i / 8) * TAU;
+        disc(
+          pen,
+          x + (at + Math.cos(turn) * 0.075) * size,
+          y + (0.62 + Math.sin(turn) * 0.075) * size,
+          size * 0.036,
+          light,
+        );
+      }
+      disc(pen, x + at * size, y + size * 0.62, size * 0.05, yellow);
+      disc(pen, x + at * size, y + size * 0.22, size * 0.045, red);
+    }
+  },
+  // The feathers of a wing, row over row.
+  feathers(pen, x, y, size, { light, stone, others: [red, green, gold] }) {
+    area(pen, stone, x, y, size, size);
+    for (let row = 3; row >= 0; row--) {
+      const ink = [red, green, red, green][row];
+      for (let i = -1; i < 5; i++) {
+        const left = x + (i + (row % 2) / 2) * (size / 4);
+        const top = y + (row * 0.24 - 0.14) * size;
+        for (const [grown, paint] of [
+          [0, row % 2 ? gold : light],
+          [0.016, stone],
+          [0.032, ink],
+        ]) {
+          pen.fillStyle = paint;
+          pen.beginPath();
+          pen.moveTo(left + grown * size, top);
+          pen.lineTo(left + grown * size, top + size * 0.24);
+          pen.quadraticCurveTo(
+            left + size / 8,
+            top + size * (0.5 - grown * 1.6),
+            left + size / 4 - grown * size,
+            top + size * 0.24,
+          );
+          pen.lineTo(left + size / 4 - grown * size, top);
+          pen.fill();
+        }
+        area(pen, light, left + size / 8 - size * 0.006, top, size * 0.012, size * 0.3);
+      }
+    }
+  },
+  // Zigzags with flowers between them, as if they were woven into the cloth of a tent.
+  tent(pen, x, y, size, { light, stone, cloth, others: [grey, orange, slate] }) {
+    area(pen, orange, x, y, size, size);
+    const zigzag = (high, ink, thick) => {
+      pen.strokeStyle = ink;
+      pen.lineWidth = thick * size;
+      pen.lineJoin = "miter";
+      pen.beginPath();
+      for (let i = -1; i <= 5; i++) {
+        pen.lineTo(x + (i / 4) * size, y + (high + (i % 2 ? 0.1 : -0.1)) * size);
+      }
+      pen.stroke();
+    };
+    zigzag(0.28, slate, 0.27);
+    zigzag(0.28, light, 0.13);
+    zigzag(0.28, cloth, 0.1);
+    zigzag(0.8, grey, 0.27);
+    zigzag(0.8, light, 0.13);
+    zigzag(0.8, cloth, 0.1);
+    for (const at of [0, 0.5, 1]) {
+      for (let i = 0; i < 4; i++) {
+        pen.save();
+        pen.translate(x + at * size, y + size * 0.54);
+        pen.rotate((i / 4) * TAU);
+        pen.fillStyle = i % 2 ? cloth : stone;
+        pen.beginPath();
+        pen.ellipse(0, -size * 0.05, size * 0.016, size * 0.05, 0, 0, TAU);
+        pen.fill();
+        pen.restore();
+      }
+    }
+  },
 };
 
 /** A strip of the palette's own pattern, `many` times over, between two rows of blocks in all of its colours. */

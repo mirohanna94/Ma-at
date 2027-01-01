@@ -12,15 +12,24 @@ export const COLOUR_NAMES = {
   palace: "the colours of the old palace",
   tomb: "the tomb painters’ colours",
   coffins: "the coffin makers’ colours",
+  tiles: "the colours of the oldest pyramid",
+  boats: "the colours of the old pots",
+  garden: "the colours of the garden",
+  feathers: "the colours of the feathered coffins",
+  tent: "the colours of the tent",
 };
 
 export const PAINTER = {
   role: "The royal painter",
   first:
-    "You’ve been sending us gold that nobody made you send, Pharaoh, so I’ve brought you what it was spent on. We’ve painted five boards. Each of them has colours on it that go together, and we didn’t make up any of them. We went and looked at what people painted before us, and we copied it. Choose one, and we’ll paint your house like that, and dye the cloth to match, so that people who can’t read your name will still know whose house it is.",
+    "You’ve been sending us gold that nobody made you send, Pharaoh, so I’ve brought you what it was spent on. We went and looked at what people painted before us, and we copied it on to boards, and there are boards all over the workshop now. I’ve brought you two. They’re the ones that made me think of you, and I didn’t ask myself why. Choose one, and we’ll paint your house like that, and dye the cloth to match, so that people who can’t read your name will still know whose house it is.",
   again:
-    "The pharaoh before you chose {old}, and they’re still on every wall here. They’ve lasted well. But you’ve been walking past somebody else’s choice since the day you were crowned, so I’ve brought the five boards again, and I’d like to know which one is yours.",
+    "The pharaoh before you chose {old}, and they’re still on every wall here. They’ve lasted well. But you’ve been walking past somebody else’s choice since the day you were crowned, so I’ve brought two boards that made me think of you, and I’d like to know which one is yours.",
   asks: [
+    {
+      t: "Why these two?",
+      text: "Because I’ve watched you, Pharaoh. You walk past my ladder every morning. I can’t say it better than that. If I could, I wouldn’t need the paint.",
+    },
     {
       t: "Which one would you choose?",
       text: "I’ve had blue under my fingernails since I was nine years old, Pharaoh, and my wife says that she can find me in the dark by the smell of it. So don’t ask me. I’d choose whichever has the least blue in it, and then I’d miss it.",
@@ -61,6 +70,31 @@ export const PAINTER = {
       "Yellow like gold, with red and green in every corner",
       "Everybody in Thebes wants to be buried in that yellow now, Pharaoh, because it’s as near to gold as a brush can get. I didn’t know whether to bring it. But then I thought, why should people have to wait until they’re dead? I’ll do the high parts myself, because whoever grinds the yellow mustn’t lick their fingers, and I have two boys who lick their fingers.",
     ],
+    tiles: [
+      "The one like water.",
+      "Blue-green and white, from under the oldest pyramid of all",
+      "There are rooms down there that are covered in little tiles, thousands of them, and every one came out of the fire a different blue. I don’t believe that they meant it to happen. I think they opened the oven, and looked, and decided not to say anything. We’ll have to work hard, Pharaoh, to be that careless.",
+    ],
+    boats: [
+      "The one with the boats.",
+      "Dark red on the colour of clay, from before there were pharaohs",
+      "A farmer dug up a pot behind his house, and it had that on it. He wanted to know who had ruled when it was made, and I asked everybody, and nobody had. There wasn’t any pharaoh yet, and somebody sat down and painted a boat with twenty oars. I’ve put in all twenty. You can count them.",
+    ],
+    garden: [
+      "The one with the lotus flowers.",
+      "Green, white and a little purple, from a city that people don’t talk about",
+      "I’m not going to say where I saw that, Pharaoh, because the man who built the place isn’t supposed to have existed. There’s only sand and broken walls there now. But they’d made flowers out of glass and clay, and they’re all still open. It’s the only garden I know that doesn’t need a gardener.",
+    ],
+    feathers: [
+      "The dark one.",
+      "Black-green and red, from coffins that are painted like wings",
+      "My grandmother’s people were buried in those. There were strangers ruling in the north then, and there wasn’t much gold in Thebes, or much of anything. So they painted wings round their dead with what they had, and it came out dark. It makes me stand up straighter, Pharaoh. You may find that people talk more quietly in the corridors.",
+    ],
+    tent: [
+      "The one with the zigzags.",
+      "Wine red and orange, from a ceiling that is painted like a tent",
+      "A steward had his tomb painted like that, so that he could lie under a tent for ever, with the flap open and guests on their way. You can’t be sad under it. I’ve tried, when my mother-in-law was ill. We’ll begin where you eat, Pharaoh, and you’d better tell the kitchens that there will be more people.",
+    ],
   },
   // When somebody from the house has painted it already.
   sawIt:
@@ -70,26 +104,21 @@ export const PAINTER = {
     text: "I know he did, Pharaoh. I went to see him. He told me that he’d done the last wall by lamplight, because he didn’t want you to wake up to half of it. I’ve asked him to grind for us. He’s got good wrists, and he shouldn’t be left alone with a brush.",
   },
   properly: "Do it again, and do it properly.",
-  another: "Yes, but I’d like different colours this time.",
-  showsAgain:
-    "Then I’m glad that I didn’t wait outside with these. Take your time, Pharaoh. We’d only like to do it once.",
+  another: "Yes, but I’d like the other one this time.",
   likesIt: "I like it as it is.",
   leftIt:
     "Then it stays, Pharaoh, and I’ll tell the others that it was meant. I may ask for the other staircase, from now on.",
   keep: "Leave the walls as they are.",
   kept: "Then I’ll wrap the boards up again, Pharaoh. They’ll keep. Send some gold again next year and I’ll take it that you’re still thinking.",
-  keepOld: "Keep the old one. I grew up with it.",
-  keptOld:
-    "I hoped that you might say that. There are some places by the stairs where children’s hands have worn it away, and I think that two of the hands were yours. I’ll touch it up everywhere else.",
 };
 
 // Somebody from the house, who comes to every new pharaoh. He does it for nothing, and it's never quite straight.
 export const HOUSE_PAINTER = {
   role: "The man who whitewashes the kitchens",
   first:
-    "I do the kitchens, Pharaoh, and the wall behind the ovens every spring. I’ve been looking at the front of your house, and there’s nothing on it that says who lives here. I’m not a painter. But I’ve got brushes, and I’ve got whatever is left at the bottom of other people’s pots, and I’ve seen some fine things on walls in my life and tried to remember them. If you tell me which of these you like, I’ll do my best.",
+    "I do the kitchens, Pharaoh, and the wall behind the ovens every spring. I’ve been looking at the front of your house, and there’s nothing on it that says who lives here. I’m not a painter. But I’ve got brushes, and I’ve got whatever is left at the bottom of other people’s pots, and I’ve seen some fine things on walls in my life and tried to remember them. If you tell me which of these two you like, I’ll do my best.",
   again:
-    "I do the kitchens, Pharaoh. The pharaoh before you had {old} on these walls, and I thought that you might like your own. I’m not a painter. But I’ve got brushes, and I’ve got whatever is left at the bottom of other people’s pots. If you tell me which of these you like, I’ll do my best.",
+    "I do the kitchens, Pharaoh. The pharaoh before you had {old} on these walls, and I thought that you might like your own. I’m not a painter. But I’ve got brushes, and I’ve got whatever is left at the bottom of other people’s pots. If you tell me which of these two you like, I’ll do my best.",
   asks: [
     {
       t: "Will it look like the real ones?",
@@ -109,10 +138,17 @@ export const HOUSE_PAINTER = {
     tomb: "That one has every colour in it, so if I run out of one I can go on with another. I’ll count the stars’ points as I go, but I can’t promise you five.",
     coffins:
       "That’s the yellow that they put on coffins. I can’t get that, but there’s a bank of yellow earth behind the donkey sheds, and I’ve always thought that it was too good for donkeys.",
+    tiles:
+      "I’ll never get that blue. But I’ve noticed, Pharaoh, that if you look at any wall for long enough in the sun, and then shut your eyes, it’s blue.",
+    boats:
+      "I can do boats. My brother has one. It hasn’t got that many oars, and it’s got a hole in it, but I know what it ought to look like.",
+    garden:
+      "Flowers are good, because nobody can tell you that a flower is wrong. I’ll mix the purple out of grape skins, and I’ll do that part last, in case it smells.",
+    feathers:
+      "That’s mostly soot, Pharaoh, and I’ve got more soot than anybody in Egypt. I’ve been scraping it off your ceilings for twenty years. I knew that it would be good for something.",
+    tent: "Up and down, up and down, all the way round the house. I’ll need somebody to tell me when I’m back at the beginning.",
   },
   kept: "That’s all right, Pharaoh. White is good too. I do a very good white.",
-  keptOld:
-    "Then I’ll only wash it, and go carefully round the corners. I’d have been sorry to paint over that.",
 };
 
 export const COLOUR_NOTES = {

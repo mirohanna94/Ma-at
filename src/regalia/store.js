@@ -1,5 +1,6 @@
 // The pharaoh's colour and the crowns, as they are saved in state.regalia. Extra gold for the artisans goes to their painters, their
 // jewellers or both. The painters bring the colour, and the jewellers make the crowns. It imports little, because the map asks it too.
+import { random } from "../rules/random.js";
 import { state } from "../rules/state.js";
 import { nameOfPost } from "../rules/people-names.js";
 
@@ -60,6 +61,51 @@ export const COLOURS = {
     accent: "#e0a52c",
     others: ["#a83a1e", "#2f6d57", "#2b4d74"],
   },
+  // The blue rooms under the pyramid of Djoser.
+  tiles: {
+    cloth: "#2f9a94",
+    stone: "#124a55",
+    light: "#eef0e2",
+    sign: "#eef0e2",
+    accent: "#37b3ab",
+    others: ["#1f6f8f", "#5cb8a6", "#2a8288"],
+  },
+  // A pot with boats on it, from before there were pharaohs.
+  boats: {
+    cloth: "#d3a67c",
+    stone: "#5e2a25",
+    light: "#ecd2b0",
+    sign: "#6a2c27",
+    accent: "#a24a38",
+    others: ["#7a3530", "#b87a55", "#8f4a3c"],
+  },
+  // A collar of glazed flowers and a lotus from Amarna.
+  garden: {
+    cloth: "#6f9f3c",
+    stone: "#2c5a34",
+    light: "#f5f2e6",
+    sign: "#f5f2e6",
+    accent: "#b9a3cf",
+    others: ["#9a84b8", "#e8c33c", "#b2402c"],
+  },
+  // The feathered coffins of Thebes, from when strangers ruled the north.
+  feathers: {
+    cloth: "#1f3b38",
+    stone: "#14211f",
+    light: "#e3c27a",
+    sign: "#e3c27a",
+    accent: "#9c2f2a",
+    others: ["#9c2f2a", "#35685c", "#c9973f"],
+  },
+  // A ceiling painted like the roof of a tent, in the tomb of Qenamun.
+  tent: {
+    cloth: "#86343a",
+    stone: "#4b1f26",
+    light: "#f6e6c6",
+    sign: "#f0c67a",
+    accent: "#d9902f",
+    others: ["#8b9a86", "#e0a03a", "#5f7484"],
+  },
 };
 // Saved games in which the pharaoh chose a single colour.
 const FORMERLY = { blue: "jewels", green: "geese", red: "tomb", yellow: "coffins", purple: "palace" };
@@ -104,6 +150,39 @@ export const palaceColour = () => upToDate(seen()?.colour)?.is;
 export const lookOf = (choice) => choice && upToDate(choice).is + (choice.plain ? "-plain" : "");
 export const palaceLook = () => lookOf(seen()?.colour);
 export const isPlain = () => !!seen()?.colour?.plain;
+/** Each palette suits one end of one of the sliders (src/rules/sliders.js), so that every pharaoh leans towards five of them. */
+const SUITS = {
+  boats: [0, 0], // brave
+  palace: [0, 3], // timid: it was built for somebody who slept well
+  geese: [1, 0], // gentle
+  feathers: [1, 3], // harsh
+  tomb: [2, 0], // devout
+  tiles: [2, 3], // doubting
+  tent: [3, 0], // generous
+  jewels: [3, 3], // grasping
+  garden: [4, 0], // open
+  coffins: [4, 3], // guarded
+};
+const REMEMBERED = 4; // how many pharaohs back somebody would notice that it's the same again
+
+/** The two that this pharaoh can choose from. They stay the same for the whole reign, and the last pharaoh's is never one of them. */
+export function offered() {
+  const store = regalia();
+  if (store.offer?.reign !== state.reign) {
+    const last = store.colour && store.colour.reign !== state.reign ? palaceColour() : undefined;
+    const past = [...(store.past ?? []), last].filter(Boolean).slice(-REMEMBERED);
+    const liked = Object.entries(SUITS)
+      .filter(([name]) => name !== last)
+      .map(([name, [slider, end]]) => ({
+        name,
+        much: 3 - Math.abs(state.king.tr[slider] - end) - (past.includes(name) ? 1.5 : 0) + random() * 0.9,
+      }))
+      .sort((one, other) => other.much - one.much);
+    store.past = past;
+    store.offer = { reign: state.reign, two: liked.slice(0, 2).map(({ name }) => name) };
+  }
+  return store.offer.two;
+}
 /** What a city has hung up: { is, reign, plain }, or nothing. */
 export const cityColour = (index) => {
   const city = state?.cities?.[index];
