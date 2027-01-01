@@ -6,6 +6,8 @@ export const HUNGRY_CREWS = {
   old: "We’ve run out of bread at the old temple, Pharaoh, and I’ve had to give people the afternoons off to go and look for some. A few of them say that it’s because of what we’re doing there. I told them that it’s because nobody sent any grain, but it would help me if some came.",
   vines:
     "The vineyard people have eaten what you sent, Pharaoh, and now they’ve started on the grapes. I can’t watch all of them at once, and I don’t like to shout at somebody for being hungry.",
+  newFields:
+    "The bread’s finished, Pharaoh, and it’s a strange thing to be hungry in a field that you’ve just sown. The families there have shared what they had with us, but they haven’t had a harvest yet either.",
   canals:
     "We’re halfway along the big canal, Pharaoh, and we’ve run out of bread. I thought that we’d planned it carefully, but people who dig in mud all day come back hungrier than I’d allowed for.",
   barracks:

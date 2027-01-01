@@ -143,6 +143,8 @@ export const FOREMAN_SAYS = {
     old: "We’ll take it down if you tell us to, Pharaoh. I only hope that somebody there will show {trade} which stone to begin with, so that the rest doesn’t come down on us.",
     canals:
       "It’s only mud, Pharaoh, so I expect that {trade} can learn it. It’s a pity, though, because there’s nobody at home now to do the work that we’re good at.",
+    newFields:
+      "They’re {trade}, Pharaoh, but everybody’s uncle has a field somewhere, so we’ll know which end of the hoe to hold. It’s hard ground, that, because nothing has ever grown in it. We’ll leave it black.",
     border:
       "They’re {trade}, Pharaoh, and you want them to sit on a hill in the dark and wait for robbers. We’ll light fires, so that it looks as if there are more of us. I only hope that nobody comes near enough to count.",
     vines:

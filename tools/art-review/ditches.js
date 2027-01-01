@@ -4,6 +4,10 @@ import { nearDitch } from "../../src/map/ditch-lines.js";
 import { WOODS } from "../../src/map/wood-spots.js";
 import { roadOf, roadStore } from "../../src/roads/roads.js";
 import { treesAt, woods } from "../../src/rules/acacia.js";
+import { atNewFields } from "../../src/movement/crews-in-fields.js";
+import { cityCrews } from "../../src/rules/city-crews.js";
+import { sendCrew } from "../../src/rules/orders.js";
+import { isSpecialist } from "../../src/rules/own-trade.js";
 import { state } from "../../src/rules/state.js";
 
 const EDFU = 7;
@@ -20,6 +24,11 @@ const dug =
       }
     });
   };
+// Between the fields of six people out of three groups.
+const middleOfCrews = () => {
+  const spots = [0, 1, 2, 3, 4, 5].map((group) => atNewFields(group, 0));
+  return [0, 1].map((way) => spots.reduce((sum, spot) => sum + spot[way], 0) / spots.length);
+};
 const full = { done: 1, green: 1 };
 export const DITCH_THINGS = [
   {
@@ -72,6 +81,28 @@ export const DITCH_THINGS = [
         }),
       then: () => (roadOf("karnak").fields = later),
       ...{ at: [71.7, d > 8 ? 9 : 10.6], d, el: 0.8, az: 0, seconds: 12, wait: 30, rate: 12 },
+    })),
+  },
+  {
+    id: "crews-in-fields",
+    group: "land",
+    name: "People are sent to open the fields beside a canal",
+    forms: [
+      ["Three groups", 8.5],
+      ["From further away", 11],
+    ].map(([name, d]) => ({
+      name,
+      set: () => {
+        roadStore().list.push({
+          ...{ id: "karnak", done: 1, sand: 0, fields: 0.12 },
+          ...{ begun: 1, reign: 1, king: "Pinedjem" },
+        });
+        const farmers = cityCrews().filter((crew) => !isSpecialist(crew));
+        farmers.slice(-3).forEach((crew) => sendCrew(crew, "newFields"));
+      },
+      then: () => (roadOf("karnak").fields = 0.3),
+      at: middleOfCrews,
+      ...{ follows: true, d, el: 0.75, az: 0, seconds: 12, wait: 24, rate: 12 },
     })),
   },
   {

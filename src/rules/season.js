@@ -66,6 +66,9 @@ import { stoneWaitsForTheFlood } from "../events/before-the-flood.js";
 import { acaciaIsWantedTwice } from "../events/acacia-wanted.js";
 import { harbourPassSeason } from "./harbour-season.js";
 import { inventionsCome } from "./learning.js";
+import { mostPeople, newPeople } from "../canals/settlers.js";
+import { MORE_HANDS, SETTLERS_CAME } from "../canals/text.js";
+import { generationsPassSeason, peopleCame } from "./generations.js";
 import { roadsPassSeason } from "../roads/roads-season.js";
 import { minesPassSeason } from "../mines/mines-season.js";
 import { spiesInFamily } from "./marriage.js";
@@ -360,7 +363,7 @@ export function passSeason() {
     }
     state.dyke *= wallsKept(state.know.canal ? 0.9 : 0.75);
     state.reading = null;
-    state.pop = populationPassYear() > 0 && state.grain > 52 && state.people < 20 && random() < 0.62;
+    state.pop = newPeople(populationPassYear());
   }
   if (state.season === 2) {
     const total = state.cities.reduce((soFar, city) => soFar + city.folk, 0) / state.cities.length;
@@ -375,10 +378,16 @@ export function passSeason() {
       note("The harvest workers took their pay in bread and beer, and went home.");
     }
   }
+  generationsPassSeason();
   if (state.pop && state.season === 1) {
+    state.people += Number(state.pop); // in older saves it's only true
+    const settled = mostPeople() > 20;
+    peopleCame(Number(state.pop), settled);
+    note(
+      (settled ? SETTLERS_CAME : MORE_HANDS).replace("{people}", (state.pop * 100).toLocaleString("en")),
+      "good",
+    );
     state.pop = 0;
-    state.people++;
-    note("Families are growing. There are more hands in the Two Lands.", "good");
   }
   state.barge = state.away && state.away.king ? 0 : 1;
   state.aud = state.audM = state.away && state.away.king ? 0 : monthsNextSeason();

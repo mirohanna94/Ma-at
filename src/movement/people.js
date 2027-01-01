@@ -33,6 +33,7 @@ import {
 import { soldierLook, workerLook } from "./looks.js";
 import { passFieldTime, workInField } from "./great-fields.js";
 import { turnBetween } from "./noticing.js";
+import { atNewFields } from "./crews-in-fields.js";
 import { groundThing, jobPose, walkPose, watchPose } from "./poses.js";
 import { awake, drawPerson, drawThing, finishPeople, roomForMore, startPeople } from "./skeleton.js";
 import { drawStroke } from "./strokes.js";
@@ -56,6 +57,7 @@ const FIELD_WORK = [["sit", "sit", "sit"], SOWING, HARVEST];
 
 const WORK_AT_PLACE = {
   canals: ["hoe", "hoe", { carries: "basket" }],
+  newFields: ["hoe", "hoe", "hoe"],
   ovens: ["grind", "grind", { carries: "basket" }],
   vines: ["pick", "pick", { carries: "fruitBasket" }],
   copper: ["chisel", "maul", { carries: "basket" }],
@@ -105,6 +107,9 @@ function workOf(place, member, season) {
 }
 
 function standingSpot(place, group, member) {
+  if (place === "newFields") {
+    return atNewFields(group, member);
+  }
   const spot = workSpot(place);
   const nudgeX = [-0.24, 0.24, 0.02][member] + Math.sin(group * 5 + member) * 0.05;
   const nudgeZ = [0, 0.05, 0.32][member] + Math.cos(group * 3 + member) * 0.05;
@@ -250,6 +255,7 @@ export function animateWalkers(seconds, time) {
         [walker.x, walker.z] = homeSpot(crew.crew, group.first + j);
       }
       const farming = place === "delta" || place === "middle" || place === "thebes";
+      const inFields = farming || place === "newFields";
       const beat = time * 3 + walkerCount * 1.7;
       const planned = place ? workOf(place, j, season) : "stand";
       const inField =
@@ -265,7 +271,7 @@ export function animateWalkers(seconds, time) {
       // Somebody still crossing the river to a new field gets there first.
       // Whoever goes to the fields becomes as small as everybody else there on the way.
       walker.farming = clamp(
-        (walker.farming ?? (farming ? 1 : 0)) + (farming ? 1 : -1) * seconds * 0.6,
+        (walker.farming ?? (inFields ? 1 : 0)) + (inFields ? 1 : -1) * seconds * 0.6,
         0,
         1,
       );

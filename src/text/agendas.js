@@ -3,7 +3,7 @@
 export const STONES = [
   { n: "War", places: ["barracks", "border", "smithy"] },
   { n: "Building", places: ["site", "quarry", "old", "wood", "statues", "works"] },
-  { n: "The land", places: ["canals", "vines", "scrolls", "looms", "shipyard"] },
+  { n: "The land", places: ["canals", "newFields", "vines", "scrolls", "looms", "shipyard"] },
   { n: "The desert", places: ["mine", "copper", "refine", "crafts"] },
 ];
 

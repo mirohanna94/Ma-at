@@ -12,6 +12,8 @@ export const COMES_TO = {
   waits: "{stone} will wait for a boat",
   fighting: "Two of these groups are fighting",
   hungry: "One group is hungry",
+  ready: ["Ready this season", "Ready next season", "Ready in {seasons} seasons"],
+  more: "Later +{sacks} 𓍢 each harvest",
   // The overseer's guesses, as they fit on a scroll.
   short: {
     "The overseer thinks it’ll be finished this season": "Done this season",
@@ -135,6 +137,8 @@ export const REASONS = {
   works: "Only the builders’ guild knows how to do that, Pharaoh, so I let them get on with it.",
   canals:
     "If the flood comes too high, the banks are all that stands between the river and the villages, so I’d never leave a season without somebody on them.",
+  newFields:
+    "There’s water beside that land already, Pharaoh, and the families there can only turn so much of it in a season. With more hands we’ll be eating from it years sooner, and more families will come to live on it.",
   vines: "The wine keeps, Pharaoh, and it’s welcome at every feast and every temple.",
   scrolls: "Your scribes use more papyrus than you’d believe, and what they don’t use, we can sell.",
   looms: "We need linen for sails and for burials, and neither of those can wait until somebody has time.",
@@ -149,6 +153,8 @@ export const NOBODY = {
   mine: "I’ve left the mine alone this season. It eats more grain than nearly anything else on these scrolls.",
   works:
     "Your builders could do it, Pharaoh, but they need something to begin on. Touch a city on the map, and they can wall it, or tell me that you’d like to see a canal.",
+  newFields:
+    "The families there are making those fields by themselves, Pharaoh, and they’ll get to the end of it one day. If you need the grain sooner, send them some help, but then somebody else’s fields will have to do without.",
   shipyard: "The boatmen are waiting for you to order a big boat, Pharaoh.",
 };
 export const LATER = [

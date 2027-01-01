@@ -94,7 +94,7 @@ Every idea for the game lives here, one folder each. Nothing in this folder is p
 | [People at night](day-and-night/) | At dusk they walk home or sit by a fire, and at dawn they come back | Approved (2026-12-31). In the game: `src/movement/going-home.js` |
 | [Who sees the pharaoh](who-sees-pharaoh/) | People wait at the door as faces in stone instead of popping up, and you see them or leave them to the vizier or the queen | Approved (2026-12-30). In the game: `src/audience/` |
 | [Oaths, and who your pharaoh is](oaths/) | What you do changes your pharaoh's own sliders, the sliders decide what you can say, and one day the oath | Deeds: approved, in the game: `src/rules/nature.js`. Answers: approved, in the game: `src/rules/what-you-would-say.js`. A vision that offers another oath: approved, in the game: `src/rules/visions.js`. More oaths: a write-up only |
-| [Farmland along the canals](farmland-along-canals/) | Side ditches open patches of farmland, the whole area turns green, and a few towns are proud of farming | In the game ("put all new things in", 2026-12-31): canals that flow into the river, and fields that families make beside them. Side ditches are drawn but nobody can order one, and the rest is a plan |
+| [Farmland along the canals](farmland-along-canals/) | Side ditches open patches of farmland, the whole area turns green, and a few towns are proud of farming | In the game ("put all new things in", 2026-12-31): canals that flow into the river, and fields that families make beside them. Side ditches are drawn but nobody can order one. Sending people to open fields, settlers and a generation that retires together are built and not live yet. The rest is a plan |
 
 ## Decided for the whole game
 

@@ -83,6 +83,7 @@ export const CANAL_NOTES = {
   reached: "The water has come as far as {city}, and the land there is turning green.",
   sand: "Mud is filling {road}, and nobody has been sent to clear it. The fields beside it are drying out.",
   covered: "{Road} is dry, and the desert has taken the fields beside it.",
+  allFields: "The last field along {road} has been sown, and everything that the water reaches is green.",
   clean: "The builders cleared the mud out of {road}, and the fields are green again.",
 };
 
@@ -134,3 +135,8 @@ export const CANAL_SCENES = {
     ],
   },
 };
+
+// As the planting begins, in a year with more people to do it.
+export const MORE_HANDS = "Families are growing. There are {people} more people to work in the Two Lands.";
+export const SETTLERS_CAME =
+  "Families have moved onto the new land beside the water, and there are {people} more people to work in the Two Lands.";

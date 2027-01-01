@@ -6,7 +6,8 @@ import { expertsGoTo } from "../guilds/guild-tasks.js";
 import { guildPower } from "../guilds/guilds.js";
 import { note, queueScene, shiftLoyalty } from "../rules/chronicle.js";
 import { state } from "../rules/state.js";
-import { passFields } from "../canals/making-fields.js";
+import { fieldsOf, hasFieldsToMake, passFields } from "../canals/making-fields.js";
+import { helpFor } from "../canals/opening-fields.js";
 import { clamp } from "../lib/maths.js";
 import {
   allRoads,
@@ -61,14 +62,23 @@ export function roadsPassSeason() {
   if (atHome() && !state.q.length) {
     somebodyOffers();
   }
-  allRoads()
-    .filter((road) => kindOf(road) === "canal")
-    .forEach(passFields);
+  fieldsAreMade();
   workGoesOn();
   if (state.season === 0) {
     sandBlows();
     godIsCarried();
   }
+}
+
+function fieldsAreMade() {
+  const canals = allRoads().filter((road) => kindOf(road) === "canal" && hasFieldsToMake(road));
+  const help = canals.map(helpFor); // before any of them is finished, because then they'd go on to the next one
+  canals.forEach((road, i) => {
+    passFields(road, help[i]);
+    if (isFinished(road) && fieldsOf(road) >= 1 - 1e-6) {
+      tell(road, "allFields", "good");
+    }
+  });
 }
 
 function somebodyOffers() {

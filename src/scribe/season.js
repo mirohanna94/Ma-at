@@ -1,6 +1,9 @@
 // What the scrolls need to know about the season's work, from the game's own rules: who is where, what it eats, what comes of
 // it, and what each city grows. A group is one of the crews of src/rules/city-crews.js, called by its number, and a job is a
 // place of work, as in src/rules/orders.js.
+import { canalToOpen, fieldsReadyIn, withAllFields } from "../canals/opening-fields.js";
+import { roomOnNewFields } from "../canals/settlers.js";
+import { SHORT_NAMES } from "../canals/names.js";
 import { areaLand, areaOf, shareOfArea } from "../rules/city-land.js";
 import {
   cityCrews,
@@ -25,6 +28,7 @@ import {
 } from "../rules/orders.js";
 import { quarrelAt } from "../rules/quarrels.js";
 import { state } from "../rules/state.js";
+import { landYield } from "../rules/farmland.js";
 import { stoneComing } from "../rules/stone-boats.js";
 import {
   crewCost,
@@ -95,7 +99,7 @@ export const jobName = (job) =>
     ? "Build " + BUILDINGS[state.site.type].n.replace(/^A/, "a")
     : isGuildTask(job)
       ? taskName(job)
-      : (CREW_WORK[job] ?? SHOP_WORK[job]);
+      : fill(CREW_WORK[job] ?? SHOP_WORK[job], { canal: SHORT_NAMES[canalToOpen()?.id] });
 export const signsOf = (job) =>
   JOB_SIGNS[job === "site" ? (state.site.type === "temple" ? "temple" : "building") : job];
 // Who is at a job. At a guild's work its own people come first, because they lead.
@@ -179,12 +183,32 @@ const read = (lines) =>
   }));
 const RANK = { gain: 0, cost: 1, "": 2 };
 
+// What every area brings in a usual year, once families have come to live on the new fields.
+const usualHarvest = () =>
+  Object.keys(FULL_FIELDS).reduce(
+    (sum, field) => sum + (FULL_FIELDS[field] + roomOnNewFields(field)) * A_FIELD * landYield(field),
+    0,
+  );
+function newFieldsBring() {
+  const seasons = fieldsReadyIn();
+  const sacks = inHundreds(withAllFields(usualHarvest) - usualHarvest());
+  return [
+    good(fill(COMES_TO.ready[Math.min(seasons, 3) - 1], { seasons })),
+    ...(sacks > 0 ? [good(fill(COMES_TO.more, { sacks }))] : []),
+    ...(quarrelAt("newFields") ? [bad(COMES_TO.fighting)] : []),
+    ...(hungryCrewAt("newFields") ? [bad(COMES_TO.hungry)] : []),
+  ];
+}
+
 function resultOf(job) {
   if (isShop(job)) {
     return read(shopLines(job));
   }
   if (isGuildTask(job)) {
     return read(taskLines(job));
+  }
+  if (job === "newFields") {
+    return newFieldsBring();
   }
   const { result, cost } = crewResult(job);
   const done = job === "site" && result.t !== "No stone" ? estimateText() : yieldText(result);

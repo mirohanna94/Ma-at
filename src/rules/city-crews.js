@@ -4,6 +4,7 @@ import { note, shiftBond } from "./chronicle.js";
 import { remembers } from "./city-moods.js";
 import { areaOf, citiesIn, landOf, landPassSeason, shareOfArea } from "./city-land.js";
 import { landMemory } from "./land.js";
+import { groupsWithSettlers } from "../canals/settlers.js";
 import { random, rollTraits } from "./random.js";
 import { state } from "./state.js";
 import { stranger } from "../matters/tools.js";
@@ -129,7 +130,7 @@ function raiseCrews(tell) {
     // While one trade takes over from another, there are people of both.
     const can = state.cities[city].dead
       ? 0
-      : Math.max(crewsItCanSend(city, own.length), grownIn(city).length);
+      : groupsWithSettlers(city, Math.max(crewsItCanSend(city, own.length), grownIn(city).length));
     for (let count = own.length; count < can; count++) {
       raiseCrew(city);
       tell?.("grown", city);

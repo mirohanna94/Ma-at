@@ -11,13 +11,20 @@ export const fieldsOf = (road) => road.fields ?? road.done;
 /** The share of the fields that the water reaches by now which somebody has made. */
 export const madeOf = (road) => (road.done > 0 ? Math.min(1, fieldsOf(road) / road.done) : 0);
 
-/** How much of them will be made this season. No field is made where the water hasn't come yet. */
-export const nextFields = (road) =>
-  road.sand >= CHOKED ? 0 : clamp(road.done - fieldsOf(road), 0, 1 / SEASONS);
+/** How much of them will be made this season. No field is made where the water hasn't come yet. `help` is how much the people who
+ * were sent there do (opening-fields.js), where 1 is as much as the families do by themselves. */
+export const nextFields = (road, help = 0) =>
+  road.sand >= CHOKED ? 0 : clamp(road.done - fieldsOf(road), 0, (1 + help) / SEASONS);
 
-export function passFields(road) {
+/** Seasons until there's a field everywhere that the water reaches by now. */
+export const seasonsLeft = (road, help = 0) =>
+  Math.ceil(((road.done - fieldsOf(road)) * SEASONS) / (1 + help) - 1e-6);
+
+export const hasFieldsToMake = (road) => nextFields(road) > 1e-6;
+
+export function passFields(road, help = 0) {
   if (road.fields !== undefined) {
-    road.fields += nextFields(road);
+    road.fields += nextFields(road, help);
   }
 }
 
