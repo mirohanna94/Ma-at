@@ -39,7 +39,7 @@ They do now, in every far town. The steps and the choices of god are Claude's pi
 
 Yousef (typed, 2026-12-31): "I guess a true city can really only develop if there's water access too?", then that villages could shut
 down without it, "Or rather they just don't grow past a certain size", and "You may get a notification every once in a while that
-they'd love to have easier access to food/wetland". Built on a branch, not live. The numbers, the well and the words are Claude's picks.
+they'd love to have easier access to food/wetland". In the game since 2026-12-31 ("Put in"). The numbers, the well and the words are Claude's picks.
 
 ![A canal on its way to a village, and the same place years later](canal-to-a-village.jpg)
 
@@ -65,7 +65,7 @@ they'd love to have easier access to food/wetland". Built on a branch, not live.
 Yousef (by voice, 2026-12-31) asked whether the places are fixed, because mines and trees ought to come up anywhere, and for "a town
 that builds up around a vividly treed area, and then they make sure that they keep on planting more and more of those trees". Then why
 anybody would build a road there: "it would take them a long time to go and get the wood and come back with the wood. So instead I built
-a road there. Now it takes shorter. And then the village starts to process the wood there." Built on a branch, not live. The places,
+a road there. Now it takes shorter. And then the village starts to process the wood there." In the game since 2026-12-31 ("Put in"). The places,
 numbers, names and words are Claude's picks.
 
 ![A road on its way to a wood, the first families there, and the same place years later](tree-town.jpg)

@@ -24,7 +24,7 @@ before the digging. Every city has one now except Elephantine, which is granite.
 ## Who digs
 
 Yousef (typed, 2026-12-31): "Can anyone build canals? Or only builders guild? My thought: anyone can; builders DRAMATICQLLY reduce
-time needed". Built on a branch, not live. The numbers are Claude's picks.
+time needed". In the game since 2026-12-31 ("Put in"). The numbers are Claude's picks.
 
 - Anybody can dig one. A full guild of builders does in a season what farmers and villagers do in five. By hand it eats a third of the
   grain each season, so it costs more grain in the end. The choice shows both times.
