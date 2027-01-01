@@ -83,7 +83,7 @@ test("no town and no pool stands in the Red Sea", () => {
       );
       assert.ok(away > 1.4, `the pool of ${id} is among the houses of ${other}`);
     }
-    assert.equal(!!pool, store.canBecomeCity(id) && !id.startsWith("canal"), id);
+    assert.equal(!!pool, store.canBecomeCity(id) && !/^(canal|wood)/.test(id), id);
   }
 });
 
@@ -180,6 +180,7 @@ test("every story can be played to every end, with no name left out", () => {
     ["stop", "stop:libya"],
     ["fort", "fort:coast"],
     ["canal", "canal:sais"],
+    ["wood", "wood:valley9"],
   ]) {
     for (const kind of Object.keys(STORIES[way].people)) {
       put(id, 15);
@@ -353,4 +354,67 @@ test("a canal can be dug to a dry village instead, by anybody, and builders are 
     assert.doesNotMatch(costOf(canal), /undefined|NaN/);
   }
   assert.ok(roads.ROADS[canalTo("mine:far")].long > roads.ROADS[canalTo("stop:kush")].long);
+});
+
+test("a road to a far wood makes it quicker to cut there, and brings a town that plants more than it cuts", async () => {
+  const { FAR_WOOD_IDS, FAR_WOODS, woodRoad } = await import("../src/map/far-woods.js");
+  const { WOODS, TENDED_TREES } = await import("../src/map/wood-spots.js");
+  const { DESERT_PLACES } = await import("../src/map/desert-spots.js");
+  const { OASES } = await import("../src/map/waters.js");
+  const acacia = await import("../src/rules/acacia.js");
+  const { acaciaPassesSeason } = await import("../src/rules/acacia-season.js");
+  const { askAboutRoads, roadIsFinished } = await import("../src/roads/scenes.js");
+  for (const wood of FAR_WOOD_IDS) {
+    assert.equal(WOODS[wood].length, TENDED_TREES, wood);
+    const { houses, x, z } = GROWING_SPOTS["wood:" + wood];
+    assert.deepEqual([x, z], FAR_WOODS[wood].town);
+    const near = Math.min(
+      ...WOODS[wood].flatMap((tree) => houses.map((plot) => Math.hypot(tree.x - plot.x, tree.z - plot.z))),
+    );
+    assert.ok(near > 0.8 && near < 5, wood + " " + near);
+    for (const place of [...DESERT_PLACES, ...OASES]) {
+      assert.ok(Math.hypot(place.x - x, place.z - z) > 6, wood + " stands among other people");
+    }
+  }
+  const wood = "valley9";
+  const id = "wood:" + wood;
+  acacia.woods().valleys[wood] = { since: 1 };
+  acacia.woods().trees[wood] = Array.from({ length: 12 }, (_, i) => (i < 10 ? acacia.GROWN : -1));
+  const crew = { city: 6, place: "wood", men: 200, love: 60 };
+  now().cityCrews.push(crew);
+  assert.equal(acacia.woodOf(crew), 6);
+  grow(8);
+  assert.equal(store.growingTown(id), undefined);
+  finish(woodRoad(wood));
+  assert.equal(acacia.woodOf(crew), wood);
+  assert.equal(acacia.woodWork(crew).cut, 2);
+  now().cityCrews = now().cityCrews.filter((one) => one !== crew);
+  grow(5);
+  assert.ok(store.growingTown(id).size > 0);
+  assert.ok(store.hasWater(id));
+  now().acacia = 0;
+  for (let i = 0; i < 60; i++) {
+    acaciaPassesSeason();
+    growingTownsPassSeason();
+    grow(1);
+    now().q = [];
+  }
+  assert.ok(acacia.wildStanding(wood) > 28, String(acacia.wildStanding(wood)));
+  assert.ok(store.growingTown(id).brought.acacia > 20);
+  assert.match(whyItGrew(id), /your road reaches the trees/);
+  // Once the sand has the road, nobody comes for the wood any more.
+  now().roads.list[0].sand = 1;
+  const { size } = store.growingTown(id);
+  grow(4);
+  assert.ok(store.growingTown(id).size < size);
+  // What the master builder and those who came along the road say.
+  now().roads = { list: [], now: null };
+  acacia.woods().valleys = { [wood]: { since: 1 } };
+  guilds.makeGuildOf(Object.assign(now().cityCrews[0], { place: "site", men: 200 }), "builders");
+  const scene = askAboutRoads();
+  const plan = scene.opts.find(({ t }) => t.includes("wood that stands far out")).f();
+  assert.match(plan.text, /good trees standing at Ished/);
+  assert.doesNotMatch(plan.text + JSON.stringify(plan.opts), /[{}]town|undefined/);
+  finish(woodRoad(wood));
+  assert.match(roadIsFinished(now().roads.list[0]).text, /trunk on a sledge/);
 });

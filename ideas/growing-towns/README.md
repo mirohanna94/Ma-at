@@ -60,6 +60,27 @@ they'd love to have easier access to food/wetland". Built on a branch, not live.
 - Pharaohs really had wells dug on the roads to the gold mines (see the Kubban stela in `src/text/sebayt.js`).
 - Three mining towns (Djuka, Khaset and Iner) used to stand partly in the Red Sea, because `isDry` doesn't know about it. They have moved.
 
+## Trees
+
+Yousef (by voice, 2026-12-31) asked whether the places are fixed, because mines and trees ought to come up anywhere, and for "a town
+that builds up around a vividly treed area, and then they make sure that they keep on planting more and more of those trees". Then why
+anybody would build a road there: "it would take them a long time to go and get the wood and come back with the wood. So instead I built
+a road there. Now it takes shorter. And then the village starts to process the wood there." Built on a branch, not live. The places,
+numbers, names and words are Claude's picks.
+
+![A road on its way to a wood, the first families there, and the same place years later](tree-town.jpg)
+
+- The places are still fixed, so that nothing stands in anything else. There are nine far woods (`src/map/far-woods.js`), and chance picks
+  which of them come up, and when. They used to come up in the same order in every game.
+- The master builder can lay a road to any wood that has come up. It takes a builders' guild, like every road.
+- With a road, woodcutters go to that wood first and leave the old ones alone. In a far wood without one they bring in half as much,
+  because the rest of the time goes on carrying. That slows down woods that a guild planted in a valley, too.
+- After three seasons the first families settle at the end of the road. They need no well, because there's water where trees grow.
+- They cut what the wood can spare, plant more than they cut, and saw the trunks there, which makes them worth up to 40% more. Ten trees
+  became 38 in twenty years in a test. Nobody ever takes the last four.
+- If the road is left to the sand, or the wood is gone, the town empties like any other.
+- Open: whether towns should be able to start anywhere at all, and not only in places that were chosen.
+
 ## The ways
 
 | Id              | Starts                                                      | Gives                                                                 | Can become a city                      |
@@ -67,6 +88,7 @@ they'd love to have easier access to food/wetland". Built on a branch, not live.
 | `helper:<city>` | A whole, thriving guild at the work it was taught           | That guild works up to a quarter better. Soldiers also train the army | No. It empties first, as a warning     |
 | `canal:<id>`    | A canal that is at least half clear of sand                 | Grain at every harvest                                                | At Wadi Tumilat, Sais and in the Fayum |
 | `mine:<place>`  | A mine with people in it and a road                         | Settlers dig all year, and the metal is worth up to 30% more          | Yes                                    |
+| `wood:<valley>` | A far wood of at least five trees, with a road to it        | Sawn acacia every season, and a wood that grows                       | Yes                                    |
 | `stop:<road>`   | A soldiers' road that is at least half clear of sand        | Gold every season. Grows faster with a merchants' guild               | Yes                                    |
 | `fort:<road>`   | The border end of such a road, while crews guard the border | Holds an army up for a season, and wears it down                      | Yes                                    |
 

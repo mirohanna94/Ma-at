@@ -4,6 +4,7 @@ import { alongTrack, MINE_ROAD } from "./desert-spots.js";
 import { MINE_ROAD_LINES } from "./mine-road-ids.js";
 import { CITY_SPOTS, fromRiver, riverZ, stretchX } from "./geography.js";
 import { CANAL_LINES } from "./canal-lines.js";
+import { WOOD_ROAD_LINES } from "./far-woods.js";
 import { TOWN_CANAL_LINES } from "./town-canal-lines.js";
 import { toMap } from "./great-city.js";
 
@@ -81,7 +82,8 @@ function rounded(line) {
   }
   return [...cut, line.at(-1)];
 }
-const lineOf = (id) => (id === "thebes" ? LINES[id] : rounded(rounded(LINES[id] ?? TOWN_CANAL_LINES[id])));
+const lineOf = (id) =>
+  id === "thebes" ? LINES[id] : rounded(rounded(LINES[id] ?? TOWN_CANAL_LINES[id] ?? WOOD_ROAD_LINES[id]));
 
 const CANAL_PIECE = 0.5;
 const APART = { mine: 0.95, libya: 1, coast: 1, kush: 1, thebes: 0.62, abydos: 0.86 };
@@ -101,19 +103,23 @@ const once = (name, make) => (made[name] ??= make());
 // The pieces of the road itself, in the order they are laid.
 export const roadPieces = (id) =>
   once(id, () =>
-    alongTrack(lineOf(id), APART[id] ?? (MINE_ROAD_LINES[id] ? APART.mine : CANAL_PIECE)).map(withTurn),
+    alongTrack(
+      lineOf(id),
+      APART[id] ?? (MINE_ROAD_LINES[id] || WOOD_ROAD_LINES[id] ? APART.mine : CANAL_PIECE),
+    ).map(withTurn),
   );
 export const sphinxPairs = (id) =>
   once(id + "pairs", () => alongTrack(lineOf(id), SPHINX_ROWS[id].apart).slice(1).map(withTurn));
 
 // Forts or wells beside it: how far along each stands, from 0 to 1.
-export const STOPS = { desert: [0.3, 0.66], army: [0.3, 0.6, 0.87], sphinx: [], canal: [] };
+export const STOPS = { desert: [0.3, 0.66], wood: [0.5], army: [0.3, 0.6, 0.87], sphinx: [], canal: [] };
 export function roadAt(id, share) {
   const pieces = roadPieces(id);
   return pieces[Math.max(0, Math.min(pieces.length - 1, Math.floor(share * pieces.length)))];
 }
 
-// No rock lies where a road could be laid one day. The canals to towns in the desert aren't counted: whatever is in their way is
+// No rock lies where a road could be laid one day. The canals to towns in the desert and the
+// roads to the woods aren't counted: whatever is in their way is
 // cleared when they are dug.
 export const roadMayPass = (x, z, room = 1.3) =>
   Object.keys(LINES).some((id) =>

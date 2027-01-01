@@ -3,6 +3,7 @@
 import { farFromTownCanals } from "./canal-lines.js";
 import { alongTrack, COPPER_TRACK, DESERT_PLACES, MINE_TRACK, wayToFields } from "./desert-spots.js";
 import { GIZA_SHIFT, riverZ } from "./geography.js";
+import { farFromWoodRoads } from "./far-woods.js";
 import { easternHills } from "./heights.js";
 import { NUBIAN_PLACES, RAPIDS } from "./foreign-lands.js";
 import { FARM_SPOTS, freeLand, unevenness } from "./land-spots.js";
@@ -180,6 +181,7 @@ const isWild = (x, z) =>
   !besideGiza(x, z) &&
   Math.abs(z - riverZ(x)) > fieldEdge(x) + 8 &&
   farFromTownCanals(x, z) > 2.8 &&
+  farFromWoodRoads(x, z) > 1.6 &&
   lived.every(([things, room]) => things.every((thing) => Math.hypot(thing.x - x, thing.z - z) > room));
 
 const taken = [];

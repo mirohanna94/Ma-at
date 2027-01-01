@@ -221,6 +221,72 @@ export const STORIES = {
       },
     },
   },
+  wood: {
+    who: "Mother of three from {town}",
+    f: 1,
+    mood: "hurt",
+    text: "When a child is born at {town} we plant a tree, Pharaoh, and it’s the child’s. Nobody ever wrote that down. Last week I came home and my daughter was sitting on a stump. She’s five, and it was hers, and it was only as thick as my leg. The sawyers said that they’d been short of one trunk for your boats and they couldn’t tell it from the others. They were ashamed, I think, but the next day they took another one. There are too many of us now to know whose tree is whose. Somebody has to say which ones may be cut, and we’ll never agree on it by ourselves.",
+    asks: [
+      {
+        t: "How long does a tree need?",
+        text: "Six years until it’s worth sawing, Pharaoh, and ten until anybody would call it a good one. A sawyer needs a morning. That’s the whole trouble, if you think about it.",
+      },
+      {
+        t: "Whom would the people choose?",
+        text: "There’s a woman who carries the water out to the young ones, Pharaoh, and she knows them all apart. The sawyers would rather have their own master. He’s come as well. He walked behind me the whole way here, and he carried my youngest when she got tired, so I can’t even be properly angry with him.",
+      },
+    ],
+    people: {
+      liked: {
+        pick: "Let me hear the woman who waters the trees.",
+        role: "Woman who waters the young trees",
+        f: 1,
+        old: 1,
+        text: "I’ve got four hundred that are younger than my grandson, Pharaoh, and I go round them with a yoke and two jars from the time it gets light. I’d put a red thread on every tree that may be cut, and I’d put it there myself. You’d wait for your timber some years. I won’t say that you wouldn’t. But when I came out here there were a hundred trees and you could see through them from one side to the other, and now children get lost in there.",
+        ask: {
+          t: "What if a boat has to be built in a hurry?",
+          text: "Then I’ll walk round once more and look for one that’s crooked, Pharaoh. There’s always one that won’t ever be happy.",
+        },
+        yes: "I’ll need a great deal of red thread, Pharaoh. And I’ll plant the little girl a new one tonight, and I’ll tell her that you asked about it.",
+      },
+      ally: {
+        pick: "Let me hear the master of the sawyers.",
+        role: "Master of the sawyers",
+        text: "I cut that child’s tree, Pharaoh. It wasn’t one of my men, whatever you’ve been told. Your boatbuilder had sent to us three times for one more rib, and I looked round, and it was straight. I’d do it by rows. You cut one row and you plant that row again, and next year you take the row behind it, and nobody gives a tree a name. It would look like a field of barley. They hate the idea. But you’d know in advance how many trunks you’d get, every year, for as long as anybody lives there.",
+        ask: {
+          t: "What did you say to the girl?",
+          text: "I made her a horse out of what was left, Pharaoh. She won’t touch it. Her mother says that she sleeps beside it, though.",
+        },
+        yes: "Then the first row goes down when I get back, Pharaoh, and it’ll be planted again before the sap’s dry. They can shout at me while they’re digging the holes.",
+      },
+      yours: {
+        pick: "I’ll send somebody from my own boatyard.",
+        role: "Shipwright from the royal boatyard",
+        young: 1,
+        text: "I’ve built with their timber for six years, Pharaoh, and I’ve never seen where it comes from. Half of it reaches us too short, or it’s split because somebody sawed it green, and I burn it to keep warm. If I were there I’d leave more trees standing, and it wouldn’t be out of kindness. I’d only take the ones that I can use. They won’t like having somebody from the river tell them what a tree is for.",
+        ask: {
+          t: "And the children’s trees?",
+          text: "I hadn’t heard about those until I sat down beside that little girl outside, Pharaoh. I’d have to ask her which ones they are.",
+        },
+        yes: "I’ll take my own saw, Pharaoh. My father made it. I’ll let them try it, and I expect that we’ll get on after that.",
+      },
+      priest: {
+        pick: "Let me hear {god}’s priestess.",
+        role: "Priestess of {god}",
+        f: 1,
+        old: 1,
+        text: "They call her the Lady of the Sycamore, Pharaoh, and she leans out of the tree and gives the dead something to drink. So people out there already ask me before they lay an axe to an old one. I’d keep a part of the wood for her, round the shrine, and no saw would go into it. The rest could be cut when I’d said the words. It would be slower. But I’ve never known anybody steal a trunk that had been prayed over.",
+        // For a town whose people brought another god with them.
+        otherGod:
+          "The first thing that we had out there was {god}, in a niche cut into the biggest tree, Pharaoh, because there wasn’t a wall yet to put one in. There’s a temple now, and the niche is still there, and the bark has grown round it like a hand. So people already ask me before they lay an axe to an old tree. I’d keep a part of the wood for {god}, and no saw would go into it. The rest could be cut when I’d said the words. It would be slower. But I’ve never known anybody steal a trunk that had been prayed over.",
+        ask: {
+          t: "How much of the wood would you keep?",
+          text: "As much as my voice reaches from the door, Pharaoh. I’ve got a cough this winter, so it’s a good time to agree on it.",
+        },
+        yes: "Then I’ll walk round it with a cord on the first day of the month, Pharaoh, and everybody will come and hold a piece of the cord. Somebody will bring beer. That’s how we’ve settled most things.",
+      },
+    },
+  },
 };
 
 // Some months later. Whoever the people would have chosen comes to court if it wasn't them. When it was, the one who wanted
@@ -270,6 +336,17 @@ export const PASSED_OVER = {
       text: "It’s a reason, Pharaoh, and I’ll tell them that you gave me one. They’ll move, I think. Barley doesn’t listen to reasons. It’s a pity about the two rows.",
     },
   },
+  wood: {
+    text: "I still carry the water out, Pharaoh, because {name} never told me to stop. I’ve been counting as I go. There were thirty-one trees with a child’s mark on them in the spring, and there are nineteen. {name} says that they were ready. Perhaps they were. But the children have begun to rub their marks off, because they think that the marks are how the sawyers find them, and I didn’t know what to tell them. So I’ve come to ask you.",
+    stay: {
+      t: "Nobody cuts a tree with a child’s mark on it.",
+      text: "May I tell them that it was you who said so, Pharaoh? They’ll want to put the marks back on tonight, and there’ll be a fight about the lamp. {name} can come and count them with me.",
+    },
+    go: {
+      t: "They’re trees. The children will plant others.",
+      text: "They will, Pharaoh. They’ve got more patience than I have. I think that I’ll go to my sister’s and grow beans. You know where you are with a bean.",
+    },
+  },
   // The one who wanted what the pharaoh wants, in any of them.
   ally: {
     text: "I told you that I’d send you more, Pharaoh, and you chose {name}, and I’ve said nothing about it for months. But I’ve got eyes. Half of what {town} makes stays in {town}. There’s new plaster on the houses, and there’s a feast every time that somebody’s cow has a calf. They’re very fond of {name} out there. I only wondered whether you were being told.",
@@ -307,6 +384,13 @@ export const TALKS = {
       text: "They remember, Pharaoh. But one of our men married one of their daughters in the spring, and her brother came, the one with the eye. He stood at the back. He stayed until the food was finished.",
     },
   },
+  wood: {
+    text: "We had so many flowers this spring, Pharaoh, and all of them opened in the same week, so that people came out from the river only to stand under it. We’ve planted more than we cut again. The new ones are on the west side, where there used to be nothing but stones, and they already come up to my knee.",
+    ask: {
+      t: "Do the sledges still squeak?",
+      text: "Dreadfully, Pharaoh. Somebody tried goose fat, and after that every dog in the town ran along behind them. We’ve gone back to the squeaking.",
+    },
+  },
   canal: {
     text: "The gate has stayed shut at night, Pharaoh, and I can’t tell you how proud we are of that. There are fields now where I remember only sand. We had more geese this year than anybody could count, because they’d never stopped with us before and now they seem to have told each other.",
     ask: {
@@ -325,6 +409,7 @@ export const TALK = {
   moreSub: {
     gold: "Brings 2 gold. Some of them will leave",
     grain: "Brings 6 grain. Some of them will leave",
+    acacia: "Brings 4 acacia. Some of them will leave",
   },
   moreAnswer:
     "Then you’ll have it, Pharaoh. I’ll go from door to door for it myself, so that they can be angry with somebody they know.",

@@ -44,6 +44,8 @@ import { canalTo, TOWN_CANALS } from "../../src/map/town-canal-lines.js";
 import { GROWING_SPOTS } from "../../src/map/growing-town-spots.js";
 import { TEMPLE_GROWS_AT } from "../../src/growing-towns/gods.js";
 import { SETTLEMENT_SPOTS } from "../../src/map/settlement-spots.js";
+import { WOODS } from "../../src/map/wood-spots.js";
+import { woods } from "../../src/rules/acacia.js";
 import { barge } from "../../src/movement/boats.js";
 import { drawFrame } from "../../src/movement/frame.js";
 import { boatAtTheWeavers } from "../../src/movement/sail-stops.js";
@@ -507,6 +509,49 @@ const townCanals = ["mine:first", "mine:west", "stop:kush"].map((id) => ({
   })),
 }));
 
+// A wood far out in a valley, with its road and the town that lives off it.
+const woodTowns = ["valley9", "valley3", "valley11"].map((wood) => ({
+  id: "wood-town-" + wood,
+  group: "towns",
+  name: "A town beside a wood, " + wood,
+  forms: [
+    ["The trees that came up by themselves", 0, 10, 0.6],
+    ["The first families", 5, 18, 1],
+    ["Years later", 20, 38, 1],
+  ].map(([name, size, trees, done]) => ({
+    name,
+    set: () => {
+      const id = "wood:" + wood;
+      state.growingTowns = {
+        used: {},
+        list: size
+          ? {
+              [id]: {
+                ...{ size, most: size, idle: 0, since: 1, god: { name: "hathor" } },
+                temple: TEMPLE_GROWS_AT.filter((from) => size >= from).length,
+                ...(size > 15 ? { governor: governed } : {}),
+              },
+            }
+          : {},
+      };
+      woods().valleys[wood] = { since: 1 };
+      woods().trees[wood] = Array.from({ length: 40 }, (_, i) =>
+        i >= trees ? -1 : i < 10 ? 18 : i % 5 === 2 ? 0 : 18 - ((i * 7) % 17),
+      );
+      state.roads = {
+        list: [{ id: "wood:" + wood, done, sand: 0, begun: 1, reign: 1, king: state.king.n }],
+        now: done < 1 ? "wood:" + wood : null,
+      };
+    },
+    at: () => {
+      const { x, z } = GROWING_SPOTS["wood:" + wood];
+      return [(x + WOODS[wood][0].x) / 2, (z + WOODS[wood][0].z) / 2 + 0.8];
+    },
+    d: 17,
+    el: 0.7,
+  })),
+}));
+
 const desert = {
   id: "desert",
   group: "towns",
@@ -767,6 +812,7 @@ export const THINGS = [
   ...towns,
   ...growing,
   ...townCanals,
+  ...woodTowns,
   desert,
   secretMine,
   ...boats,

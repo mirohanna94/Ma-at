@@ -36,6 +36,7 @@ const LOOKS = {
   weavers: ["hallCloth", "yardCloth"],
   canal: ["hallGranary", "yardFarm"],
   mine: ["hallMine", "yardMine"],
+  wood: ["hallTimber", "yardTimber"],
   stop: ["hallCaravans", "yardCaravans"],
   fort: ["hallFort", "yardSoldiers"],
 };
@@ -194,7 +195,7 @@ function markTown(mark, id, town) {
     }
     mark(
       name + "palm" + i,
-      i % 3 ? "palmA" : "palmB",
+      wayOf(id) === "wood" ? "youngAcacia" : i % 3 ? "palmA" : "palmB",
       palmX,
       palmZ,
       0.55 + unevenness(i, x) * 0.25,

@@ -1,17 +1,20 @@
-// Where the towns stand that grow out of what the pharaoh does (src/growing-towns/): beside a city, on a canal, at a mine, on a
-// soldiers' road and at the end of it. Worked out so that they keep clear of the river land, the roads, the woods and the hills.
+// Where the towns stand that grow out of what the pharaoh does (src/growing-towns/): beside a city, on a canal, at a mine, beside
+// a wood, on a soldiers' road and at the end of it. Worked out so that they keep clear of the river land, the roads, the woods and the hills.
 import { MINE_HILLS } from "./desert-spots.js";
 import { farFromCanals } from "./canal-lines.js";
 import { riverZ } from "./geography.js";
 import { freeLand, unevenness } from "./land-spots.js";
+import { FAR_WOOD_IDS, FAR_WOODS, farFromWoodRoads } from "./far-woods.js";
 import { SEAMS } from "./mine-spots.js";
 import { fieldEdge } from "./river-shape.js";
 import { roadMayPass } from "./road-lines.js";
 import { isDry, outInRedSea } from "./waters.js";
+import { WOODS } from "./wood-spots.js";
 
 // x, z, and how far the houses reach. A town beside a city stays small.
 const FAR = 3.15;
 const NEAR = 2.6;
+const BESIDE_TREES = 3.45;
 // Where a pool can be dug for a town that isn't on a canal, counted from the middle of it: on level ground beside the houses.
 const POOLS = {
   "mine:first": [-4.3, -1.1],
@@ -61,6 +64,9 @@ const PLACES = {
   "fort:libya": [-3.1, -42.8, FAR],
   "fort:coast": [-12.9, 42.5, FAR],
   "fort:kush": [105, 8.9, FAR],
+  ...Object.fromEntries(
+    Object.entries(FAR_WOODS).map(([wood, { town }]) => ["wood:" + wood, [...town, BESIDE_TREES]]),
+  ),
 };
 // The middle is kept for what the town is known by, and the street before it stays open.
 const MIDDLE = { wide: 0.95, deep: 0.8 };
@@ -68,6 +74,8 @@ const MIDDLE = { wide: 0.95, deep: 0.8 };
 const TEMPLE = { away: 1.72, wide: 0.98, back: 1.35, front: 1.5 };
 
 const FROM_THE_SEA = 0.9;
+
+const farTrees = FAR_WOOD_IDS.flatMap((wood) => WOODS[wood]);
 
 const hills = Object.values(SEAMS).flatMap((seam) =>
   MINE_HILLS.map(([along, away, wide]) => ({ x: seam.x + along, z: seam.z + away, wide: wide * 1.2 + 0.3 })),
@@ -77,6 +85,8 @@ const free = (x, z, atMine) =>
   outInRedSea(x, z) < -FROM_THE_SEA &&
   Math.abs(z - riverZ(x)) > fieldEdge(x) + 1 &&
   !roadMayPass(x, z, 0.6) &&
+  farFromWoodRoads(x, z) > 0.6 &&
+  !farTrees.some((tree) => Math.hypot(tree.x - x, tree.z - z) < 0.85) &&
   (atMine ? !hills.some((hill) => Math.hypot(hill.x - x, hill.z - z) < hill.wide) : freeLand(x, z, 0.3));
 
 function housesAround(middleX, middleZ, reach, atMine) {

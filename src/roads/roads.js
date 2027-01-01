@@ -6,6 +6,7 @@ import { expertsGoTo, jobAt, nobodyStaysForNothing, taskPower } from "../guilds/
 import { cuttingTakes } from "../canals/woods-in-the-way.js";
 import { state } from "../rules/state.js";
 import { MINE_ROADS } from "../map/mine-road-ids.js";
+import { WOOD_ROADS } from "../map/far-woods.js";
 import { TOWN_CANALS } from "../map/town-canal-lines.js";
 import { roadHelps } from "../mines/mines.js";
 
@@ -14,6 +15,7 @@ import { roadHelps } from "../mines/mines.js";
 export const ROAD_KINDS = {
   desert: { seasons: 4, each: { stone: 1, grain: 2 }, first: {} },
   army: { seasons: 6, each: { stone: 2, grain: 2 }, first: {} },
+  wood: { seasons: 3, each: { stone: 1, grain: 1 }, first: {} },
   canal: { seasons: 5, each: { grain: 3 }, first: {} },
   sphinx: { seasons: 9, each: { stone: 2, grain: 1 }, first: { gold: 3 } },
 };
@@ -23,6 +25,7 @@ export const ROAD_KINDS = {
 export const ROADS = {
   ...MINE_ROADS, // to any mine there could be. `to` is the mine, and `on` the one where the road before it ends
   mine: { ...MINE_ROADS.mine, from: 4 },
+  ...WOOD_ROADS, // to any far wood there could be. `wood` is where it goes
   libya: { kind: "army", foe: "libya", from: 1 },
   kush: { kind: "army", foe: "kush", from: 8 },
   coast: { kind: "army", foe: "coast", from: 0 },

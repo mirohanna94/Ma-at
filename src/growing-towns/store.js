@@ -6,6 +6,7 @@ import { state } from "../rules/state.js";
 const HELPS_A_GUILD = 0.25; // with a full town beside it
 const FULL_HELPER = 10; // houses
 const FINISHES_METAL = 0.3; // what a mine is worth more, with a full town that melts what it digs
+const SAWS = 0.4; // what wood is worth more, with a full town that saws it where it was cut
 const FULL_TOWN = 22;
 const GOVERNED_AT_LEAST = 14;
 
@@ -31,8 +32,9 @@ const CHOKED = 0.5; // with so much mud in it a canal brings no water this far
 export const wellOf = (id) => (growingTown(id)?.water?.dug ?? 0) >= DIGGING_TAKES;
 const canalRunsTo = (id) =>
   !!state?.roads?.list.some((road) => road.id === canalTo(id) && road.done >= 1 && road.sand < CHOKED);
-/** A canal town has its canal, and the others only what the pharaoh had dug for them, a well or a canal (water.js). */
-export const hasWater = (id) => wayOf(id) === "canal" || wellOf(id) || canalRunsTo(id);
+/** A canal town has its canal, and where trees grow there is water close under the ground. The others have only what the pharaoh
+ * had dug for them, a well or a canal (water.js). */
+export const hasWater = (id) => ["canal", "wood"].includes(wayOf(id)) || wellOf(id) || canalRunsTo(id);
 export const isDiggingWell = (id) => !!growingTown(id)?.water && !wellOf(id);
 export const isDiggingCanal = (id) => state?.roads?.now === canalTo(id);
 export const isDigging = (id) => !hasWater(id) && (isDiggingWell(id) || isDiggingCanal(id));
@@ -59,6 +61,9 @@ export function townHelps(city, trade) {
 /** How many times more the metal from this mine is worth, once its town melts and cleans it on the spot. */
 export const townFinishes = (seam) =>
   1 + FINISHES_METAL * Math.min(1, sizeOf("mine:" + seam) / FULL_TOWN) * governorBrings("mine:" + seam);
+
+/** How many times more the trunks from this wood are worth, once its town saws them on the spot. */
+export const townSaws = (wood) => 1 + SAWS * Math.min(1, sizeOf("wood:" + wood) / FULL_TOWN);
 
 /** The settlers at a mine dig all year. This is as many hundreds as they're worth beside the crews. */
 export const settlersDig = (seam) => Math.min(1, sizeOf("mine:" + seam) / FULL_TOWN);

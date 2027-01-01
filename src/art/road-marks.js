@@ -3,7 +3,7 @@ import { canalIsDug } from "./canals.js";
 import { markMineCamp } from "./mine-camp.js";
 import { craftSize } from "../rules/land.js";
 import { metalDugAt, PLACE_OF } from "../mines/mines.js";
-import { ROAD_LINES, roadAt, roadPieces, SPHINX_ROWS, sphinxPairs, STOPS } from "../map/road-lines.js";
+import { roadAt, roadPieces, SPHINX_ROWS, sphinxPairs, STOPS } from "../map/road-lines.js";
 import { unevenness } from "../map/land-spots.js";
 import { isDry } from "../map/waters.js";
 import { shownOf } from "../roads/road-progress.js";
@@ -49,7 +49,7 @@ export const sphinxesOf = (road) =>
 
 export function markRoads(mark) {
   for (const road of allRoads()) {
-    if (ROAD_LINES[road.id] && kindOf(road) !== "canal") {
+    if (kindOf(road) !== "canal") {
       markRoad(mark, road);
     }
   }

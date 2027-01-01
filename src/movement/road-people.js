@@ -60,6 +60,8 @@ function peopleOnRoads(time) {
       if (leadsToWork(one.id)) {
         travellers(one.id, time);
       }
+    } else if (kind === "wood") {
+      travellers(one.id, time);
     } else if (kind === "army" && soldiersOnTheRoad(one.id) > 0) {
       patrol(one.id, time);
     } else if (kind === "sphinx" && state.season === 0) {

@@ -4,11 +4,14 @@
 //   helper:<city>   beside a city whose guild has been kept at the work it was taught
 //   canal:<id>      on a canal that is clear of sand
 //   mine:<place>    at a mine with people in it and a road to it
+//   wood:<valley>   beside a thick wood far out, with a road to it
 //   stop:<road>     where the caravans rest on a soldiers' road
 //   fort:<road>     at the border end of that road, while crews stand guard there
 import { crewOfGuild, guildPower, guildsIn, isWholeGuild, strengthOf } from "../guilds/guilds.js";
 import { TRADES } from "../guilds/trades.js";
 import { isDry, minesNow, PLACE_OF, roadHelps } from "../mines/mines.js";
+import { woodRoad } from "../map/far-woods.js";
+import { wildStanding } from "../rules/acacia.js";
 import { crewsOf } from "../rules/city-crews.js";
 import { state } from "../rules/state.js";
 import { roadIsWorth } from "../roads/roads.js";
@@ -16,6 +19,7 @@ import { canBecomeCity, FULL_HELPER, FULL_TOWN, growingTown, hasWater, VILLAGE, 
 
 const CLEAR = 0.5; // of sand, for a road or a canal to be used
 const AT_WORK = 0.5; // of a full guild
+const THICK = 5; // trees
 const DIG_ALONE = 6; // houses, from which the settlers go on digging when no crew is sent
 
 /** The guild that a town beside this city lives from, or undefined. */
@@ -50,6 +54,7 @@ const KEPT_ALIVE = {
       (settled || (state.last[state.season]?.[PLACE_OF[metal]] || state.at[PLACE_OF[metal]] || 0) > 0)
     );
   },
+  wood: (wood) => roadIsWorth(woodRoad(wood)) >= CLEAR && wildStanding(wood) >= THICK,
   stop: (road) => roadIsWorth(road) >= CLEAR,
   fort: (road) => roadIsWorth(road) >= CLEAR && crewsOf("border").length > 0,
 };

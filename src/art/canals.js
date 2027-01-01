@@ -419,7 +419,9 @@ export function markCanals(mark) {
     }
   }
   // So do the roads that the pharaoh has laid.
-  for (const { id: road, done } of allRoads().filter((one) => ["desert", "army"].includes(kindOf(one)))) {
+  for (const { id: road, done } of allRoads().filter((one) =>
+    ["desert", "army", "wood"].includes(kindOf(one)),
+  )) {
     const pieces = roadPieces(road);
     pieces.slice(0, Math.floor(done * pieces.length)).forEach(({ x, z, turn }, i) => {
       if (canalIsDug(x, z, 0.5)) {
