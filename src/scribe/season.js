@@ -192,10 +192,10 @@ const usualHarvest = () =>
   );
 function newFieldsBring() {
   const seasons = fieldsReadyIn();
-  const sacks = inHundreds(withAllFields(usualHarvest) - usualHarvest());
+  const sacks = inHundreds(withAllFields(usualHarvest) - usualHarvest()) * 100;
   return [
     good(fill(COMES_TO.ready[Math.min(seasons, 3) - 1], { seasons })),
-    ...(sacks > 0 ? [good(fill(COMES_TO.more, { sacks }))] : []),
+    ...(sacks > 0 ? [good(fill(COMES_TO.more, { sacks: sacks.toLocaleString("en") }))] : []),
     ...(quarrelAt("newFields") ? [bad(COMES_TO.fighting)] : []),
     ...(hungryCrewAt("newFields") ? [bad(COMES_TO.hungry)] : []),
   ];

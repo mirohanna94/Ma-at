@@ -11,7 +11,7 @@ export const COMES_TO = {
   fighting: "Two of these groups are fighting",
   hungry: "One group is hungry",
   ready: ["Ready this season", "Ready next season", "Ready in {seasons} seasons"],
-  more: "Later +{sacks} 𓍢 each harvest",
+  more: "Later they bring {sacks} sacks more at each harvest",
   // The overseer's guesses, as they fit on a scroll.
   short: {
     "The overseer thinks it’ll be finished this season": "Done this season",
@@ -34,6 +34,7 @@ export const JOB_SAYS = {
   statues: "They carve the gods, or you, in stone.",
   works: "They wall a city, or put it up again.",
   canals: "Strong banks keep a high flood out.",
+  newFields: "With help they’re ready years sooner.",
   vines: "The wine goes to feasts and temples.",
   scrolls: "Scribes need it, and the rest is sold.",
   looms: "Linen is for sails, burials and trade.",

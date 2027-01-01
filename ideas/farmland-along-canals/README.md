@@ -84,7 +84,7 @@ over each canal. The extra harvest comes in with
 the fields (`madeOf`), and so does the green round the cities on the canal. That was picked without Yousef, who can change it. Film:
 `canal-fields`.
 
-## Sending people to open fields, and more workers (not live, 2027-01-01)
+## Sending people to open fields, and more workers (in the game, 2027-01-01)
 
 Yousef (spoken): "if you're in a jam and you want to boom your Egypt with food, I think we should give you the options to do
 that." On workers: "giving people maximum of 100 new workers a year feels not like a lot." On people retiring: "I like the warning

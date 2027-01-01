@@ -4,7 +4,8 @@ import { test } from "node:test";
 let dice = 21;
 Math.random = () => (dice = (dice * 16807) % 2147483647) / 2147483647;
 const { newGame } = await import("../src/rules/new-game.js");
-const { crewPlacesNow, crewsCarryOn, placeEveryone, sendCrew } = await import("../src/rules/orders.js");
+const { crewPlacesNow, crewsCarryOn, placeEveryone, sendCrew, spareGrain } =
+  await import("../src/rules/orders.js");
 const { cityCrews } = await import("../src/rules/city-crews.js");
 const { grainEaten } = await import("../src/rules/work.js");
 const { passSeason } = await import("../src/rules/season.js");
@@ -32,8 +33,9 @@ test("people can be sent to new fields only while there are some to make, and th
   start(canal(0.5));
   assert.ok(crewPlacesNow().includes("newFields"));
   const [crew] = cityCrews();
-  const eaten = grainEaten();
+  const [eaten, spare] = [grainEaten(), spareGrain()];
   sendCrew(crew, "newFields");
+  assert.equal(spareGrain(), spare - 3, "the warning about hunger counts them");
   assert.equal(grainEaten(), eaten + 3);
   now().roads.list[0].fields = 1;
   crewsCarryOn();
