@@ -1,0 +1,30 @@
+{
+  "name": "Ma’at: Generations",
+  "short_name": "Ma’at",
+  "description": "You are the pharaoh. Feed your people, keep your oath, raise somebody to follow you.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#d8b077",
+  "theme_color": "#ecdab0",
+  "icons": [
+    {
+      "src": "maat-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "maat-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "maat-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
