@@ -93,7 +93,9 @@
             ><button id="go" type="button">End season</button>
           </div>
         </div>
-        <button id="whatnext" type="button" aria-controls="bar" aria-expanded="false">What next?</button>
+        <button id="whatnext" class="stonetab" type="button" aria-controls="bar" aria-expanded="false">
+          What next?
+        </button>
       </div>
       <div id="sailtalk" class="wall" role="status" hidden>
         <div id="sailface"></div>
@@ -108,10 +110,8 @@
         <p class="sub" id="cs"></p>
         <div id="people"></div>
         <div id="waysout">
-          <button id="walk" type="button"></button
-          ><button id="sail" type="button"></button
-          ><button id="toscribe" type="button"></button
-          ><button id="night" type="button"></button>
+          <button id="walk" type="button"></button><button id="sail" type="button"></button
+          ><button id="toscribe" type="button"></button><button id="night" type="button"></button>
         </div>
       </div>
       <div id="work" class="sheet" hidden>
@@ -135,6 +135,7 @@
           <div id="visitor-face"></div>
         </section>
         <p id="sealtag" hidden></p>
+        <div id="worktip" role="status" hidden></div>
         <section id="sealkey" hidden></section>
         <div id="armies" class="overstone" hidden>
           <div class="r">
@@ -222,6 +223,7 @@
       ><span>Turn back</span>
     </button>
     <div id="realm" class="wall" hidden>
+      <button id="realmopen" class="stonetab" type="button" aria-expanded="false">Your Egypt</button>
       <div id="rt">Your Egypt, from the sea to Kush</div>
       <div id="rs"></div>
       <div id="rl"><span>Beyond it:</span></div>

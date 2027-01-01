@@ -18,7 +18,14 @@ import { callUpTownspeople, populationText } from "../rules/population.js";
 import { state } from "../rules/state.js";
 import { vizierWritesPlan } from "../rules/vizier-plan.js";
 import { MOST_TOWNSPEOPLE } from "../rules/work.js";
-import { openScrolls, prepareRoom, refreshRoom, sealScrolls, vizierGreets } from "../scribe/room.js";
+import {
+  openScrolls,
+  prepareRoom,
+  refreshRoom,
+  sealScrolls,
+  vizierAgrees,
+  vizierGreets,
+} from "../scribe/room.js";
 import { sound } from "../sound/music.js";
 import { OVER_HIS_SHOULDER } from "../text/childhood.js";
 import { CALLED_UP, CHANGING, NEW_BUILDING } from "../text/orders.js";
@@ -128,6 +135,10 @@ function showCallUp(shown) {
 
 async function sealOrders() {
   closeStones();
+  const learning = state.childhood || openingStage();
+  if (!learning && !(await vizierAgrees())) {
+    return;
+  }
   const mine = ++sealing;
   const page = byId("work");
   page.classList.add("settling");

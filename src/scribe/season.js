@@ -49,7 +49,7 @@ import { GUILD_PEOPLE } from "../guilds/people-text.js";
 import { STONES } from "../text/agendas.js";
 import { inUnits, SACKS_IN_GRAIN } from "../text/amounts.js";
 import { CITIES } from "../text/cities.js";
-import { SHOP_WORK } from "../text/metals.js";
+import { SHOP_WORK, SHOPS as SHOP_WORDS } from "../text/metals.js";
 import { CREW_WORK } from "../text/orders.js";
 import { BUILDINGS } from "../text/places.js";
 import { COIL, JOB_SIGNS, NAMES_OF_CITIES } from "./ink.js";
@@ -57,6 +57,7 @@ import { yieldText } from "../ui/hud.js";
 import { taskLines, taskName } from "../ui/guild-task-lines.js";
 import { shopLines, shopsNow } from "../ui/workshop-lines.js";
 import { COMES_TO, WHY_NOT } from "./text.js";
+import { goodFor } from "./worth.js";
 
 const fill = (text, facts) => text.replace(/\{(\w+)\}/g, (whole, name) => facts[name] ?? whole);
 
@@ -222,21 +223,25 @@ function resultOf(job) {
     ...(cost ? [bad(inUnits(cost))] : []),
   ];
 }
-// What a job eats and brings, the most important first, for the red ink. `more` is a group that isn't there yet.
-const FITS = 44; // letters, on the two lines beside the signs
-export function comesTo(job, more = null) {
-  const look = () => [
-    COMES_TO.eats + ` ${inHundreds(eats(job))} ${COIL}`,
-    ...resultOf(job)
-      .filter(({ text, kind }, index) => (index ? text.length <= FITS : kind || job !== "scrolls"))
-      .sort((one, other) => RANK[one.kind] - RANK[other.kind])
-      .map(({ text }) => text.replace(/^\+(\d)/, "+$1"))
-      // Papyrus is worth what it buys, so that has to fit in as well.
-      .map((text) => (job === "scrolls" ? text.replace(/( rolls) a season$/, "$1") : text)),
-  ];
-  const most = more === null ? 3 : 2;
-  const buys = job === "scrolls" ? 1 : 0;
-  return (more === null ? look() : withCrew(more, job, look)).slice(0, most + buys);
+// What a job eats, in sacks, and what comes of it, the most important first. `more` is a group that isn't there yet.
+export function outcomeOf(job, more = null, nobodyYet = more !== null) {
+  const look = () => ({
+    sacks: inHundreds(eats(job)) * 100,
+    lines: resultOf(job)
+      .filter(({ text }) => !nobodyYet || text !== SHOP_WORDS.stay) // first what they would bring in
+      .sort((one, other) => RANK[one.kind] - RANK[other.kind]),
+    use: goodFor(job),
+    left: leftNow() * 100,
+  });
+  return more === null ? look() : withCrew(more, job, look);
+}
+// What an ordinary group would bring in, for work that nobody does yet, so that you know it before you pick anybody up.
+export function wouldBring(job) {
+  const ready = groups().filter((crew) => !isMarching(crew) && !cannotGo(crew, job));
+  const somebody = ready.find((crew) => !jobOf(crew)) ?? ready[0];
+  return somebody === undefined
+    ? { sacks: oneEats(job) * 100, lines: [], use: "" }
+    : outcomeOf(job, somebody);
 }
 // What the scroll says that a mine brings, when the vizier has written down only some of the people who are there.
 export function claimOf(job) {

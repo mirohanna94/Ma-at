@@ -12,6 +12,7 @@ import {
   layRow,
   RED,
   ruler,
+  widthOf,
   words,
   wrap,
 } from "./ink.js";
@@ -22,12 +23,10 @@ import {
   CITY_ROWS,
   claimOf,
   cityOf,
-  comesTo,
   crewsAt,
   crewsFrom,
   eatenNow,
   fullHarvest,
-  groupName,
   groups,
   guildName,
   harvestNow,
@@ -40,16 +39,22 @@ import {
   jobsOn,
   leaders,
   leftNow,
+  missed,
   nameOf,
   nothingToDo,
-  oneEats,
+  outcomeOf,
   partOf,
   PARTS,
   sealFile,
   signsOf,
+  tagName,
+  wouldBring,
 } from "./season.js";
 import { CITIES } from "../text/cities.js";
-import { SHEET } from "./text.js";
+import { pictureOf } from "../art/goods-icons.js";
+import { EXACTLY, JOB_SAYS, SHEET } from "./text.js";
+
+const fill = (text, facts) => text.replace(/\{(\w+)\}/g, (whole, name) => facts[name] ?? whole);
 
 export const UNIT = 360; // so many of a sheet's own numbers make one step on the table
 export const CITIES_SCROLL = PARTS.length;
@@ -340,44 +345,139 @@ export function drawCities(ctx, { held = null, writing = null, growing = null } 
   words(ctx, eats, wide / 2, Math.min(end + step * 2, tall - 8), size, RED, middle);
 }
 
+// What the work brings in, for the small pictures beside the numbers.
+const BRINGS = {
+  quarry: "stone",
+  old: "stone",
+  mine: "gold",
+  refine: "gold",
+  copper: "copper",
+  scrolls: "papyrus",
+  looms: "linen",
+  wood: "acacia",
+  vines: "wine",
+  smithy: "weapons",
+};
 // The vizier wrote the plan, so until you change that job yourself, it says what the vizier wrote.
 function asWritten(job) {
-  const lines = comesTo(job);
+  const outcome = outcomeOf(job);
   const claim = claimOf(job);
-  return claim ? [lines[0], claim] : lines;
+  return claim ? { ...outcome, lines: [{ text: claim, kind: "gain" }], use: "" } : outcome;
 }
-// The red ink of a job: what it eats and brings, or what it would with the people whose seal you hold. Long lines go on below, as
-// far as there is room.
+const isNew = (job, held) => held !== null && !crewsAt(job).includes(held);
+const whatComes = (job, held) =>
+  isNew(job, held) ? outcomeOf(job, held) : crewsAt(job).length ? asWritten(job) : wouldBring(job);
+const SHORT = 20; // letters that still fit beside the grain
+// The numbers of a job, each with its picture: what it eats, and then what it brings.
+function shorthand(job, held) {
+  const { sacks, lines } = whatComes(job, held);
+  const parts = [{ text: `−${sacks.toLocaleString("en")}`, icon: "grain" }];
+  const [first] = lines;
+  const number = first?.text.match(/^\+[\d.,]+%?/)?.[0];
+  if (number) {
+    parts.push({ text: number, icon: number.endsWith("%") ? null : BRINGS[job] });
+  } else if (first && first.kind !== "cost" && first.text.length <= SHORT) {
+    parts.push({ text: first.text });
+  }
+  if (lines.some(({ kind }) => kind === "cost")) {
+    parts.push({ text: "!", trouble: true });
+  }
+  return parts;
+}
+// What stands beside the signs of a job: its numbers in red ink, and under them a sentence about the work.
+// Where nobody has been sent, the numbers are what one group would do.
 export function redInk(job, held = null) {
-  const crews = crewsAt(job);
   const fit = fitOf(job);
   const [x, y, full, between, room] = page.red;
   const [size, step] = [full * Math.max(fit, 0.86), between * Math.max(fit, 0.82)];
-  let lines;
-  if (held !== null && !crews.includes(held)) {
-    const whyNot = cannotGo(held, job);
-    lines = whyNot
-      ? [whyNot]
-      : [
-          // Papyrus also says what it buys, and there's no room for more.
-          ...(job === "scrolls" ? [] : [`With ${page === WIDE ? groupName(held) : nameOf(held)}:`]),
-          ...comesTo(job, held),
-        ];
-  } else if (crews.length) {
-    lines = asWritten(job);
-    if (isGuildWork(job)) {
-      lines.unshift(`Led by ${page === WIDE ? groupName(crews[0]) : nameOf(crews[0])}`);
-    }
-  } else {
-    lines = nothingToDo(job)
-      ? [nothingToDo(job)]
-      : [...(isGuildWork(job) ? [`Led by ${leaders(job)}`] : []), `${SHEET.oneEats} ${oneEats(job)} ${COIL}`];
-  }
+  const top = cellTop(job) + y * fit;
+  const whyNot = isNew(job, held) ? cannotGo(held, job) : nothingToDo(job);
+  const sentence = (text, line, colour) =>
+    wrap(text, size * 0.88, room).map((words, more) => ({
+      text: words,
+      at: [x, top + (line + more) * step, size * 0.88, room],
+      colour,
+    }));
   const most = Math.max(2, Math.floor(((page.cell - y - 4) * fit) / step) + 1);
-  return lines
-    .flatMap((text) => wrap(text, size, room))
-    .slice(0, most)
-    .map((text, line) => ({ text, at: [x, cellTop(job) + y * fit + line * step, size, room] }));
+  if (whyNot) {
+    return sentence(whyNot, 0, RED).slice(0, most);
+  }
+  const big = size * 1.14; // the numbers have to be read first
+  const picture = big * 1.2;
+  const wideOf = ({ text, icon }) => widthOf(text, big) + (icon ? picture + 2 : 0);
+  const parts = shorthand(job, held);
+  const gap = big * 0.6;
+  const all = parts.reduce((sum, part) => sum + wideOf(part) + gap, -gap);
+  const small = Math.min(1, room / all); // on a phone, a long row gets smaller
+  let across = x;
+  const numbers = parts.map((part) => {
+    const at = [across, top, big * small, room];
+    const iconAt = part.icon && [
+      across + (widthOf(part.text, big) + 2) * small,
+      top - picture * small * 0.8,
+      picture * small,
+    ];
+    across += (wideOf(part) + gap) * small;
+    return { text: part.text, icon: part.icon, at, iconAt, colour: RED };
+  });
+  // Half a sentence could say something else, so one that doesn't fit is left out whole.
+  const says = sentence(JOB_SAYS[job] ?? "", 1.12, BLACK);
+  return [...numbers, ...(says.length < most ? says : [])];
+}
+export function drawIcon(ctx, { icon, iconAt }) {
+  if (icon && pictureOf(icon)) {
+    ctx.drawImage(pictureOf(icon), iconAt[0], iconAt[1], iconAt[2], iconAt[2]);
+  }
+}
+
+// The same in whole sentences, with everything that there's no room for on the scroll.
+const inSacks = (sacks) => Math.abs(sacks).toLocaleString("en");
+const listed = (names) =>
+  names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+const wholly = (text) =>
+  (EXACTLY.instead[text] ?? text)
+    .replace(new RegExp(`(\\d+) (extra )?${COIL} of grain`, "g"), (whole, hundreds, extra = "") => {
+      return `${inSacks(hundreds * 100)} ${extra}sacks of grain`;
+    })
+    .replace(/([^.!?”])$/, "$1.");
+export function exactly(job, held = null) {
+  const crews = crewsAt(job);
+  const adding = isNew(job, held);
+  const whyNot = adding ? cannotGo(held, job) : nothingToDo(job);
+  const told = [{ text: JOB_SAYS[job] ?? "" }];
+  if (whyNot) {
+    return [...told, { text: `${whyNot}.`.replace(/\.\.$/, "."), kind: "cost" }];
+  }
+  const { sacks, lines, use, left } = whatComes(job, held);
+  const people = adding ? tagName(held) : listed(crews.map((crew) => `the ${tagName(crew)}`));
+  const how = adding ? (crews.length ? "with" : "alone") : crews.length ? "here" : "nobody";
+  told.push({ text: capital(fill(EXACTLY[how], { people })) });
+  if (isGuildWork(job) && !crews.length) {
+    told.push({ text: capital(fill(EXACTLY.leaders, { leaders: leaders(job) })) });
+  }
+  told.push({ text: fill(EXACTLY.eats, { sacks: inSacks(sacks) }) });
+  const lost = [...crews, ...(adding ? [held] : [])].reduce((sum, crew) => sum + missed(crew), 0);
+  if (lost > 0 && state.season !== 0) {
+    told.push({ text: fill(EXACTLY.fields, { sacks: inSacks(lost * 100) }) });
+  }
+  for (const { text, kind } of lines) {
+    const what = text.match(/^\+(\d[\d.,]* .+)$/)?.[1];
+    told.push({ text: what ? fill(EXACTLY.brings, { what }) : wholly(text), kind });
+  }
+  if (use) {
+    told.push({ text: `${use}.` });
+  }
+  if (left !== undefined) {
+    const short = left < 0;
+    const already = crews.length && !adding;
+    told.push({
+      text: fill(EXACTLY[already ? (short ? "short" : "left") : short ? "wouldStarve" : "wouldLeave"], {
+        sacks: inSacks(left),
+      }),
+      kind: short ? "cost" : "",
+    });
+  }
+  return told.filter(({ text }) => text);
 }
 export function drawWork(ctx, part, { held = null, writing = null } = {}) {
   const [wide] = page.work;
@@ -403,9 +503,10 @@ export function drawWork(ctx, part, { held = null, writing = null } = {}) {
       ring(ctx, left + big / 2, above + big / 2, big * 0.42, at === 0 && isGuildWork(job)); // the first is for the experts
     }
     if (job !== writing) {
-      redInk(job, held).forEach(({ text, at }) =>
-        words(ctx, text, at[0], at[1], at[2], RED, { room: at[3] }),
-      );
+      for (const ink of redInk(job, held)) {
+        words(ctx, ink.text, ink.at[0], ink.at[1], ink.at[2], ink.colour, { room: ink.at[3] });
+        drawIcon(ctx, ink);
+      }
     }
   }
 }

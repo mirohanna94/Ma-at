@@ -154,6 +154,32 @@
   text-shadow: none;
   pointer-events: none;
 }
+/* A bigger slip, which says in sentences what the numbers of some work mean. */
+#worktip {
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  width: min(330px, calc(100% - 12px));
+  padding: 9px 14px 11px;
+  background: #e6c88c;
+  box-shadow: 0 3px 12px #1a0d04c0;
+  color: #1d120a;
+  font-size: 18px;
+  line-height: 1.25;
+  text-shadow: none;
+  pointer-events: none;
+}
+#worktip b {
+  font-size: 21px;
+}
+#worktip p {
+  margin: 4px 0 0;
+}
+#worktip .cost {
+  color: #a3291a;
+}
 /* What the signs mean. It's only there when you ask for it. */
 #sealkey {
   position: absolute;
@@ -253,7 +279,7 @@
     transform: translateX(90px);
   }
 }
-#work :is(#sealtag, #sealkey, #visitor)[hidden] {
+#work :is(#sealtag, #worktip, #sealkey, #visitor)[hidden] {
   display: none;
 }
 .overstone {
