@@ -31,8 +31,17 @@ export const SPHINX_ALONE = {
   name: "The great Sphinx",
   forms: [
     ["From the front", 0.5],
-    ["From the side", 1.3],
-    ["Its face", 0.45, { d: 4.6, look: 1.7 }],
+    ["From the side and above", 2.2],
+    ["Its face", 0.45, { d: 4.4, look: 2 }],
+    ["Its face from in front", 0, { d: 4.4, look: 2 }],
+    ["Its face from the side", 1.4, { d: 4.8, look: 2 }],
     ["The dream stone", 0.12, { d: 4.6, look: 0.7 }],
-  ].map(([name, az, fits]) => ({ name, fits, model: () => onStand(sphinxModel()), az, el: 0.2, turns: 0.4 })),
+  ].map(([name, az, fits]) => ({
+    name,
+    fits,
+    model: () => onStand(sphinxModel()),
+    az,
+    el: name.endsWith("above") ? 0.6 : 0.2,
+    turns: 0.4,
+  })),
 };

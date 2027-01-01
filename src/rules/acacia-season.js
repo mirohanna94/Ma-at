@@ -1,6 +1,7 @@
 // What happens to the acacia woods as each season ends: trees are cut and planted, the young ones grow, a wild wood seeds
 // itself a little, and now and then somebody comes to talk about it.
-import { cityNear, VALLEY_IDS, VALLEY_TREES, WOOD_CITIES, WOODS } from "../map/wood-spots.js";
+import { FAR_WOOD_IDS, woodRoad } from "../map/far-woods.js";
+import { cityNear, VALLEY_TREES, WOOD_CITIES, WOODS } from "../map/wood-spots.js";
 import {
   cityOfWood,
   cutAt,
@@ -26,7 +27,8 @@ import {
 import { note, queueScene } from "./chronicle.js";
 import { cityName, crewsOf } from "./city-crews.js";
 import { sendLoad, TO_THE_PALACE } from "./metals.js";
-import { random } from "./random.js";
+import { pick, random } from "./random.js";
+import { roadOf } from "../roads/roads.js";
 import { isUnderCanal } from "../canals/woods-in-the-way.js";
 import { state } from "./state.js";
 import { practise } from "./workshops.js";
@@ -73,7 +75,7 @@ function grow(store) {
 
 const BANKS_GAIN = { over: 5, good: 2 };
 const NEW_VALLEY = 0.07; // how likely trees are to come up somewhere new in a season
-const FIRST_IN_VALLEY = 6;
+const FIRST_IN_VALLEY = 10;
 const WORTH_CUTTING = 5;
 const ASK_AGAIN = 18; // seasons
 
@@ -101,10 +103,11 @@ const VALLEY_NEWS = 30;
 
 // Now and then, whatever the river does, trees come up in a dry valley where nobody was looking.
 function treesComeUp(store) {
-  const next = VALLEY_IDS.find((id) => !store.valleys[id]);
-  if (!next || random() >= NEW_VALLEY) {
+  const free = FAR_WOOD_IDS.filter((id) => !store.valleys[id]);
+  if (!free.length || random() >= NEW_VALLEY) {
     return;
   }
+  const next = pick(free);
   store.valleys[next] = { since: state.turn };
   store.trees[next] = Array.from({ length: VALLEY_TREES }, (_, i) =>
     i < FIRST_IN_VALLEY && !isUnderCanal(next, i) ? 4 + (i % 3) : -1,
@@ -119,7 +122,7 @@ const valleyToAskAbout = (store) =>
   Object.keys(store.valleys).find((id) => {
     const { asked, reign, planted } = store.valleys[id];
     const waited = asked === undefined || reign !== state.reign || state.turn - asked >= ASK_AGAIN;
-    return !planted && waited && wildGrown(id) >= WORTH_CUTTING;
+    return !planted && !roadOf(woodRoad(id)) && waited && wildGrown(id) >= WORTH_CUTTING;
   });
 
 function newWoodGrows(newWood, crew) {

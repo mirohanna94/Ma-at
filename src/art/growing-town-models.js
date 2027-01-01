@@ -108,6 +108,25 @@ const HALLS = {
     heap(0.3, 0.62, 0.45, "#c08a66"),
     ...banner(0.86, 0.2, 1.7, TURQUOISE),
   ],
+  // A long open shed on thick trunks, with a log on the trestles, planks piled up on both sides, and a young tree in a tub.
+  hallTimber: () => [
+    box(1.95, 0.08, 1.2, EARTH, 0, -0.03, 0),
+    box(1.75, 0.5, 0.3, BRICK, 0, 0, -0.42),
+    ...many(4, (i) => cylinder(0.05, 0.065, 0.66, WOOD, -0.78 + i * 0.52, 0, 0.36, 7)),
+    ...many(9, (i) => box(0.19, 0.04, 1.08, i % 2 ? PALE_WOOD : "#8f5f38", -0.8 + i * 0.2, 0.64, -0.08)),
+    box(1.88, 0.06, 0.06, LEAF, 0, 0.62, 0.46),
+    ...[-0.3, 0.3].flatMap((x) => [box(0.05, 0.26, 0.26, WOOD, x, 0, 0.1)]),
+    log(0, 0.32, 0.1, 0.95),
+    ...[-1, 1].flatMap((side) =>
+      many(5, (i) =>
+        box(0.36, 0.045, 0.5, i % 2 ? "#c79a5f" : PALE_WOOD, side * 0.72, 0.03 + i * 0.055, 0.68),
+      ),
+    ),
+    cylinder(0.12, 0.09, 0.15, CLAY, 0.36, 0, 0.72, 9),
+    cylinder(0.015, 0.02, 0.24, WOOD, 0.36, 0.14, 0.72, 5),
+    ball(0.13, LEAF, 0.36, 0.42, 0.72),
+    ...banner(-0.98, 0.3, 1.75, LEAF),
+  ],
   // A gate with two towers, and spears on top.
   hallFort: () => [
     ...[-0.62, 0.62].flatMap((x) => [

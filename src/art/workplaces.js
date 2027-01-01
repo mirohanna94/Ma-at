@@ -6,6 +6,7 @@ import { RED } from "./palette.js";
 import { addMesh, box, cylinder, material, models, paint, paintedMaterial, placeShape } from "./shapes.js";
 import { rock } from "./rock-model.js";
 import { clamp, TAU } from "../lib/maths.js";
+import { farFromTownCanals } from "../map/canal-lines.js";
 import { roadMayPass } from "../map/road-lines.js";
 import { SEAMS } from "../map/mine-spots.js";
 import { outInRedSea } from "../map/waters.js";
@@ -58,6 +59,7 @@ function goldHills(spot, colours = HILL_COLOURS) {
       !beforeAnotherMine(x, z, spot) &&
       !onAYard(x, z, width) &&
       !onATown(x, z, width) &&
+      farFromTownCanals(x, z) > width * 1.2 + 0.7 &&
       (away < -2 || Math.abs(along) - width * 1.2 > 3.6) &&
       free.length < GOLD_HILLS.length &&
       free.every((other) => Math.hypot(along - other[0], away - other[1]) > (width + other[2]) * 0.55)

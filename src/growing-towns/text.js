@@ -3,7 +3,15 @@
 import { CITIES } from "../text/cities.js";
 import { GUILD_PEOPLE } from "../guilds/people-text.js";
 import { godOfTown, isHiddenGod, nameOfTownGod } from "./gods.js";
-import { canBecomeCity, growingTown, isGrownCity, wayOf } from "./store.js";
+import {
+  canBecomeCity,
+  growingTown,
+  hasWater,
+  isDigging,
+  isDiggingCanal,
+  isGrownCity,
+  wayOf,
+} from "./store.js";
 
 const NAMES = {
   "canal:arm": "Zauty",
@@ -27,6 +35,15 @@ const NAMES = {
   "fort:libya": "Dehenet",
   "fort:coast": "Tjaru",
   "fort:kush": "Baki",
+  "wood:valley2": "Nehet",
+  "wood:valley3": "Shendjet",
+  "wood:valley4": "Iser",
+  "wood:valley6": "Nebes",
+  "wood:valley9": "Ished",
+  "wood:valley10": "Tjeret",
+  "wood:valley11": "Baq",
+  "wood:valley12": "Per-shendj",
+  "wood:valley13": "Khet-nefer",
 };
 
 // By the trade of the guild next to it: what the town is called, and what its people are good at.
@@ -60,12 +77,14 @@ const BECAUSE = {
     `the ${GUILD_PEOPLE[growingTown(id).trade].n} of ${cityOf(id)} have had work season after season`,
   canal: () => "your canal brings water here",
   mine: () => "your road reaches the mine",
+  wood: () => "your road reaches the trees",
   stop: () => "caravans rest here on your road",
   fort: () => "your soldiers guard the border here",
 };
 const GOOD_AT = {
   canal: "growing grain",
   mine: "melting and cleaning the metal they dig",
+  wood: "sawing timber, and planting more than they cut",
   stop: "trading",
   fort: "fighting, and seeing who is coming",
 };
@@ -74,8 +93,17 @@ const GOOD_AT = {
 export function whyItGrew(id) {
   const way = wayOf(id);
   const good = GOOD_AT[way] ?? HELPERS[growingTown(id).trade][1];
-  return `This ${isGrownCity(id) ? "city" : "town"} grew because ${BECAUSE[way](id)}. Its people are good at ${good}.${whomTheyPrayTo(id)}`;
+  return `This ${isGrownCity(id) ? "city" : lacksWater(id) ? "village" : "town"} grew because ${BECAUSE[way](id)}. Its people are good at ${good}.${lacksWater(id) || whomTheyPrayTo(id)}`;
 }
+
+const lacksWater = (id) =>
+  !canBecomeCity(id) || hasWater(id)
+    ? ""
+    : isDigging(id)
+      ? isDiggingCanal(id)
+        ? " A canal is being dug to them."
+        : " They’re digging for water."
+      : " They carry their water from the river, so not many can live here.";
 
 function whomTheyPrayTo(id) {
   const god = godOfTown(id);
@@ -95,6 +123,7 @@ const BEGINS = {
     `The ${GUILD_PEOPLE[growingTown(id).trade].n} have so much work that families are settling outside ${cityOf(id)}`,
   canal: (id) => `Families are building houses on the new canal, at ${nameOf(id)}`,
   mine: (id) => `Miners have brought their families out to the desert, to ${nameOf(id)}`,
+  wood: (id) => `Woodcutters have brought their families out to the trees, to ${nameOf(id)}`,
   stop: (id) => `Somebody is building houses where the caravans rest, at ${nameOf(id)}`,
   fort: (id) => `The border guards’ families are building houses at ${nameOf(id)}`,
 };
@@ -105,6 +134,7 @@ export const GROWING_NEWS = {
   growingAgain: (id) => "People are mending the empty houses at " + nameOf(id),
   growingTown: (id) =>
     canBecomeCity(id) ? capital(nameOf(id)) + " is a real town now" : capital(nameOf(id)) + " has filled up",
+  growingWater: (id) => "They’ve dug down to water at " + nameOf(id),
   growingShrine: (id) => {
     const { from } = godOfTown(id);
     const brought = from === undefined ? "" : `, whom they brought with them from ${CITIES[from].n}`;

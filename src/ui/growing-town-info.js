@@ -74,8 +74,8 @@ export function pointAtGrowingTown(ground) {
 }
 
 function whatItBrought(id) {
-  const { grain, gold } = growingTown(id).brought ?? {};
-  const [thing, amount] = grain ? ["grain", grain] : ["gold", gold];
+  const { grain, gold, acacia } = growingTown(id).brought ?? {};
+  const [thing, amount] = grain ? ["grain", grain] : acacia ? ["acacia", acacia] : ["gold", gold];
   return Math.floor(amount || 0)
     ? TOWN_WINDOW.brought.replace("{things}", `${Math.floor(amount)} ${thing}`)
     : TOWN_WINDOW.nothing;

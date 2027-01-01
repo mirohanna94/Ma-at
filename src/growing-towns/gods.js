@@ -19,7 +19,7 @@ export const TEMPLE_GROWS_AT = [5, 9, 13];
 export const WHOLE_TEMPLE = TEMPLE_GROWS_AT.length;
 const LOVED = 45; // out of 100. Below it, those who leave a city don't take its god along
 
-const OF_THEIR_OWN = { mine: "hathor", stop: "anubis", fort: "horus", canal: "khnum" };
+const OF_THEIR_OWN = { mine: "hathor", stop: "anubis", fort: "horus", canal: "khnum", wood: "hathor" };
 
 const lives = (city) => !state.cities[city].dead && !state.cities[city].held;
 

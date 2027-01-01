@@ -65,8 +65,9 @@ test("the land turns green city by city as the water comes, and dries out again 
   assert.equal(canalGreens(THEBES), 0);
   assert.equal(now().log.filter(({ t }) => t.includes("the land there is turning green")).length, 3);
 
+  // Whoever has a field there clears some of the mud, so it takes ten years until nothing is left.
   now().guilds.list = [];
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < 32; i++) {
     season();
   }
   assert.equal(roads.roadOf("arm").sand, 1);
@@ -200,7 +201,7 @@ test("everything about the canals can be heard to the end, and nothing that was 
     }
     for (const text of [scene.text, ...(scene.opts || []).map(({ t }) => t)]) {
       assert.doesNotMatch(text, /undefined|NaN|\[object|[{}]|—|camel/);
-      heard.add(inUnits(text));
+      heard.add(inUnits(text.replaceAll("Miam", "{town}")));
     }
     const open = (scene.opts || []).filter((option) => !option.ok || option.ok());
     if (depth < 14 && open.length) {
@@ -217,6 +218,12 @@ test("everything about the canals can be heard to the end, and nothing that was 
     for (let talk = 0; talk < 4 && !roads.roadBeingLaid(); talk++) {
       hear(askAboutRoads());
     }
+    roads.stopLaying();
+    const { list } = now().guilds;
+    now().guilds.list = []; // people who dig by hand, and a village in the desert that has no water
+    now().growingTowns = { list: { "stop:kush": { size: 6 } }, used: {} };
+    hear(askAboutRoads());
+    now().guilds.list = list;
     for (const id of Object.keys(CANAL_LINES)) {
       if (!roads.roadOf(id)) {
         roads.stopLaying();

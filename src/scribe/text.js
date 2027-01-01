@@ -87,6 +87,8 @@ export const WISHES = {
   canal: {
     want: "A new canal",
     thing: "the canal",
+    byHand:
+      "A canal, Pharaoh? There are no builders free to dig it, but anybody can hold a hoe. People can begin on {name} by hand, and it’ll take them about five times as long.",
     says: "A canal, Pharaoh? Then the builders can begin on {name}, and I’ll give them whoever I can spare to carry the mud away. It’ll take a while.",
   },
   building: {

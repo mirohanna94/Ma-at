@@ -9,6 +9,8 @@ import { clamp } from "../lib/maths.js";
 import { governorScene } from "./scenes.js";
 import { FULL_HELPER, governorBrings, growingTown, livingGrowingTowns, settlersDig, wayOf } from "./store.js";
 import { needsGovernor, townIsRaided } from "./towns.js";
+import { townTendsWood } from "./tending.js";
+import { townsAskForWater } from "./water.js";
 import { isKeptAlive } from "./ways.js";
 import { nameOf, NOTES } from "./text.js";
 
@@ -46,6 +48,10 @@ function giveWhatTheyHave(id, town) {
     const gold = town.size * GOLD_EACH * share;
     bringGold(gold);
     remember(town, "gold", gold);
+  } else if (way === "wood" && isKeptAlive(id)) {
+    const acacia = townTendsWood(id);
+    state.acacia = Math.round(((state.acacia || 0) + acacia) * 10) / 10;
+    remember(town, "acacia", acacia);
   } else if (town.trade === "soldiers") {
     state.training = clamp(state.training + TRAINS * Math.min(1, town.size / FULL_HELPER), 0, 1);
   }
@@ -61,6 +67,8 @@ export function growingTownsPassSeason() {
   if (asks) {
     growingTown(asks).asked = state.turn;
     queueScene(governorScene(asks));
+  } else {
+    townsAskForWater();
   }
 }
 

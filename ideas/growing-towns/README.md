@@ -35,6 +35,52 @@ They do now, in every far town. The steps and the choices of god are Claude's pi
 - The priestess who can govern a mining town belongs to whichever god the town has.
 - Open: the temple gives nothing yet, and which side of its god a town loves doesn't show.
 
+## Water
+
+Yousef (typed, 2026-12-31): "I guess a true city can really only develop if there's water access too?", then that villages could shut
+down without it, "Or rather they just don't grow past a certain size", and "You may get a notification every once in a while that
+they'd love to have easier access to food/wetland". In the game since 2026-12-31 ("Put in"). The numbers, the well and the words are Claude's picks.
+
+![A canal on its way to a village, and the same place years later](canal-to-a-village.jpg)
+
+![A village that digs for water, and the same place once it has a pool](village-gets-water.jpg)
+
+- A canal town has water. A town at a mine, on a caravan road or at the border has none, so it stops at 6 plots. Nobody leaves.
+  Towns in older games that are already larger stay as they are, and don't grow until they have water.
+- Somebody comes to ask, at most every 9 seasons from one town and every 5 from all of them. The pharaoh can have people dig (10 grain,
+  2 gold, 3 seasons), send food (4 grain), or tell them to manage. Next time they remember which it was.
+- Once there's water the same person comes back and asks what the well should be called. A garden or a palm is planted every season,
+  and the town grows again.
+- Or a canal. Yousef (typed, 2026-12-31), when Claude had written that these places were too far out for one: "Or dig a canal!!!!!"
+  It stands beside the well as a choice. It costs no gold, but grain every season, and the further the town is, the longer it takes. It
+  brings fields along its whole length, a little more to every harvest, and the same people, raids and mud as any other canal.
+- Where one can run is in `src/map/town-canal-lines.js`: to 12 of the 15 dry towns. Three branch off another canal, which has to be
+  there first (Khaset, Inet and Dehenet). Djuka, Djeseret and Shesmet have mines and rock between them and the river, so they only
+  get the well, and whoever asks says why.
+- Pharaohs really had wells dug on the roads to the gold mines (see the Kubban stela in `src/text/sebayt.js`).
+- Three mining towns (Djuka, Khaset and Iner) used to stand partly in the Red Sea, because `isDry` doesn't know about it. They have moved.
+
+## Trees
+
+Yousef (by voice, 2026-12-31) asked whether the places are fixed, because mines and trees ought to come up anywhere, and for "a town
+that builds up around a vividly treed area, and then they make sure that they keep on planting more and more of those trees". Then why
+anybody would build a road there: "it would take them a long time to go and get the wood and come back with the wood. So instead I built
+a road there. Now it takes shorter. And then the village starts to process the wood there." In the game since 2026-12-31 ("Put in"). The places,
+numbers, names and words are Claude's picks.
+
+![A road on its way to a wood, the first families there, and the same place years later](tree-town.jpg)
+
+- The places are still fixed, so that nothing stands in anything else. There are nine far woods (`src/map/far-woods.js`), and chance picks
+  which of them come up, and when. They used to come up in the same order in every game.
+- The master builder can lay a road to any wood that has come up. It takes a builders' guild, like every road.
+- With a road, woodcutters go to that wood first and leave the old ones alone. In a far wood without one they bring in half as much,
+  because the rest of the time goes on carrying. That slows down woods that a guild planted in a valley, too.
+- After three seasons the first families settle at the end of the road. They need no well, because there's water where trees grow.
+- They cut what the wood can spare, plant more than they cut, and saw the trunks there, which makes them worth up to 40% more. Ten trees
+  became 38 in twenty years in a test. Nobody ever takes the last four.
+- If the road is left to the sand, or the wood is gone, the town empties like any other.
+- Open: whether towns should be able to start anywhere at all, and not only in places that were chosen.
+
 ## The ways
 
 | Id              | Starts                                                      | Gives                                                                 | Can become a city                      |
@@ -42,6 +88,7 @@ They do now, in every far town. The steps and the choices of god are Claude's pi
 | `helper:<city>` | A whole, thriving guild at the work it was taught           | That guild works up to a quarter better. Soldiers also train the army | No. It empties first, as a warning     |
 | `canal:<id>`    | A canal that is at least half clear of sand                 | Grain at every harvest                                                | At Wadi Tumilat, Sais and in the Fayum |
 | `mine:<place>`  | A mine with people in it and a road                         | Settlers dig all year, and the metal is worth up to 30% more          | Yes                                    |
+| `wood:<valley>` | A far wood of at least five trees, with a road to it        | Sawn acacia every season, and a wood that grows                       | Yes                                    |
 | `stop:<road>`   | A soldiers' road that is at least half clear of sand        | Gold every season. Grows faster with a merchants' guild               | Yes                                    |
 | `fort:<road>`   | The border end of such a road, while crews guard the border | Holds an army up for a season, and wears it down                      | Yes                                    |
 
@@ -69,7 +116,7 @@ real places, not always exactly where the town stands here. The rest are made of
 ## In the code
 
 `src/growing-towns/`: `ways.js` why one starts, `towns.js` how it grows and empties, `season.js` what it gives, `scenes.js` and
-`governor-text.js` the stories, `text.js` the names and the line on the map, `store.js` what is saved, `gods.js` whom they pray to and when the temple grows. Where they stand is in
+`governor-text.js` the stories, `text.js` the names and the line on the map, `store.js` what is saved, `gods.js` whom they pray to and when the temple grows, `water.js` the asking and the digging. Where they stand is in
 `src/map/growing-town-spots.js`. `src/art/growing-town-models.js` and `growing-town-marks.js` draw them, `town-temple-models.js` has the temples,
 `src/movement/growing-town-people.js` moves their people and `src/ui/growing-town-info.js` has the names and the window.
 To see each kind: `node tools/art-review/film.mjs --stills <folder> growing-helper-7 growing-mine-west`.
