@@ -5,6 +5,7 @@ import { GIZA_Z } from "./pyramids.js";
 import { cutStone } from "./cut-stone.js";
 import { addMesh, box, decodeBytes } from "./shapes.js";
 import { world } from "./stage.js";
+import { STONE_NOISE } from "./stone-noise.js";
 import { sphinxHead, sphinxHeadLook } from "./sphinx-head.js";
 import { unevenBy } from "./worn.js";
 import { SPHINX_MODEL } from "../assets/sphinx-model.js";
@@ -102,8 +103,7 @@ vO=orig;vN=normal;`,
         "#include <common>",
         `#include <common>
 varying vec3 vO;varying vec3 vN;float stoneHigh=0.;float ell(vec3 q,vec3 c,vec3 r){return (length((q-c)/r)-1.)*min(r.x,min(r.y,r.z));}
-float hs(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}
-float wear(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hs(i),hs(i+vec3(1,0,0)),f.x),mix(hs(i+vec3(0,1,0)),hs(i+vec3(1,1,0)),f.x),f.y),mix(mix(hs(i+vec3(0,0,1)),hs(i+vec3(1,0,1)),f.x),mix(hs(i+vec3(0,1,1)),hs(i+vec3(1,1,1)),f.x),f.y),f.z);}
+${STONE_NOISE}
 void lay(inout vec3 k,float d,vec3 h){float w=max(fwidth(d),1e-5);k=mix(k,h*h*(h*.3+.7),clamp(.5-d/w,0.,1.));}`,
       )
       .replace(
@@ -119,7 +119,9 @@ float bed=y+big*.10+mid*.018;float layer=wear(vec3(bed*15.,3.7,1.3))*.65+wear(ve
 float soft=smoothstep(.56,.40,layer);
 vec3 k=mix(vec3(.80,.60,.33),vec3(.66,.47,.25),soft*.6);k*=.92+.13*mid+.07*small;
 k=mix(k,vec3(.60,.27,.12),smoothstep(.60,.66,mid*.6+big*.4)*.12);
-stoneHigh=(-soft*.022+mid*.012+small*.004)*(1.-smoothstep(.012,.04,dots));
+float grit=wear(vO*48.);float pits=smoothstep(.76,.88,wear(vO*vec3(55.,74.,55.)));
+k*=(.9+.2*grit*(1.-smoothstep(.008,.03,dots)))*(1.-.1*pits);
+stoneHigh=(-soft*.030+mid*.022+small*.007+grit*.0035-pits*.0015)*(1.-smoothstep(.012,.04,dots));
 float upTo=.52+.16*(wear(vec3(z*2.3,vO.x*2.,4.))-.5)+smoothstep(1.35,1.75,z)*.6-smoothstep(-2.6,-3.2,z)*.1;
 vec3 looks=abs(normalize(vN));float along=looks.z>max(looks.x,looks.y)?vO.x:z;float up=y;
 float row=floor(up/.082);float len=.13+.03*mod(row*3.,4.);float at=along/len+fract(row*.37);
@@ -128,21 +130,23 @@ float mended=step(y+(each-.5)*.05,upTo);
 vec3 lime=mix(vec3(.86,.70,.45),vec3(.72,.52,.29),smoothstep(.55,.95,other)*.25)*(.93+.1*each)*(.96+.08*small);
 vec2 e=min(vec2(inAt,inUp),1.-vec2(inAt,inUp))*vec2(len,.082);vec2 j=1.-smoothstep(vec2(.0025),vec2(.0025+dots*1.1),e);
 j*=1.-smoothstep(vec2(.012,.015),vec2(.032,.04),vec2(dots));float plainStone=max(smoothstep(.45,.7,looks.y),smoothstep(2.86,2.98,z));float gap=max(j.x*.75,j.y)*(1.-plainStone);each=mix(each,.6,plainStone);other=mix(other,.4,plainStone);
-lime*=1.+(smoothstep(.65,.95,inUp)-smoothstep(.3,.0,inUp))*.05*(1.-plainStone);lime*=1.+(mid-.5)*.16;lime*=mix(vec3(1.),vec3(.6,.47,.34),gap);
-k=mix(k,lime,mended);stoneHigh=mix(stoneHigh,each*.004-gap*.004,mended);
+lime*=1.+(smoothstep(.65,.95,inUp)-smoothstep(.3,.0,inUp))*.05*(1.-plainStone);lime*=(1.+(mid-.5)*.22)*(.92+.16*grit)*(1.-.08*pits);lime*=mix(vec3(1.),vec3(.6,.47,.34),gap);
+k=mix(k,lime,mended);stoneHigh=mix(stoneHigh,each*.006-gap*.006+(small*.0025+grit*.0025-pits*.001)*(1.-smoothstep(.012,.04,dots)),mended);
 k=mix(k,vec3(.74,.50,.24),smoothstep(.20,.0,y+(big-.5)*.12)*.7);
 // Its coat, as sphinxes are painted in tombs: a yellow lion, darker red along the back with the hair in points.
 float relief=dot(k,vec3(.4,.45,.15))/.56;
-vec3 coat=mix(vec3(.93,.66,.27),vec3(.90,.60,.24),mid);
+vec3 coat=mix(vec3(.86,.66,.38),vec3(.82,.58,.31),mid);
 float points=.17+.05*abs(fract(z*4.)-.5)*2.;
-if(looks.y>.2&&y>.8&&z<1.3)coat=mix(coat,vec3(.60,.25,.14),smoothstep(points+dots,points-dots,X));
-coat=coat*coat*(coat*.3+.7);k=mix(k,coat*relief,.86);
-float whole=smoothstep(.84,.82,mid*.55+small*.45);
+if(looks.y>.2&&y>.8&&z<1.3)coat=mix(coat,vec3(.58,.32,.22),smoothstep(points+dots,points-dots,X));
+coat=coat*coat*(coat*.3+.7);k=mix(k,coat*relief,.40+.34*smoothstep(.3,.6,big*.5+small*.5));
+float whole=1.;
 if(z>.95&&y>.42){float r=length(vec2(X*.92,(y-1.44)*1.0));float b=r-.24;
-if(b<.52){vec3 c=vec3(.72,.33,.21);if(b>0.){float i=floor(b/.104),f=fract(b/.104);c=i<1.?vec3(.13,.36,.68):i<2.?vec3(.93,.70,.25):i<3.?vec3(.72,.23,.13):i<4.?vec3(.12,.50,.44):vec3(.13,.36,.68);
+if(b<.52){vec3 c=vec3(.72,.33,.21);if(b>0.){float i=floor(b/.104),f=fract(b/.104);c=i<1.?vec3(.14,.40,.56):i<2.?vec3(.84,.64,.32):i<3.?vec3(.72,.23,.13):i<4.?vec3(.12,.50,.44):vec3(.14,.40,.56);
 if(i>=4.){float a=atan(X*.92,1.44-y);c=mix(c,vec3(.95,.74,.30),clamp(.5-(abs(fract(a*6.5)-.5)/6.5*r-.014*r*2.)/max(dots,1e-4),0.,1.));}
 c=mix(vec3(.96,.84,.56),c,smoothstep(0.,.07,f)*smoothstep(1.,.93,f));}
-k=mix(k,c*c*(c*.3+.7)*(.92+.16*mid),whole);stoneHigh*=1.-whole*.8;}}
+c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,.72);k=mix(k,c*c*(c*.3+.7)*(.86+.28*small),whole*(.62+.3*small));stoneHigh*=1.-whole*.3;}}
+// The grain of the stone comes through all of its paint.
+k*=1.+(small*.45+grit*.55-.5)*.5*(1.-smoothstep(.01,.035,dots));
 // The toes are cut in, and so is the outline of the haunch.
 if(z>2.92&&y<.5)k*=1.-vec3(.42,.52,.62)*smoothstep(.02,.008,abs(fract((X-.51+.065)/.13)-.5)*.13)*step(.30,z-2.98+y);
 // The stone of red granite between its paws, on which Thutmose IV tells how the Sphinx came to him in a dream.

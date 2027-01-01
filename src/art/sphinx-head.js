@@ -1,6 +1,7 @@
 // The head of the great Sphinx, after a real one: the granite sphinx of Hatshepsut in the Metropolitan Museum, 31.3.166, measured
 // from its photographs from the front and from the side. The heights, widths and depths in the tables below are that head's.
-// It is painted, as the great one was. The paint is drawn in the material, so its edges stay sharp however near you come.
+// It is carved stone first, with thin old paint on it, as the great one had. Both are drawn in the material, so the grain
+// and the cuts stay sharp however near you come.
 import {
   BufferAttribute,
   BufferGeometry,
@@ -11,7 +12,8 @@ import {
 } from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { clamp, lerp } from "../lib/maths.js";
-import { grainPicture } from "./worn.js";
+import { STONE_NOISE } from "./stone-noise.js";
+import { unevenBy } from "./worn.js";
 
 const SKIN = 0;
 const CLOTH = 1;
@@ -382,53 +384,82 @@ const PAINT = `#include <color_fragment>
 {
   float X = abs(headAt.x), y = headAt.y, z = headAt.z;
   float dots = max(length(dFdx(headAt)), length(dFdy(headAt)));
-  float cloud = texture2D(grainPicture, headAt.xy * 0.4 + headAt.z * 0.3).r - 0.5;
-  float mottle = texture2D(grainPicture, headAt.xy * 1.1 + headAt.z * 0.5).g - 0.5;
-  vec3 paint = vec3(0.77, 0.43, 0.28);
-  vec3 black = vec3(0.11, 0.10, 0.14);
+  // The stone: the same rock as the body, in flat beds, with grit and small holes in it.
+  float big = wear(headAt * 2.1), mid = wear(headAt * 6.0), small = wear(headAt * 19.0), grit = wear(headAt * 52.0);
+  float speck = wear(headAt * 120.0) - 0.5;
+  // Only small holes, and none to speak of in the face, which its sculptors rubbed smooth.
+  float pits = smoothstep(0.72, 0.84, wear(headAt * vec3(61.0, 83.0, 61.0))) * (headPart < 0.5 ? 0.0 : 0.35);
+  float bed = y + big * 0.1 + mid * 0.02;
+  float soft = smoothstep(0.58, 0.4, wear(vec3(bed * 14.0, 3.7, 1.3)) * 0.65 + wear(vec3(bed * 36.0, 8.1, 5.2)) * 0.35);
+  vec3 stone = mix(vec3(0.86, 0.73, 0.53), vec3(0.72, 0.58, 0.40), soft * (headPart < 0.5 ? 0.3 : 0.55) + (mid - 0.5) * 0.3);
+  float near = 1.0 - smoothstep(0.01, 0.035, dots);
+  float finest = 1.0 - smoothstep(0.003, 0.009, dots);
+  float smoothed = headPart < 0.5 ? 0.16 : 0.8;
+  stoneHigh = (mid * 0.018 * smoothed + small * (0.003 + 0.004 * smoothed) + grit * 0.0032 - soft * 0.012 * smoothed - pits * 0.004) * near + speck * 0.0016 * finest;
+  // The paint is earth and ground glass in thin coats: the stone shows through it, most where it stands out.
+  vec3 paint = vec3(0.74, 0.47, 0.34);
+  float thick = 0.58;
+  float line = 0.0;
   if (headPart < 0.5) {
     if (z > 1.2 && y > 1.66) {
       float along = X / 0.106;
       float round = max(0.0, 1.0 - along * along);
       float meet = 1.829 + 0.08 * X * X;
       float lips = y > meet ? y - meet - 0.036 * pow(round, 0.8) * (1.0 - 0.2 * exp(-X * X * 1800.0)) : meet - y - 0.042 * round;
-      layOn(paint, max(X - 0.106, lips), vec3(0.64, 0.30, 0.21), dots);
-      layOn(paint, max(X - 0.109, abs(y - meet) - 0.0028), vec3(0.36, 0.16, 0.12), dots);
-      // The eye has the shape of the carved lids. Its paint runs on towards the ear, as people wore it.
+      layOn(paint, max(X - 0.106, lips), vec3(0.68, 0.39, 0.29), dots);
+      line = max(line, 0.7 * within(max(X - 0.104, abs(y - meet) - 0.0035), dots));
+      // The eye is cut into the stone, and so are the brow and the line that runs on towards the ear.
       vec2 eye = vec2(X - ${number(EYE.x)}, y - ${number(EYE.y)} - 0.05 * (X - ${number(EYE.x)}));
       float open = max(0.0, 1.0 - pow(eye.x / ${number(EYE.long)}, 2.0));
       float lid = eye.y > 0.0 ? eye.y - ${number(EYE.over)} * pow(open, 0.7) : -eye.y - ${number(EYE.under)} * open;
       float outside = max(lid, abs(eye.x) - ${number(EYE.long)});
-      layOn(paint, max(lid - 0.0085, abs(eye.x) - ${number(EYE.long)} - 0.004), black, dots);
-      layOn(paint, max(abs(eye.y - 0.002) - 0.0075, max(0.085 - eye.x, eye.x - 0.175)), black, dots);
-      layOn(paint, outside, vec3(0.93, 0.89, 0.80), dots);
-      layOn(paint, max(length(eye - vec2(-0.004, 0.014)) - 0.034, outside), vec3(0.13, 0.08, 0.06), dots);
+      layOn(paint, outside, vec3(0.85, 0.76, 0.61), dots);
+      layOn(paint, max(length(eye - vec2(-0.004, 0.012)) - 0.033, outside), vec3(0.50, 0.36, 0.26), dots);
+      line = max(line, 0.75 * within(abs(outside - 0.002) - 0.004, dots));
+      float tail = max(abs(eye.y - 0.002) - 0.008, max(0.09 - eye.x, eye.x - 0.17));
       float brow = 2.236 - 1.9 * pow(X - 0.15, 2.0);
-      layOn(paint, max(abs(y - brow) - 0.0095 * smoothstep(0.03, 0.09, X), max(0.05 - X, X - 0.3)), black, dots);
+      float hair = max(abs(y - brow) - 0.011 * smoothstep(0.03, 0.09, X), max(0.05 - X, X - 0.3));
+      float raised = max(smoothstep(0.004, -0.004, tail), smoothstep(0.004, -0.004, hair));
+      stoneHigh += raised * 0.008;
+      paint = mix(paint, vec3(0.33, 0.31, 0.32), raised * 0.72);
     }
-    paint *= 1.0 + mottle * 0.13 + cloud * 0.12;
   } else if (headPart < 1.5) {
     float wide = max(fwidth(headDye.x), 1e-5);
-    paint = mix(vec3(0.95, 0.74, 0.31), vec3(0.15, 0.36, 0.66), clamp(0.5 + (abs(fract(headDye.x) - 0.5) - 0.19) / wide, 0.0, 1.0));
-    paint = mix(paint, vec3(0.97, 0.76, 0.30), smoothstep(0.45, 0.55, headDye.y));
-    paint *= 1.0 + mottle * 0.14 + cloud * 0.12;
+    float away = abs(fract(headDye.x) - 0.5) - 0.19;
+    paint = mix(vec3(0.84, 0.68, 0.41), vec3(0.30, 0.43, 0.56), clamp(0.5 + away / wide, 0.0, 1.0));
+    paint = mix(paint, vec3(0.84, 0.67, 0.38), smoothstep(0.45, 0.55, headDye.y));
+    line = (1.0 - smoothstep(0.03, 0.03 + wide * 1.5, abs(away))) * (1.0 - smoothstep(0.1, 0.3, wide)) * (1.0 - headDye.y);
   } else if (headPart > 2.5) {
     float wide = max(fwidth(headDye.x), 1e-5);
-    paint = mix(vec3(0.14, 0.27, 0.47), vec3(0.90, 0.69, 0.28), clamp(0.5 + (0.06 - abs(fract(headDye.x) - 0.5)) / wide, 0.0, 1.0));
-    paint *= 1.0 + mottle * 0.15;
+    float away = abs(fract(headDye.x) - 0.5);
+    paint = vec3(0.31, 0.40, 0.49);
+    line = (1.0 - smoothstep(0.07, 0.07 + wide * 1.5, away)) * (1.0 - smoothstep(0.1, 0.3, wide));
   } else {
-    paint = vec3(0.97, 0.76, 0.28);
+    paint = vec3(0.85, 0.67, 0.36);
+    thick = 0.8;
     if (z > 1.675 && y < 2.43) {
-      layOn(paint, max(X - 0.018, abs(y - 2.375) - 0.04), vec3(0.75, 0.24, 0.15), dots);
+      layOn(paint, max(X - 0.018, abs(y - 2.375) - 0.04), vec3(0.64, 0.33, 0.25), dots);
     }
   }
-  diffuseColor.rgb = paint * paint * (paint * 0.3 + 0.7);
+  // Hollows keep the shade, and dust.
+  float hollow = 0.0;
+  if (headPart < 0.5 && z > 1.2) {
+    hollow = 0.34 * exp(-pow((X - 0.13) / 0.11, 2.0) - pow((y - 2.19) / 0.022, 2.0)) +
+      0.3 * exp(-pow((X - 0.075) / 0.03, 2.0) - pow((y - 2.12) / 0.06, 2.0)) +
+      0.35 * exp(-pow(X / 0.07, 2.0) - pow((y - 1.896) / 0.014, 2.0)) +
+      0.3 * exp(-pow(X / 0.08, 2.0) - pow((y - 1.768) / 0.014, 2.0)) +
+      0.3 * smoothstep(2.25, 2.3, y);
+  }
+  stoneHigh -= line * 0.006 * near;
+  thick *= 0.72 + 0.56 * smoothstep(0.3, 0.68, big * 0.35 + small * 0.4 + grit * 0.25);
+  vec3 seen = mix(stone, paint, clamp(thick, 0.0, 1.0));
+  seen *= (0.9 + 0.2 * mid) * (0.9 + 0.2 * mix(0.5, grit, near)) * (1.0 - 0.2 * pits * near) * (1.0 - 0.45 * line) * (1.0 + speck * 0.3 * finest) * (1.0 - hollow * vec3(0.7, 0.85, 1.0));
+  diffuseColor.rgb = seen * seen * (seen * 0.3 + 0.7);
 }`;
 const NAMES = "varying vec3 headAt;\nvarying float headPart;\nvarying vec2 headDye;\n";
 
 export const sphinxHeadLook = new MeshStandardMaterial({ color: "#fff", roughness: 0.95, side: DoubleSide });
 sphinxHeadLook.onBeforeCompile = (shader) => {
-  shader.uniforms.grainPicture = { value: grainPicture() };
   shader.vertexShader =
     NAMES +
     "attribute float part;\nattribute vec2 dye;\n" +
@@ -438,11 +469,15 @@ sphinxHeadLook.onBeforeCompile = (shader) => {
     );
   shader.fragmentShader =
     NAMES +
-    `uniform sampler2D grainPicture;
+    `float stoneHigh = 0.0;
+${STONE_NOISE}
+float within(float away, float dots) { return clamp(0.5 - away / max(dots, 1e-5), 0.0, 1.0); }
 void layOn(inout vec3 paint, float away, vec3 colour, float dots) {
   paint = mix(paint, colour, clamp(0.5 - away / max(dots, 1e-5), 0.0, 1.0));
 }
 ` +
-    shader.fragmentShader.replace("#include <color_fragment>", () => PAINT);
+    shader.fragmentShader
+      .replace("#include <color_fragment>", () => PAINT)
+      .replace("#include <normal_fragment_begin>", () => unevenBy("stoneHigh"));
 };
 sphinxHeadLook.customProgramCacheKey = () => "sphinx head";
