@@ -239,19 +239,19 @@ test("ordinary people bring in half as much wood while they grow a new wood, and
     acaciaPassesSeason();
   }
   assert.equal(woods.treesInNewWood(first), 12);
-  // Nine valleys can feed trees, and then there's no more room.
+  // Only so many valleys can feed trees, and then there's no more room.
   woods.cutTheWoods("few");
-  for (let season = 0; season < 200; season++) {
+  for (let season = 0; season < 260; season++) {
     acaciaPassesSeason();
   }
-  assert.ok(Object.keys(woods.woods().valleys).length <= 9);
+  assert.ok(Object.keys(woods.woods().valleys).length <= 14);
   assert.equal(woods.woodWork(crew).newWood, null);
   // Once the old wood is bare, they cut in a new one.
   woods.cutTheWoods("all");
   trees[EDFU].fill(0);
   const { wood, logs } = woods.woodWork(crew);
   assert.ok(String(wood).startsWith("valley"));
-  assert.equal(logs, 4);
+  assert.equal(logs, 2, "half of the time goes on the way home, because there's no road");
   now().metals.loads = [];
   acaciaPassesSeason();
   assert.ok(now().metals.loads.some(({ metal, from }) => metal === "acacia" && Number.isFinite(from)));

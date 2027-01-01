@@ -21,6 +21,8 @@ const { isDry } = await import("../src/map/waters.js");
 const { roadPieces, sphinxPairs } = await import("../src/map/road-lines.js");
 const { CITIES } = await import("../src/text/cities.js");
 const { cityPlans } = await import("../src/map/growing-cities.js");
+const { FAR_WOOD_IDS } = await import("../src/map/far-woods.js");
+const { GROWN, woods } = await import("../src/rules/acacia.js");
 const roads = await import("../src/roads/roads.js");
 const { roadsPassSeason } = await import("../src/roads/roads-season.js");
 const { askAboutRoads, heirFindsRoad, noCarvers, theyCarvedDogs, theyCarvedYourFace } =
@@ -198,6 +200,10 @@ test("everything about the roads can be heard to the end, and nothing that was w
   for (let game = 0; game < 260; game++) {
     start();
     carversCome();
+    for (const wood of FAR_WOOD_IDS.slice(0, 1 + (game % 4))) {
+      woods().valleys[wood] = { since: 1 };
+      woods().trees[wood] = Array(12).fill(GROWN);
+    }
     hear(noCarvers({ id: "thebes" }));
     hear(askAboutRoads(game % 2 === 0));
     hear(askAboutRoads());
@@ -221,6 +227,9 @@ test("everything about the roads can be heard to the end, and nothing that was w
     }
     hear(theyCarvedYourFace({}));
     hear(theyCarvedDogs({}));
+    now().guilds.list = [];
+    now().roads = undefined;
+    hear(askAboutRoads()); // people who dig a canal by hand
   }
   for (const foe of Object.keys(ENEMIES)) {
     comingBy(foe, 3, () =>
@@ -335,12 +344,17 @@ test("the master builder comes once by himself, and older saves have no roads an
 
 test("every road begins in a city and runs over dry land, and sphinxes stand beside the two that have them", () => {
   for (const id of roads.ROAD_IDS) {
-    assert.ok(roadPieces(id).length > (roads.ROADS[id].on ? 7 : 10), id); // a road that is carried on can be short
+    assert.ok(
+      roadPieces(id).length >
+        (roads.ROADS[id].wood ? 4 : roads.ROADS[id].on ? 7 : roads.ROADS[id].town ? 9 : 10),
+      id,
+    ); // a road that is carried on can be short
     assert.ok(
       // A canal begins in the river, and one of them ends in the water that runs to the Fayum.
       roadPieces(id)
         .slice(...(roads.ROADS[id].kind === "canal" ? [3, -4] : [0]))
-        .filter(({ x, z }) => !isDry(x, z, 0.1)).length <= (id === "coast" ? 3 : 0), // it goes over an arm on a bridge
+        .filter(({ x, z }) => !isDry(x, z, 0.1)).length <=
+        (id === "coast" ? 3 : roads.ROADS[id].wood ? 2 : 0), // it goes over an arm on a bridge
       id,
     );
   }

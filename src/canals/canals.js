@@ -2,6 +2,7 @@
 // again if nobody clears it.
 import { madeOf } from "./making-fields.js";
 import { clamp } from "../lib/maths.js";
+import { TOWN_CANALS } from "../map/town-canal-lines.js";
 import { roadOf } from "../roads/roads.js";
 import { state } from "../rules/state.js";
 
@@ -21,12 +22,26 @@ const WATERS = {
 };
 const SPREADS = 0.14; // how much more has to be dug until all of a city's land there is green
 const FIELDS = { delta: [0, 1, 5], middle: [2, 3], thebes: [4, 6, 7] };
-const NEW_LAND = { fayum: { field: "middle", share: 0.12 } }; // fields where there was no city
+// Fields where there was no city.
+const FIELDS_ON_THE_WAY = 0.05; // for a canal to a town in the desert that is as long as the one behind Edfu
+const fieldAt = (x) => (x < 26 ? "delta" : x < 48.5 ? "middle" : "thebes");
+const NEW_LAND = {
+  fayum: { field: "middle", share: 0.12 },
+  ...Object.fromEntries(
+    Object.entries(TOWN_CANALS).map(([id, { line, long }]) => [
+      id,
+      { field: fieldAt(line[0][0]), share: FIELDS_ON_THE_WAY * long },
+    ]),
+  ),
+};
 const MORE_IN_A_BAD_FLOOD = 0.15;
 
-export const wateredBy = (id) => WATERS[id].map(([city]) => city);
+const citiesOf = (id) => WATERS[id] ?? []; // a canal to a town in the desert passes none
+export const wateredBy = (id) => citiesOf(id).map(([city]) => city);
 export const citiesReached = (id, before, now) =>
-  WATERS[id].filter(([, from]) => before < from && now >= from).map(([city]) => city);
+  citiesOf(id)
+    .filter(([, from]) => before < from && now >= from)
+    .map(([city]) => city);
 
 // What there is to eat comes in field by field, as people make them, and less of it when mud fills the canal.
 const yieldOf = (road) => madeOf(road) * (1 - road.sand);

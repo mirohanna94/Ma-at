@@ -3,6 +3,7 @@ import { WOODS } from "../map/wood-spots.js";
 import { unevenness } from "../map/land-spots.js";
 import { GROWN, treesAt, treesToCut, woodWork } from "../rules/acacia.js";
 import { wayCutSoFar } from "../roads/road-progress.js";
+import { tendingOf, townAtWood } from "../growing-towns/tending.js";
 import { crewsOf } from "../rules/city-crews.js";
 import { monthNow } from "../rules/time.js";
 
@@ -14,10 +15,12 @@ export const treeSize = (age, { x, z }) => standing(age, x, z);
 
 /** The trees that this season's crews have already brought down, one a month, in the order they came down. */
 export function felledSoFar(wood) {
-  const cut = crewsOf("wood").reduce((most, crew) => {
+  let cut = crewsOf("wood").reduce((most, crew) => {
     const work = woodWork(crew);
     return work.wood === wood ? Math.max(most, work.cut) : most;
   }, 0);
+  const town = townAtWood(wood);
+  cut = Math.max(cut, town ? tendingOf(town).cut.length : 0);
   return cut ? treesToCut(wood).slice(0, Math.min(cut, monthNow() - 1)) : [];
 }
 

@@ -108,7 +108,7 @@ function takeLoot(place) {
   if (place === "works") {
     state.grain = Math.max(0, state.grain - 2);
     const road = roadBeingLaid();
-    road.done = Math.max(0, road.done - SET_BACK);
+    road.done = Math.max(0, road.done - Math.min(SET_BACK, nextShare(road)));
   } else if (place === "mine") {
     state.gold = Math.max(0, state.gold - 1);
   } else {

@@ -46,9 +46,12 @@ import { MEDJAY_POST } from "../../src/map/medjay-spots.js";
 import { roadAt } from "../../src/map/road-lines.js";
 import { SEAMS } from "../../src/map/mine-spots.js";
 import { settleMines } from "../../src/mines/mines.js";
+import { canalTo, TOWN_CANALS } from "../../src/map/town-canal-lines.js";
 import { GROWING_SPOTS } from "../../src/map/growing-town-spots.js";
 import { TEMPLE_GROWS_AT } from "../../src/growing-towns/gods.js";
 import { SETTLEMENT_SPOTS } from "../../src/map/settlement-spots.js";
+import { WOODS } from "../../src/map/wood-spots.js";
+import { woods } from "../../src/rules/acacia.js";
 import { barge } from "../../src/movement/boats.js";
 import { drawFrame } from "../../src/movement/frame.js";
 import { boatAtTheWeavers } from "../../src/movement/sail-stops.js";
@@ -453,8 +456,11 @@ const growing = Object.entries(GROWING).map(([id, more]) => ({
     ["A town", 11],
     ["A city", 23],
     ["Emptying", 5, 11],
+    ["A village that digs for water", 6],
   ]
-    .filter(([, size]) => size < 20 || !id.startsWith("helper"))
+    .filter(
+      ([, size]) => (size < 20 || !id.startsWith("helper")) && (size !== 6 || /^(mine|stop|fort)/.test(id)),
+    )
     .map(([name, size, most = size]) => ({
       name,
       set: () =>
@@ -467,13 +473,89 @@ const growing = Object.entries(GROWING).map(([id, more]) => ({
                 ? { god: TOWN_GODS_SHOWN[id], temple: TEMPLE_GROWS_AT.filter((from) => most >= from).length }
                 : {}),
               ...(size > 20 ? { governor: governed } : {}),
+              ...(id.startsWith("canal") || size < 6
+                ? {}
+                : { water: { dug: size === 6 ? 1 : 3, since: state.turn - 9 } }),
             },
           },
         }),
-      at: () => [GROWING_SPOTS[id].x, GROWING_SPOTS[id].z + 0.6],
+      at: () => [GROWING_SPOTS[id].x, GROWING_SPOTS[id].z + (GROWING_SPOTS[id].pool ? 1.6 : 0.6)],
       d: 12.5,
       el: 0.65,
     })),
+}));
+
+// A canal to a village that had no water, half dug and years later. The camera looks along it from the end where the village is.
+const townCanals = ["mine:first", "mine:west", "stop:kush"].map((id) => ({
+  id: "canal-to-" + id.replace(":", "-"),
+  group: "towns",
+  name: "A canal to " + id,
+  forms: [
+    ["Being dug", 6, 0.8, 0.5],
+    ["Years later", 16, 1, 1],
+  ].map(([name, size, done, fields]) => ({
+    name,
+    set: () => {
+      const canal = canalTo(id);
+      state.growingTowns = { used: {}, list: { [id]: { size, most: size, idle: 0, since: 1 } } };
+      state.roads = {
+        list: [
+          ...(TOWN_CANALS[canal].after ? [{ id: TOWN_CANALS[canal].after, done: 1, fields: 1 }] : []),
+          { id: canal, done, fields },
+        ].map((road) => ({ ...road, sand: 0, begun: 1, reign: 1, king: state.king.n })),
+        now: done < 1 ? canal : null,
+      };
+    },
+    at: () => {
+      const { x, z } = roadAt(canalTo(id), 0.75);
+      return [(x + GROWING_SPOTS[id].x) / 2, (z + GROWING_SPOTS[id].z) / 2 - 1];
+    },
+    d: 17,
+    el: 0.75,
+  })),
+}));
+
+// A wood far out in a valley, with its road and the town that lives off it.
+const woodTowns = ["valley9", "valley3", "valley11"].map((wood) => ({
+  id: "wood-town-" + wood,
+  group: "towns",
+  name: "A town beside a wood, " + wood,
+  forms: [
+    ["The trees that came up by themselves", 0, 10, 0.6],
+    ["The first families", 5, 18, 1],
+    ["Years later", 20, 38, 1],
+  ].map(([name, size, trees, done]) => ({
+    name,
+    set: () => {
+      const id = "wood:" + wood;
+      state.growingTowns = {
+        used: {},
+        list: size
+          ? {
+              [id]: {
+                ...{ size, most: size, idle: 0, since: 1, god: { name: "hathor" } },
+                temple: TEMPLE_GROWS_AT.filter((from) => size >= from).length,
+                ...(size > 15 ? { governor: governed } : {}),
+              },
+            }
+          : {},
+      };
+      woods().valleys[wood] = { since: 1 };
+      woods().trees[wood] = Array.from({ length: 40 }, (_, i) =>
+        i >= trees ? -1 : i < 10 ? 18 : i % 5 === 2 ? 0 : 18 - ((i * 7) % 17),
+      );
+      state.roads = {
+        list: [{ id: "wood:" + wood, done, sand: 0, begun: 1, reign: 1, king: state.king.n }],
+        now: done < 1 ? "wood:" + wood : null,
+      };
+    },
+    at: () => {
+      const { x, z } = GROWING_SPOTS["wood:" + wood];
+      return [(x + WOODS[wood][0].x) / 2, (z + WOODS[wood][0].z) / 2 + 0.8];
+    },
+    d: 17,
+    el: 0.7,
+  })),
 }));
 
 const desert = {
@@ -737,6 +819,8 @@ export const THINGS = [
   farm,
   ...towns,
   ...growing,
+  ...townCanals,
+  ...woodTowns,
   desert,
   secretMine,
   ...boats,

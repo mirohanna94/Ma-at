@@ -8,11 +8,14 @@ import {
   FULL_TOWN,
   growingTown,
   growingTowns,
+  wellOf,
   isGrownCity,
   livingGrowingTowns,
   wayOf,
 } from "../growing-towns/store.js";
 import { GOD_OF_HOME } from "../text/god-facets.js";
+import { outInRedSea } from "../map/waters.js";
+import { state } from "../rules/state.js";
 import { smallMark } from "./small-scenes.js";
 
 // The hall in the middle and the yards among the houses, by the guild next to it or by why it is there.
@@ -33,6 +36,7 @@ const LOOKS = {
   weavers: ["hallCloth", "yardCloth"],
   canal: ["hallGranary", "yardFarm"],
   mine: ["hallMine", "yardMine"],
+  wood: ["hallTimber", "yardTimber"],
   stop: ["hallCaravans", "yardCaravans"],
   fort: ["hallFort", "yardSoldiers"],
 };
@@ -95,6 +99,42 @@ function markTemple(mark, name, id, { god, temple = 0 }) {
   }
 }
 
+// First a ring of earth and a growing heap of sand beside it. Once they've reached water there is a pool and a well with a long arm,
+// and every season after that something more is planted. It dries out when nobody is left to lift the water.
+const PLANTED = [
+  ["garden", 1.35, 0.1, 0.8],
+  ["palmB", -0.75, 0.75, 0.6],
+  ["garden", 0.45, 1.15, 0.8],
+  ["palmA", 1.05, -0.75, 0.62],
+  ["garden", -0.6, 1.3, 0.75],
+  ["palmB", 0.2, -0.95, 0.5],
+];
+function markPool(mark, name, id, { water, size }) {
+  const { pool } = GROWING_SPOTS[id];
+  if (!water || !pool) {
+    return;
+  }
+  const put = (part, kind, along, away, big, turn = 0) =>
+    mark(name + part, kind, pool.x + along, pool.z + away, big, turn);
+  put("poolEdge", "lakeEdge", 0, 0, 0.62);
+  if (!wellOf(id)) {
+    for (let i = 0; i <= water.dug; i++) {
+      put("dug" + i, "spoil", -1.15 + i * 0.12, -0.4 + i * 0.55, 0.7 + i * 0.1, i);
+    }
+    return;
+  }
+  if (size > 0) {
+    put("pool", "lakeWater", 0, 0, 0.62);
+    put("reeds0", "reeds", -0.42, -0.42, 0.7);
+    put("reeds1", "reeds", 0.5, -0.32, 0.6);
+    const seasons = state.turn - (water.since ?? 0);
+    PLANTED.slice(0, seasons + 1).forEach(([kind, along, away, big], i) =>
+      put("planted" + i, kind, along, away, big, kind === "garden" ? 0 : i),
+    );
+  }
+  put("well", "well", -1.15, 0.05, 0.8);
+}
+
 function markTown(mark, id, town) {
   const { x, z, houses } = GROWING_SPOTS[id];
   const name = "growing-" + id + ".";
@@ -141,6 +181,7 @@ function markTown(mark, id, town) {
     mark(name + "hall", "drift", x, z, 1.4);
   }
   markTemple(mark, name, id, town);
+  markPool(mark, name, id, town);
   if (!size) {
     return;
   }
@@ -149,12 +190,12 @@ function markTown(mark, id, town) {
     const side = i % 2 ? 1 : -1;
     const palmX = x + side * (0.95 + Math.floor(i / 2) * 0.9);
     const palmZ = z + 3.1 - Math.floor(i / 2) * 0.15;
-    if (farFromCanals(palmX, palmZ) < 0.7) {
+    if (farFromCanals(palmX, palmZ) < 0.7 || outInRedSea(palmX, palmZ) > -0.4) {
       continue;
     }
     mark(
       name + "palm" + i,
-      i % 3 ? "palmA" : "palmB",
+      wayOf(id) === "wood" ? "youngAcacia" : i % 3 ? "palmA" : "palmB",
       palmX,
       palmZ,
       0.55 + unevenness(i, x) * 0.25,

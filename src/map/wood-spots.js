@@ -31,6 +31,7 @@ import {
   wasFreePlain,
 } from "./land-spots.js";
 import { plainFieldEdge as fieldEdge } from "./river-shape.js";
+import { FAR_WOOD_IDS, keptForTowns } from "./far-woods.js";
 import { DITCHES_MINDED, SETTLEMENT_SPOTS } from "./settlement-spots.js";
 import { isDry, toDryLand } from "./waters.js";
 
@@ -39,6 +40,7 @@ export const AT_THE_START = 32; // the rest is bare ground on the far side, for 
 export const GROVE_TREES = 12;
 export const BANK_TREES = 8;
 export const VALLEY_TREES = 12;
+export const TENDED_TREES = 40; // as many as a valley can have once a town lives there and plants them
 // Bubastis, Herakleopolis, Abydos and Edfu. Saved games keep the trees by city and number, so a wood can be added here, but
 // its trees mustn't change places.
 export const WOOD_CITIES = [0, 2, 6, 7];
@@ -162,6 +164,11 @@ const VALLEYS = [
   [77.5, -1, 15.5],
   [43.5, 1, 15.5],
   [3.5, 1, 14.5],
+  [53.5, -1, 30],
+  [70, -1, 30],
+  [84, -1, 30],
+  [98, -1, 28],
+  [28, -1, 32],
 ];
 
 function valleyWood([middleX, side, away]) {
@@ -225,6 +232,35 @@ for (const wood in WOODS) {
 // The banks move apart for the island at Elephantine, and the trees with them.
 for (const wood in WOODS) {
   WOODS[wood] = WOODS[wood].map((tree) => ({ ...tree, z: besideIsland(tree.x, tree.z) }));
+}
+// Around the first trees of a valley there is room for those that a town plants there, nearest to the middle first.
+for (const wood of FAR_WOOD_IDS) {
+  const { x: middleX, z: middleZ, side } = WOODS[wood][0];
+  const others = Object.values(WOODS).flat();
+  for (let n = 1; WOODS[wood].length < TENDED_TREES && n < 900; n++) {
+    const far = 0.34 * Math.sqrt(n);
+    const tree = {
+      x: middleX + Math.cos(n * 2.4) * far * 1.35,
+      z: middleZ + Math.sin(n * 2.4) * far,
+      side,
+    };
+    const { x, z } = tree;
+    const isOpen =
+      isDry(x, z, 0.35) &&
+      freePlain(x, z, 0.3) &&
+      !onACliff(tree) &&
+      side * (z - riverZ(x)) > fieldEdge(x) + 1 &&
+      !keptForTowns(x, z) &&
+      clearOf(farmsNow, x, z, 1.2) &&
+      clearOf(tracks, x, z, 0.6) &&
+      clearOf(FIRST_TOWNS, x, z, 3.4) &&
+      clearOf(DESERT_PLACES, x, z, 3.4) &&
+      clearOf(others, x, z, 0.74);
+    if (isOpen) {
+      WOODS[wood].push(tree);
+      others.push(tree);
+    }
+  }
 }
 export const VALLEY_IDS = VALLEYS.map((valley, i) => "valley" + i);
 // The city that people name when they say where a valley is.

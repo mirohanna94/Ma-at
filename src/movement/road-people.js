@@ -60,6 +60,8 @@ function peopleOnRoads(time) {
       if (leadsToWork(one.id)) {
         travellers(one.id, time);
       }
+    } else if (kind === "wood") {
+      travellers(one.id, time);
     } else if (kind === "army" && soldiersOnTheRoad(one.id) > 0) {
       patrol(one.id, time);
     } else if (kind === "sphinx" && state.season === 0) {
@@ -102,11 +104,17 @@ function builders(road, time) {
     const [workX, workZ] = at(0.5 + (i % 2) * 0.35, (i - 1.5) * 0.24);
     drawAtWork(workX, workZ, facing + (i % 2 ? 0.7 : -0.6), job, NUMBERS + i, time * 3 + i * 1.7);
   });
-  drawCarrier(at(-2.6, 0.12), at(0.1, 0.12), NUMBERS + 5, time, "carriedStone", { speed: 0.42 });
-  drawCarrier(at(-3.1, -0.14), at(-0.1, -0.14), NUMBERS + 6, time + 4, "basket", { speed: 0.42 });
+  // A canal has water in it as far as they have come, so there they walk along its bank.
+  const bank = kindOf(road) === "canal" ? 0.55 : 0;
+  drawCarrier(at(-2.6, 0.12 + bank), at(0.1, 0.12 + bank), NUMBERS + 5, time, "carriedStone", {
+    speed: 0.42,
+  });
+  drawCarrier(at(-3.1, -0.14 - bank), at(-0.1, -0.14 - bank), NUMBERS + 6, time + 4, "basket", {
+    speed: 0.42,
+  });
   const [guardX, guardZ] = at(1.2, 0.6);
   drawAtWork(guardX, guardZ, facing + 2.4, "peer", NUMBERS + 7, time);
-  const [donkeyX, donkeyZ] = at(-0.6, 0.95);
+  const [donkeyX, donkeyZ] = at(-0.6, 0.95 + bank);
   putThing("donkey", donkeyX, standingHeight(donkeyX, donkeyZ), donkeyZ, turn);
 }
 
