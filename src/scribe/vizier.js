@@ -1,6 +1,7 @@
 // What the vizier says about the plan on the scrolls. How it's made is in src/rules/vizier-plan.js. Nobody tells you when the vizier
 // wants something else, but whatever they say that isn't true goes against something that you can see for yourself.
 import { CITIES } from "../text/cities.js";
+import { guildWouldDig, roadBeingLaid } from "../roads/roads.js";
 import { ROAD_NAMES } from "../roads/text.js";
 import { state } from "../rules/state.js";
 import { GOALS, goalsNow, kindOfVizier, placedByPharaoh, planNow, setGoal } from "../rules/vizier-plan.js";
@@ -63,7 +64,9 @@ export function wishFor(which) {
   const now = working();
   const waits = before.filter((job) => !now.includes(job)).map((job) => `“${jobName(job)}”`);
   return (
-    fill(WISHES[which].says, { name: ROAD_NAMES[state.roads?.now] }) +
+    fill(which === "canal" && !guildWouldDig(roadBeingLaid()) ? WISHES.canal.byHand : WISHES[which].says, {
+      name: ROAD_NAMES[state.roads?.now],
+    }) +
     (waits.length ? fill(WISH.waits, { work: list(waits) }) : "") +
     WISH.changed
   );

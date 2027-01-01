@@ -247,7 +247,8 @@ export const GUILD_STONE = {
   rising: "It’s becoming a guild. It’ll be ready in {time}",
   riseBuy: "Make a guild of it, and buy what’s missing",
   leads: {
-    builders: "A school can’t lead the building of walls, roads and canals. That takes a guild",
+    builders:
+      "A school can’t lead the building of walls and roads, or a canal that’s dug quickly. That takes a guild",
     boatmen: "A school can’t build a big boat. That takes a guild",
     woodcutters: "A school can’t cut timbers for a big boat. That takes a guild",
     soldiers: "A school can’t train new companies. That takes a guild",

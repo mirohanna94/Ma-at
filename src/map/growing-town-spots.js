@@ -1,17 +1,38 @@
-// Where the towns stand that grow out of what the pharaoh does (src/growing-towns/): beside a city, on a canal, at a mine, on a
-// soldiers' road and at the end of it. Worked out so that they keep clear of the river land, the roads, the woods and the hills.
+// Where the towns stand that grow out of what the pharaoh does (src/growing-towns/): beside a city, on a canal, at a mine, beside
+// a wood, on a soldiers' road and at the end of it. Worked out so that they keep clear of the river land, the roads, the woods and the hills.
 import { MINE_HILLS } from "./desert-spots.js";
 import { farFromCanals } from "./canal-lines.js";
 import { riverZ } from "./geography.js";
 import { freeLand, unevenness } from "./land-spots.js";
+import { FAR_WOOD_IDS, FAR_WOODS, farFromWoodRoads } from "./far-woods.js";
 import { SEAMS } from "./mine-spots.js";
 import { fieldEdge } from "./river-shape.js";
 import { roadMayPass } from "./road-lines.js";
-import { isDry } from "./waters.js";
+import { isDry, outInRedSea } from "./waters.js";
+import { WOODS } from "./wood-spots.js";
 
 // x, z, and how far the houses reach. A town beside a city stays small.
 const FAR = 3.15;
 const NEAR = 2.6;
+const BESIDE_TREES = 3.45;
+// Where a pool can be dug for a town that isn't on a canal, counted from the middle of it: on level ground beside the houses.
+const POOLS = {
+  "mine:first": [-4.3, -1.1],
+  "mine:copper": [-3.8, 2.2],
+  "mine:west": [4, 3],
+  "mine:near": [-5.4, 1.4],
+  "mine:thebes": [5.4, 1.4],
+  "mine:south": [-3.3, 3.3],
+  "mine:hills": [-4.6, 1.5],
+  "mine:kush": [0, 4.6],
+  "mine:far": [4.6, 1.5],
+  "stop:libya": [4.8, -1],
+  "stop:coast": [-1, 4.6],
+  "stop:kush": [-1, 4.6],
+  "fort:libya": [1, 4.6],
+  "fort:coast": [1, 4.6],
+  "fort:kush": [4.6, 1.5],
+};
 const PLACES = {
   "helper:0": [-9.8, 13.3, NEAR],
   "helper:1": [18.2, -8.5, NEAR],
@@ -31,9 +52,9 @@ const PLACES = {
   "mine:first": [41.6, 29.2, FAR],
   "mine:copper": [22, 27.1, FAR],
   "mine:west": [32.9, 30, FAR],
-  "mine:near": [57.9, 33.7, FAR],
-  "mine:thebes": [65.5, 32.8, FAR],
-  "mine:south": [72.5, 33.6, FAR],
+  "mine:near": [47.3, 32.1, 3.45],
+  "mine:thebes": [66.8, 31.8, 3.5],
+  "mine:south": [80, 32.2, FAR],
   "mine:hills": [88.5, 34, FAR],
   "mine:kush": [97.5, 31.5, FAR],
   "mine:far": [106.5, 28, FAR],
@@ -43,19 +64,29 @@ const PLACES = {
   "fort:libya": [-3.1, -42.8, FAR],
   "fort:coast": [-12.9, 42.5, FAR],
   "fort:kush": [105, 8.9, FAR],
+  ...Object.fromEntries(
+    Object.entries(FAR_WOODS).map(([wood, { town }]) => ["wood:" + wood, [...town, BESIDE_TREES]]),
+  ),
 };
 // The middle is kept for what the town is known by, and the street before it stays open.
 const MIDDLE = { wide: 0.95, deep: 0.8 };
 // A far town keeps ground beside the hall for the temple that its people build, with room to pray in front of it.
 const TEMPLE = { away: 1.72, wide: 0.98, back: 1.35, front: 1.5 };
 
+const FROM_THE_SEA = 0.9;
+
+const farTrees = FAR_WOOD_IDS.flatMap((wood) => WOODS[wood]);
+
 const hills = Object.values(SEAMS).flatMap((seam) =>
   MINE_HILLS.map(([along, away, wide]) => ({ x: seam.x + along, z: seam.z + away, wide: wide * 1.2 + 0.3 })),
 );
 const free = (x, z, atMine) =>
   isDry(x, z, 0.4) &&
+  outInRedSea(x, z) < -FROM_THE_SEA &&
   Math.abs(z - riverZ(x)) > fieldEdge(x) + 1 &&
   !roadMayPass(x, z, 0.6) &&
+  farFromWoodRoads(x, z) > 0.6 &&
+  !farTrees.some((tree) => Math.hypot(tree.x - x, tree.z - z) < 0.85) &&
   (atMine ? !hills.some((hill) => Math.hypot(hill.x - x, hill.z - z) < hill.wide) : freeLand(x, z, 0.3));
 
 function housesAround(middleX, middleZ, reach, atMine) {
@@ -101,7 +132,11 @@ function frontOf({ x, z, houses }) {
   for (let front = FURTHEST_FRONT; front > NEAREST_FRONT; front -= 0.15) {
     for (const wide of [WIDE_FRONT, NARROW_FRONT]) {
       const dry = [-1, -0.5, 0, 0.5, 1].every((along) =>
-        [0, 0.45].every((on) => farFromCanals(x + along * wide, z + front + on) > FROM_WATER),
+        [0, 0.45].every(
+          (on) =>
+            farFromCanals(x + along * wide, z + front + on) > FROM_WATER &&
+            outInRedSea(x + along * wide, z + front + on) < -FROM_THE_SEA / 2,
+        ),
       );
       const open =
         wide === NARROW_FRONT ||
@@ -115,15 +150,16 @@ function frontOf({ x, z, houses }) {
   return { front: NEAREST_FRONT, wide: NARROW_FRONT };
 }
 
-/** By the town's id: { x, z, side, houses, temple, front, wide }, with the houses in the order in which they are built. Only a town far from any
+/** By the town's id: { x, z, side, houses, temple, front, wide, pool }, with the houses in the order in which they are built. Only a town far from any
  * city has room for a temple. */
 export const GROWING_SPOTS = Object.fromEntries(
   Object.entries(PLACES).map(([id, [x, z, reach]]) => {
     const atMine = id.startsWith("mine:");
     const houses = housesAround(x, z, reach, atMine);
     const spot = { x, z, side: z > riverZ(x) ? 1 : -1, houses };
-    const whole = reach === FAR ? besideTemple(spot, atMine) : spot;
-    return [id, { ...whole, ...frontOf(whole) }];
+    const whole = reach >= FAR ? besideTemple(spot, atMine) : spot;
+    const pool = POOLS[id] && { x: x + POOLS[id][0], z: z + POOLS[id][1] };
+    return [id, { ...whole, ...frontOf(whole), pool }];
   }),
 );
 export const GROWING_IDS = Object.keys(GROWING_SPOTS);

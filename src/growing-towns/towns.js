@@ -8,12 +8,14 @@ import {
   growingStore,
   growingTown,
   growingTowns,
+  hasWater,
   isGrownCity,
   livingGrowingTowns,
   NEEDS_GOVERNOR,
   wayOf,
 } from "./store.js";
 import { templeGrows } from "./gods.js";
+import { diggingGoesOn } from "./water.js";
 import { busyGuild, housesPossible, isKeptAlive, paceOfTown } from "./ways.js";
 
 const USED_BEFORE = 3; // seasons that people have had a reason to stay before anybody builds a house
@@ -95,6 +97,8 @@ function townPassesSeason(id, town, report) {
   const goal = Math.max(
     governor ? Math.min(possible, roomIn(id)) : Math.min(possible, far ? WAITS_FOR_GOVERNOR : possible),
     governor ? Math.min(governor.stay, before) : 0,
+    // Nobody leaves because it's dry. They only stop sending for others.
+    far && !hasWater(id) && isKeptAlive(id) ? before : 0,
   );
   if (goal >= before) {
     const pace = paceOfTown(id) * (governor?.grows ?? 1) * (town.most > before + 1 ? COMES_BACK : 1);
@@ -103,6 +107,10 @@ function townPassesSeason(id, town, report) {
     town.size = Math.max(goal, before - (far ? SHRINKS.far : SHRINKS.helper));
   }
   town.most = Math.max(town.most, town.size);
+  const found = diggingGoesOn(id);
+  if (found) {
+    tell(found, 15);
+  }
   const passed = (step) => before < step && town.size >= step && town.told !== step;
   if (town.size < 1) {
     town.size = 0;

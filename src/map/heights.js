@@ -18,6 +18,7 @@ const LOW_PLACES = [
   ...DESERT_PLACES.map((place) => [place, 4.2]),
   ...Object.values(SETTLEMENT_SPOTS).map((place) => [place, 4]),
   ...Object.values(GROWING_SPOTS).map((place) => [place, 2.8, 1.5]),
+  ...Object.values(GROWING_SPOTS).flatMap(({ pool }) => (pool ? [[pool, 1.3, 1.5]] : [])),
   ...CAMPS.map((camp) => [camp, 2.6]),
   ...Object.values(WOODS).flatMap((trees) => trees.map((tree) => [tree, 1])),
   ...Object.values(FARM_SPOTS).flatMap((farms) => farms.map((farm) => [farm, 1.4])),

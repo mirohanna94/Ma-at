@@ -126,6 +126,11 @@ function passedOver({ town: id, liked, guest }) {
 
 onLater({ "growing-town-passed-over": passedOver });
 
+const MORE_FROM = {
+  grain: () => (state.grain += 6),
+  gold: () => bringGold(2),
+  acacia: () => (state.acacia = (state.acacia || 0) + 4),
+};
 /** When the pharaoh sends for the governor, from the town's window. */
 export function governorTalks(id) {
   const town = growingTown(id);
@@ -134,7 +139,7 @@ export function governorTalks(id) {
     return says(who, "calm", TALK.again, [{ t: TALK.againAnswer, f: () => null }]);
   }
   const words = TALKS[wayOf(id)];
-  const thing = wayOf(id) === "canal" ? "grain" : "gold";
+  const thing = { canal: "grain", wood: "acacia" }[wayOf(id)] ?? "gold";
   const settle = (act, mood, text) => () => {
     town.spoke = state.turn;
     act();
@@ -166,7 +171,7 @@ export function governorTalks(id) {
           sub: TALK.moreSub[thing],
           f: settle(
             () => {
-              thing === "grain" ? (state.grain += 6) : bringGold(2);
+              MORE_FROM[thing]();
               town.size = Math.max(1, town.size - LEAVE);
               doDeed(say(id, "You took more from {town}"), { wealth: 1, mercy: -1 });
             },
