@@ -226,10 +226,10 @@ function plan(id) {
   };
 }
 // The palms that stand on the island already, for as long as the town hasn't grown over them.
-function keepPalms({ trees, mayBeCity: isInside, coveredFrom }) {
+function keepPalms({ trees, yards, toPlan, mayBeCity: isInside, coveredFrom }) {
   ISLAND_PALMS.forEach(({ x, d, size }, i) => {
     const z = riverZ(x) + d;
-    if (isInside(x, z)) {
+    if (isInside(x, z) && !inAYard({ yards }, ...toPlan(x, z), 0.1)) {
       trees.push({ x, z, size: size * 1.8, turn: i, kind: i % 3, from: 0, until: coveredFrom(x, z) - 0.03 });
     }
   });
