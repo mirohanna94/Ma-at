@@ -50,6 +50,30 @@ Davies in 1965, Charles K. Wilkinson in 1986).
   BC, Public Domain), cut above the part that is broken off. They hold up a healed eye to the sun god as a beetle.
 - The frieze is that of the temple of Ptah.
 
+## The temple of Horus
+
+`horus_temple.py` makes `horus-temple.webp` and `wing.webp` in `src/assets/temple/`. No generative AI was used.
+
+- Horus is from a [copy of a wall in the tomb of Haremhab](https://www.metmuseum.org/art/collection/search/557795) (Met 23.2.86, by
+  Lancelot Crane, Public Domain). We took him away from the pharaoh whose hand he holds, turned him round and made the colours
+  stronger.
+- The wings of the sun are one wing of an [inlay of a falcon](https://www.metmuseum.org/art/collection/search/548439) (Met 26.7.991,
+  Public Domain), with its blue made brighter.
+- The pharaoh, his enemy and the frieze are those of the temple of Ptah.
+- The falcons are the golden god of Edfu (`tools/statues/gods.py`), in dark stone.
+
+## The temple of Bastet
+
+`bastet_temple.py` makes `src/assets/temple/bastet-temple.webp`. No generative AI was used.
+
+- The faces of Hathor, the buds and the band are from a [copy of a frieze in the tomb of
+  Senenmut](https://www.metmuseum.org/art/collection/search/544563) (Met 37.4.1, by Nina de Garis Davies, Public Domain).
+- The cat with the knife is the cat of the sun god, who kills the serpent, from a [copy of a tomb
+  painting](https://www.metmuseum.org/art/collection/search/548564) (Met 30.4.1, Public Domain).
+- The stone beside the way is a [stela of Apries](https://www.metmuseum.org/art/collection/search/553062) (Met 04.2.11, Public
+  Domain), who gives land to a goddess with the head of a lioness, here Bastet.
+- The cats are the golden goddess of Bubastis (`tools/statues/gods.py`), in bronze.
+
 ## The court menu
 
 The people carved in the court menu (`public/court/`) come from the same kind of copies, also marked Public Domain (CC0)

@@ -254,7 +254,8 @@ Yousef, about a clip of boats: "What's happening with the crazy shift in color o
 
 ## The other seven open too (2026-12-31)
 
-Yousef: "i think it's time to do the other cities". Two steps were agreed. The first is built and waits for a verdict, not live.
+Yousef: "i think it's time to do the other cities". Two steps were agreed. Yousef said to put it all in on 2027-01-01,
+after two more temples.
 
 - **Step one, built.** Bubastis, Herakleopolis, Hermopolis, Sais, Abydos, Edfu and Elephantine can be walked into like Memphis:
   paved streets, a stone quay, Egyptian gardens that can be moved, a market, and two yards that go to the town's own guilds.
@@ -270,3 +271,12 @@ Yousef: "i think it's time to do the other cities". Two steps were agreed. The f
   nobody looks.
 - Yousef on the first look: "Baboons need work" (2027-01-01). Sculpted again by `tools/statues/town_statues.py`, with the body of a
   real statue (Met 1971.51) and the mane of an older one (Cleveland 1988.154).
+  Yousef's answer to the new ones: "Yes" (2027-01-01).
+- Yousef, the same day: "Make 2 more temples then add it all". `src/art/temples-by-god.js` lists the kinds.
+  - Bastet's (`src/art/temple-of-joy.js`), for gods of joy and of the home: low and open, water on both sides and trees around
+    it, as Herodotus saw it, columns with the face of Hathor, painted cats and two great cats of bronze.
+  - Horus's (`src/art/temple-of-the-sky.js`), for gods of the sky and of the pharaoh: the highest gate, a sun with wings over the
+    door, tall masts and two great falcons of dark stone.
+- The palms nearest to these temples are gone, because they hid the statues, and people walk round the statues.
+- The gods of Herakleopolis, Sais and Elephantine still have the plain gate. Each could take one of the kinds that are there, or
+  get its own.

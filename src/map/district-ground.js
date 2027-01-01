@@ -89,8 +89,19 @@ export function layOutDistricts(plan, yards, kindsOfHouse, shrines = null) {
     return yard ? { ...plot, district: yard.side, kind: kindsOfHouse + (plot.kind % BARE) } : plot;
   });
   // Old palms and young ones, and not a row of the same.
+  // The great statues stand before the temple, and nobody would see them behind the palms of the way there. In Memphis there are
+  // none, and its palms keep their numbers, because saved games have moved some of them.
+  const hidesStatues = ({ x, z }) => {
+    const [u, v] = plan.toPlan(x, z);
+    return (
+      yards !== YARDS.mem &&
+      Math.abs(u) < plan.templeFront / 4 &&
+      v > plan.templeFront * 0.33 &&
+      v < plan.templeFront
+    );
+  };
   made.trees = plan.trees
-    .filter(isClear)
+    .filter((tree) => isClear(tree) && !hidesStatues(tree))
     .map((tree, i) => ({ ...tree, size: tree.size * (0.7 + 0.85 * ((i * 0.618) % 1)) }));
   // The ground is trodden under the markets and round the yards too, also where nobody has built a house.
   made.groundReached = (u, v) => {

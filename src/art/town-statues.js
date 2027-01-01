@@ -1,7 +1,7 @@
 // The stone statues that cities put up for themselves, each after a real one. tools/statues/town_statues.py makes the models.
 import { Color } from "three";
 import { unpackFigure } from "./gods.js";
-import { material } from "./shapes.js";
+import { addMesh, material } from "./shapes.js";
 import { wearDown } from "./worn.js";
 import { TOWN_STATUES_MODEL } from "../assets/town-statues-model.js";
 
@@ -30,7 +30,14 @@ export const statueLook = wearDown(
 );
 /** A statue whose top, `from` this high, has another colour than its stone. */
 export function statueInTwoColours(name, { stone, top, from }) {
-  const shape = unpackFigure(TOWN_STATUES_MODEL[name], 0, new Color("#5a4634")).part(0);
+  return inTwoColours(unpackFigure(TOWN_STATUES_MODEL[name], 0, new Color("#5a4634")).part(0), {
+    stone,
+    top,
+    from,
+  });
+}
+/** The same for a shape of your own. */
+export function inTwoColours(shape, { stone, top = stone, from = Infinity }) {
   const { position, color } = shape.attributes;
   const shade = new Color();
   const [low, high] = [new Color(stone), new Color(top)];
@@ -39,4 +46,13 @@ export function statueInTwoColours(name, { stone, top, from }) {
     color.setXYZ(i, shade.r, shade.g, shade.b);
   }
   return shape;
+}
+
+/** A pair of great statues on both sides of the way into a temple. `size` is how much bigger than usual the temple is. */
+export function addGiants(group, shape, at, size) {
+  // The size is in the shape, because everything that is being built is stretched to its full height (great-city.js).
+  const big = shape.clone().scale(...Array(3).fill(at.size * size));
+  for (const side of [-1, 1]) {
+    addMesh(big, statueLook, side * at.x * size, 0, at.z * size, 0, group);
+  }
 }

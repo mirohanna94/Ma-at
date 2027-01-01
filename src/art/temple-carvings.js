@@ -23,7 +23,13 @@ const look = new MeshStandardMaterial({
 
 const fadedLook = look.clone();
 fadedLook.opacity = 0.72;
-const looksOfGods = { ptah: [look, fadedLook], thoth: [look.clone()] };
+const looksOfGods = {
+  ptah: [look, fadedLook],
+  thoth: [look.clone()],
+  horus: [look.clone()],
+  bastet: [look.clone()],
+  wing: [look.clone()],
+};
 
 /** `pictures` has one for each of looksOfGods. */
 export function hangCarvings(pictures) {
@@ -95,17 +101,19 @@ export function towerPictures({ z, width, height, depth }, ofPtah = true) {
   return { places, spots };
 }
 
-export function carvingsOn(group, gates, ofPtah) {
+/** `god` is "ptah" or "horus", who have a picture of this kind. Without one the gates have only the frieze and the pharaoh. */
+export function carvingsOn(group, gates, god, size = 1) {
   hangOn(
     group,
-    gates.map((gate) => towerPictures(gate, ofPtah)),
-    look,
+    gates.map((gate) => towerPictures(gate, Boolean(god))),
+    looksOfGods[god ?? "ptah"][0],
+    size,
   );
 }
 
-/** Flat pieces of the picture of a god: [{ at: [x0, y0, x1, y1], z, from: [left, top, right, bottom] }], where `from` is in dots of
+/** Flat pieces of a picture in looksOfGods: [{ at: [x0, y0, x1, y1], z, from: [left, top, right, bottom] }], where `from` is in dots of
  * the picture, which is 1024 each way. A piece is turned round if its right is left of its left. */
-export function piecesOn(group, god, pieces) {
+export function piecesOn(group, name, pieces, size = 1) {
   const all = pieces.map(({ at: [x0, y0, x1, y1], z, from: [left, top, right, bottom] }) => {
     const corners = [
       [x0, y0, left, bottom],
@@ -120,14 +128,15 @@ export function piecesOn(group, god, pieces) {
       spots: corners.flatMap(([, , u, v]) => [u / 1024, 1 - v / 1024]),
     };
   });
-  hangOn(group, all, looksOfGods[god][0]);
+  hangOn(group, all, looksOfGods[name][0], size);
 }
 
-function hangOn(group, all, material) {
+function hangOn(group, all, material, size) {
   const shape = new BufferGeometry();
   const flat = (name) => all.flatMap((one) => one[name]);
   shape.setAttribute("position", new Float32BufferAttribute(flat("places"), 3));
   shape.setAttribute("uv", new Float32BufferAttribute(flat("spots"), 2));
+  shape.scale(size, size, size);
   shape.computeVertexNormals();
   const mesh = addMesh(shape, material, 0, 0, 0, 0, group);
   mesh.castShadow = false;

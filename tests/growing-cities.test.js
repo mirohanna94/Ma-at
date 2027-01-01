@@ -56,8 +56,8 @@ test("nobody's way through a city goes through a house, and there are people fro
   cityPlans.forEach((plan, index) => {
     const { id } = CITY_SPOTS[index];
     const { ways, isFree } = waysThrough(plan);
-    // The town on the island is the smallest.
-    const least = id === "ele" ? 8 : 12;
+    // These begin with the fewest houses.
+    const least = ["abd", "ele", "sai"].includes(id) ? 8 : 12;
     assert.ok(ways.filter(({ from }) => from < SMALLEST).length >= least, `${id} begins without people`);
     const goals = new Set(ways.map(({ goal }) => goal));
     for (const goal of ["temple", "river"]) {

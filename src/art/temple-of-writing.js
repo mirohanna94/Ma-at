@@ -2,8 +2,9 @@
 // where the god is carved, a court, and a house of scrolls behind it. Its front is at +z, and it stands on the same ground as
 // the small temple in great-temple.js.
 import { ball, column, cornice, GOLD, LIMEWASH, sloping } from "./city-parts.js";
-import { addMesh, box, cylinder, placeShape } from "./shapes.js";
-import { statueInTwoColours, statueLook } from "./town-statues.js";
+import { box, cylinder, placeShape } from "./shapes.js";
+import { piecesOn } from "./temple-carvings.js";
+import { addGiants, statueInTwoColours } from "./town-statues.js";
 
 const PAVING = "#ecd5a6";
 const BRICK = "#e6c48d";
@@ -52,25 +53,14 @@ const moon = (y, z) => [
 // The great baboons of hard brown stone that sat before his temple, with a golden moon on their heads.
 const QUARTZITE = "#ab8765";
 const BABOONS_AT = { x: 0.7, z: 1.32, size: 2.1 };
-let baboonShape;
-export function addBaboons(group, size) {
-  baboonShape ??= statueInTwoColours("baboon", { stone: QUARTZITE, top: GOLD, from: 0.595 });
-  for (const side of [-1, 1]) {
-    const one = addMesh(
-      baboonShape,
-      statueLook,
-      side * BABOONS_AT.x * size,
-      0,
-      BABOONS_AT.z * size,
-      0,
-      group,
-    );
-    one.scale.setScalar(BABOONS_AT.size * size);
-  }
+let baboon;
+function giants(group, size) {
+  baboon ??= statueInTwoColours("baboon", { stone: QUARTZITE, top: GOLD, from: 0.595 });
+  addGiants(group, baboon, BABOONS_AT, size);
 }
 
 /** What stands in front of it, in the measures of the temple. */
-export const beforeWriting = () => [
+const before = () => [
   // The black pillar of the scribes: a pen case set on end, with its two cakes of ink.
   box(0.14, 0.95, 0.08, "#2b211c", 1.62, 0, 1.1),
   ball(0.042, RED, 1.59, 0.8, 1.145, 1, 1, 0.4),
@@ -78,7 +68,7 @@ export const beforeWriting = () => [
 ];
 
 /** What stands of it: boxes and columns, as in great-temple.js. */
-export function templeOfWriting(stone) {
+function build(stone) {
   const roof = PORCH.high + 0.16;
   const middle = (PORCH.front + PORCH.back) / 2;
   const deep = PORCH.front - PORCH.back;
@@ -131,7 +121,7 @@ const BABOONS = [450, 280, 1010, 665];
 const FRIEZE = [44, 14, 976, 250];
 
 /** The god on both ends of the porch, looking at the door, and his baboons greeting the sun over it. */
-export function carvingsOfWriting() {
+function carvings() {
   const front = PORCH.front + 0.1;
   const high = 1.22;
   const wide = (high * (THOTH[2] - THOTH[0])) / (THOTH[3] - THOTH[1]);
@@ -155,3 +145,14 @@ export function carvingsOfWriting() {
     })),
   ];
 }
+
+/** One of the kinds in temples-by-god.js. */
+export const ofWriting = {
+  size: { small: 1, great: 1.25 },
+  build,
+  before,
+  adorn(group, size) {
+    giants(group, size);
+    piecesOn(group, "thoth", carvings(), size);
+  },
+};

@@ -429,12 +429,15 @@ function buildTempleOf(plan, stage) {
 // one is only taken down when the walls around it are high, so the gods are never without a house.
 const TEMPLE_TAKES = 0.026;
 const TEMPLE_ROWS = 24;
-// Its gate, in the measurements of src/art/great-temple.js. The temple of Abydos has steps instead.
+// Its gate, in the measurements of src/art/great-temple.js. Some gods have a temple of their own kind, and the
+// ids are of the cities that those gods come from. Osiris, from Abydos, has steps.
 const GATES = {
   small: { wide: 3.2, deep: 0.5, high: 1.9, z: 0 },
   great: { wide: 4, deep: 0.62, high: 2.5, z: 0 },
-  steps: { wide: 3, deep: 1.2, high: 1.4, z: -1.2 },
-  writing: { wide: 4.5, deep: 1.3, high: 1.8, z: -0.5 },
+  abd: { wide: 3, deep: 1.2, high: 1.4, z: -1.2 },
+  hrm: { wide: 4.5, deep: 1.3, high: 1.8, z: -0.5 },
+  bub: { wide: 3.1, deep: 1.2, high: 1.9, z: -0.4 },
+  edf: { wide: 4.2, deep: 0.7, high: 2.75, z: 0 },
 };
 const templeBuilt = ({ temples }, stage, size) =>
   stage ? clamp((size - temples[stage].from) / TEMPLE_TAKES, 0, 1) : 1;
@@ -477,8 +480,7 @@ export function templeBeingBuilt({ plan, temple, size }) {
   }
   const { small, size: scale } = plan.temples[temple.stage];
   const [mesh] = temple.group.children;
-  const gate =
-    GATES[{ abd: "steps", hrm: "writing" }[CITY_SPOTS[temple.god].id] ?? (small ? "small" : "great")];
+  const gate = GATES[CITY_SPOTS[temple.god].id] ?? GATES[small ? "small" : "great"];
   const rows = Math.ceil((TEMPLE_ROWS * gate.high) / highest(mesh.geometry));
   const s = plan.templeSize * scale;
   const { x, z } = plan.toMap(0, plan.templeFront);
