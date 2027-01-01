@@ -5,8 +5,9 @@ import movesList from "../assets/people/moves.json";
 import shapes from "../assets/people/shapes.bin";
 import shapesList from "../assets/people/shapes.json";
 import skin from "../assets/people/skin.webp";
-import temple from "../assets/temple/ptah-temple.webp";
+import ptah from "../assets/temple/ptah-temple.webp";
+import thoth from "../assets/temple/thoth-temple.webp";
 
 export const peopleFiles = { marks, moves, movesList, shapes, shapesList, skin };
-// The carvings on the temple of Ptah (tools/carve-walls/ptah_temple.py).
-export const templePicture = temple;
+// The carvings on the temples of Ptah and of Thoth (tools/carve-walls/ptah_temple.py and thoth_temple.py).
+export const templePictures = { ptah, thoth };

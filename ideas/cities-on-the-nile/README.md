@@ -262,5 +262,9 @@ Yousef: "i think it's time to do the other cities". Two steps were agreed. The f
   `src/ui/inside-cities.js` works out the signs and the camera from the plan, so a new city only needs its yards.
 - The yards take ground near the landing, so the smallest towns begin with fewer houses than before, Sais with 16.
 - The gates of the temples show the frieze and the pharaoh. Ptah himself is only on the walls of Memphis.
-- **Step two, not begun.** Temples by type of god, about ten for about thirty gods, going with the god that a city has now and not
+- **Step two, begun with Thoth's.** Temples by type of god, about ten for about thirty gods, going with the god that a city has now and not
   with the city, since a city may change its god. Thoth's at Hermopolis first. Then a landmark or two for each city.
+- Thoth's (`src/art/temple-of-writing.js`): no gate with towers, but a deep porch of thick columns, as Hermopolis really had later,
+  with great baboons before it, a moon on top and a house of scrolls behind. Any city that turns to him gets it, and Hermopolis
+  loses it if it turns to another. A first rough look, no verdict yet. The change isn't seen being built yet: it happens while
+  nobody looks.

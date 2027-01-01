@@ -23,13 +23,21 @@ const look = new MeshStandardMaterial({
 
 const fadedLook = look.clone();
 fadedLook.opacity = 0.72;
+const looksOfGods = { ptah: [look, fadedLook], thoth: [look.clone()] };
 
-export function hangCarvings(picture) {
+/** `pictures` has one for each of looksOfGods. */
+export function hangCarvings(pictures) {
+  for (const god in looksOfGods) {
+    hang(pictures[god], looksOfGods[god]);
+  }
+}
+
+function hang(picture, looks) {
   new TextureLoader().load(picture, (texture) => {
     texture.colorSpace = SRGBColorSpace;
     texture.anisotropy = 8;
     texture.wrapS = MirroredRepeatWrapping;
-    for (const one of [look, fadedLook]) {
+    for (const one of looks) {
       one.map = texture;
       one.visible = true;
       one.needsUpdate = true;
@@ -88,25 +96,54 @@ export function towerPictures({ z, width, height, depth }, ofPtah = true) {
 }
 
 export function carvingsOn(group, gates, ofPtah) {
-  const all = gates.map((gate) => towerPictures(gate, ofPtah));
+  hangOn(
+    group,
+    gates.map((gate) => towerPictures(gate, ofPtah)),
+    look,
+  );
+}
+
+/** Flat pieces of the picture of a god: [{ at: [x0, y0, x1, y1], z, from: [left, top, right, bottom] }], where `from` is in dots of
+ * the picture, which is 1024 each way. A piece is turned round if its right is left of its left. */
+export function piecesOn(group, god, pieces) {
+  const all = pieces.map(({ at: [x0, y0, x1, y1], z, from: [left, top, right, bottom] }) => {
+    const corners = [
+      [x0, y0, left, bottom],
+      [x1, y0, right, bottom],
+      [x1, y1, right, top],
+      [x0, y0, left, bottom],
+      [x1, y1, right, top],
+      [x0, y1, left, top],
+    ];
+    return {
+      places: corners.flatMap(([x, y]) => [x, y, z]),
+      spots: corners.flatMap(([, , u, v]) => [u / 1024, 1 - v / 1024]),
+    };
+  });
+  hangOn(group, all, looksOfGods[god][0]);
+}
+
+function hangOn(group, all, material) {
   const shape = new BufferGeometry();
   const flat = (name) => all.flatMap((one) => one[name]);
   shape.setAttribute("position", new Float32BufferAttribute(flat("places"), 3));
   shape.setAttribute("uv", new Float32BufferAttribute(flat("spots"), 2));
   shape.computeVertexNormals();
-  const mesh = addMesh(shape, look, 0, 0, 0, 0, group);
+  const mesh = addMesh(shape, material, 0, 0, 0, 0, group);
   mesh.castShadow = false;
   mesh.userData.isCarving = true;
+  mesh.userData.painted = material;
 }
 
 /** The painters come when the walls stand: `share` goes from 0 to 1 while they work. */
 export function showCarvings(mesh, share) {
+  const { painted } = mesh.userData;
   mesh.visible = share > 0;
-  if (share < 1 && mesh.material === look) {
-    mesh.material = look.clone();
+  if (share < 1 && mesh.material === painted) {
+    mesh.material = painted.clone();
   }
   if (share === 1) {
-    mesh.material = look;
+    mesh.material = painted;
   } else {
     mesh.material.opacity = share;
   }

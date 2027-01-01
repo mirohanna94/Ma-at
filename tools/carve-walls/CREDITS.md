@@ -40,6 +40,16 @@ Davies in 1965, Charles K. Wilkinson in 1986).
   14.6.213, Public Domain). The sketch has only outlines. The colours are the ones usual for him, and were added by us.
 - The pharaoh and his enemy are those of the wall `smiting-kush`, and the frieze is that of the wall `horus`.
 
+## The temple of Thoth
+
+`thoth_temple.py` makes `src/assets/temple/thoth-temple.webp`. No generative AI was used.
+
+- Thoth is cut out of a [painted wooden panel](https://www.metmuseum.org/art/collection/search/550791) (Met 96.4.4, about 680 to
+  670 BC, Public Domain), in the colours that he was given there. We drew his outline again and lit him as a low relief.
+- The two baboons are a [relief of their own](https://www.metmuseum.org/art/collection/search/549700) (Met 66.99.73, 400 to 200
+  BC, Public Domain), cut above the part that is broken off. They hold up a healed eye to the sun god as a beetle.
+- The frieze is that of the temple of Ptah.
+
 ## The court menu
 
 The people carved in the court menu (`public/court/`) come from the same kind of copies, also marked Public Domain (CC0)

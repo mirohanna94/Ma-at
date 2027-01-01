@@ -141,6 +141,32 @@ export const OTHER_CITY_VIEWS = {
   }),
 };
 
+/** The temples that look like their gods. */
+export const TEMPLES_BY_GOD = {
+  id: "temples-by-god",
+  group: "cities",
+  name: "Temples by the kind of god",
+  forms: [
+    ["Thoth, from the landing", 0.2, 4, 6.4, 0.34, 0.26],
+    ["Thoth, close by", 0.2, 5, 4.4, 0.3, 0.16],
+  ].map(([name, u, v, d, el, side]) => {
+    const index = CITY_SPOTS.findIndex(({ id }) => id === "hrm");
+    return {
+      name,
+      set: () =>
+        grownWith(
+          index,
+          ["papyrus", "scribes"].filter((trade) => TRADE_IDS.includes(trade)),
+        ),
+      at() {
+        const { x, z } = cityPlans[index].toMap(u, v);
+        return [x, z];
+      },
+      ...{ d, el, az: cityPlans[index].facing + side },
+    };
+  }),
+};
+
 // ---- The clip that shows Memphis: arriving, a hall that is going up, and a quarter at work ----
 
 const ease = (share) => share * share * (3 - 2 * share);
