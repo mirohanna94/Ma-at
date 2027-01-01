@@ -68,6 +68,52 @@ they are, and is never the same as that of the reign before:
 The stones and ribbons are in the pharaoh's own colour. Real crowns with horns, feathers and suns are the model for the priest's; the
 rest is made up. The portraits have the same looks, except the wife's, which was cut from a real picture and stays as it is.
 
+## A palette instead of one colour (rough, 2026-12-31)
+
+Asked for: the pharaoh picks a favourite palette, not one colour, so that the flavour can change in many ways, from four or five that may have
+existed back then. Picture: `five-palettes-rough.jpg`. Each has a pattern of its own from the same place, painted by
+`src/art/palette-friezes.js` on the gate cloths, the columns, along the walls of the rooms, on the river cloths and at the soldiers' camps. Colours
+were sampled from the museum pictures and then made fresher, because the real ones have faded or gone brown.
+
+| Palette | Taken from | Pattern |
+| --- | --- | --- |
+| The marsh | Geese in the tomb of Nefermaat and Itet at Meidum, Dynasty 4 ([Met copy 31.6.8](https://www.metmuseum.org/art/collection/search/544531)) | geese among reeds |
+| The jewellers | Pectoral of Sithathoryunet, Dynasty 12: gold, carnelian, lapis, turquoise ([Met 16.1.3](https://www.metmuseum.org/art/collection/search/544232)) | drops of stone, as in a collar |
+| The old palace | Ceiling outside the bedroom of Amenhotep III at Malqata, Dynasty 18, found lying face up ([Met 11.215.451](https://www.metmuseum.org/art/collection/search/544502)) | running spirals and rosettes |
+| The tomb painters | Tomb of Nefertari, Dynasty 19 ([Met copy 30.4.142](https://www.metmuseum.org/art/collection/search/557811)) | stars over bundled reeds |
+| The coffin makers | The yellow coffins of Thebes, mostly Dynasty 21, the time of the game ([Met 25.3.183](https://www.metmuseum.org/art/collection/search/548265); [Museo Egizio on their yellow](https://facesrevealed.museoegizio.it/section/The-Project/The-Yellow-Coffins)) | lotus and suns |
+| The oldest pyramid | Glazed tiles from the rooms under the pyramid of Djoser, Dynasty 3 ([Met 48.160.1](https://www.metmuseum.org/art/collection/search/543904)) | rows of small tiles, each a different blue |
+| The old pots | A jar painted with boats, about 3500 to 3300 BC, before there were pharaohs ([Met 36.1.121](https://www.metmuseum.org/art/collection/search/547296)) | a boat with its cabins and oars |
+| The garden | Flowers of glaze from Amarna, Dynasty 18 ([broad collar, Met 40.2.5](https://www.metmuseum.org/art/collection/search/549199); [lotus, Met 26.7.967](https://www.metmuseum.org/art/collection/search/548302)) | open lotus flowers and daisies |
+| The feathered coffins | Coffins painted like wings, Thebes, Dynasty 17 ([Lady Rini, Met 12.181.299](https://www.metmuseum.org/art/collection/search/544788)) | rows of feathers |
+| The tent | Ceiling of the tomb of Qenamun, Dynasty 18 ([Met copy 30.4.97](https://www.metmuseum.org/art/collection/search/557676)) | zigzags with flowers between them |
+
+Made up: that a pharaoh chose between them. The patterns are drawn anew and simplified. Purple is only an accent, in the garden.
+Saved games with one of the five old colours get the nearest palette.
+
+### Two to choose from, and ten in all (rough, 2027-01-01)
+
+Asked for: a player with a favourite would always pick it, so should the palettes alternate? Agreed on 2027-01-01: the player still chooses, but
+only from two, and who the pharaoh is decides which two. The last pharaoh's palette is never one of them, so every reign looks different, and
+nobody can keep the old one any more. Five more palettes were asked for at the same time. Picture: `ten-palettes-rough.jpg`.
+
+Each palette suits one end of one slider: brave the old pots, timid the old palace, gentle the marsh, harsh the feathered coffins, devout the tomb
+painters, doubting the oldest pyramid, generous the tent, grasping the jewellers, open the garden, guarded the coffin makers. There is some luck in
+it, and palettes of the last four pharaohs come up less often. The two stay the same for the whole reign. Which palette suits whom is a
+pick that nobody has approved yet.
+
+### Plain and fine (rough, 2026-12-31)
+
+Asked for: don't hide the palettes behind the painters. Every pharaoh can have one, and the painters make a prettier version of it.
+Picture: `plain-and-fine-rough.jpg`.
+
+- A few seasons into every reign, the man who whitewashes the kitchens offers to do the walls for nothing. It comes out plain: thin colours,
+  a pattern that wanders, runs, a patch, one of the two signs, and no hem.
+- Extra gold for the painters (three seasons of it) brings the royal painter, who has seen it and asks to do it again. The pharaoh can
+  take the same palette, the other of the two, or keep it as it is. Then everything is painted anew while the pharaoh watches.
+- A pharaoh whose painters are ready first gets the fine one at once.
+- Towns that love the pharaoh hang up the plain cloth too, and get the fine one after the palace has it.
+
 The colours, prices, seasons and the four crowns are picks that nobody has approved yet. The blue crown and the two crowns are
 modelled on paintings and statues, because no real one is known to have survived.
 

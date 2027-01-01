@@ -1,4 +1,4 @@
-// Every word about the pharaoh's colour and the crowns.
+// Every word about the pharaoh's palette and the crowns.
 export const EXTRA = {
   title: "A little extra gold for",
   painters: ["The painters", "{gold} now, and again at every new year"],
@@ -7,74 +7,160 @@ export const EXTRA = {
 };
 
 export const COLOUR_NAMES = {
-  blue: "blue",
-  green: "green",
-  red: "red",
-  yellow: "yellow",
-  purple: "purple",
+  geese: "the colours of the marsh",
+  jewels: "the jewellers’ colours",
+  palace: "the colours of the old palace",
+  tomb: "the tomb painters’ colours",
+  coffins: "the coffin makers’ colours",
+  tiles: "the colours of the oldest pyramid",
+  boats: "the colours of the old pots",
+  garden: "the colours of the garden",
+  feathers: "the colours of the feathered coffins",
+  tent: "the colours of the tent",
 };
 
 export const PAINTER = {
   role: "The royal painter",
   first:
-    "You’ve been sending us gold that nobody made you send, Pharaoh, so I’ve brought you what it was spent on. These are five pots, and there’s nothing in them but colour. I’d like you to choose the one that is yours. We’ll paint your house with it, and dye the cloth to match, so that people who can’t read your name will still know whose house it is.",
+    "You’ve been sending us gold that nobody made you send, Pharaoh, so I’ve brought you what it was spent on. We went and looked at what people painted before us, and we copied it on to boards, and there are boards all over the workshop now. I’ve brought you two. They’re the ones that made me think of you, and I didn’t ask myself why. Choose one, and we’ll paint your house like that, and dye the cloth to match, so that people who can’t read your name will still know whose house it is.",
   again:
-    "I mixed the {old} for the pharaoh before you, and it’s still on every wall here. It has lasted well. But you’ve been walking past somebody else’s colour since the day you were crowned, so I’ve brought the five pots again, and I’d like to know which one is yours.",
+    "The pharaoh before you chose {old}, and they’re still on every wall here. They’ve lasted well. But you’ve been walking past somebody else’s choice since the day you were crowned, so I’ve brought two boards that made me think of you, and I’d like to know which one is yours.",
   asks: [
     {
+      t: "Why these two?",
+      text: "Because I’ve watched you, Pharaoh. You walk past my ladder every morning. I can’t say it better than that. If I could, I wouldn’t need the paint.",
+    },
+    {
       t: "Which one would you choose?",
-      text: "I’ve had blue under my fingernails since I was nine years old, Pharaoh, and my wife says that she can find me in the dark by the smell of it. So don’t ask me. I’d choose blue to paint with, and any of the others to look at.",
+      text: "I’ve had blue under my fingernails since I was nine years old, Pharaoh, and my wife says that she can find me in the dark by the smell of it. So don’t ask me. I’d choose whichever has the least blue in it, and then I’d miss it.",
+    },
+    {
+      t: "Why can’t I have all the colours?",
+      text: "You can, Pharaoh. My son painted a board like that when he was six. We’ve hung it up at home, and I look at it every day, because I’m his father.",
     },
     {
       t: "Who will ever see it, besides my family?",
       text: "Everybody who carries something to your door, to begin with. And cloth travels. If there’s a town that’s fond of you, then somebody there will ask me for a few lengths of it to hang up by the river, and I won’t be able to stop them, because I’ll be too proud.",
     },
   ],
-  // What is said about each pot, and what the painter answers when it's chosen.
-  pots: {
-    blue: [
-      "Blue.",
-      "Sand, copper and ash, baked for a day and a night",
-      "Nobody digs this out of the ground, Pharaoh. We make it in the fire, and one batch in three comes out grey, and then nobody in the workshop speaks until supper. I’ll start with the doorposts.",
+  // What is said about each board, and what the painter answers when it's chosen.
+  boards: {
+    geese: [
+      "The one with the geese.",
+      "Grey, green and brown, from a tomb older than the great pyramids",
+      "My apprentice cried when he saw those geese, Pharaoh. He’d walked for nine days, and he’d expected something bigger. They’re quiet colours, and you won’t notice them on the first morning. But the man who mixed them had really looked at a goose, and in a few weeks you’ll begin to see it.",
     ],
-    green: [
-      "Green.",
-      "Ground from the stone that copper comes out of",
-      "It’s the colour of everything that comes up after the flood, so nobody will ever have to ask you what you mean by it. It darkens as it gets older. I’m telling you now, so that you don’t send for me in ten years and ask what I did wrong.",
+    jewels: [
+      "The one like a necklace.",
+      "Deep blue, turquoise, red and gold",
+      "That’s the jewellers’ board, and they’ll never let me forget it. They get their blue from a stone that comes on a donkey from the end of the world. We bake ours out of sand and copper, and one batch in three comes out grey, and then nobody in the workshop speaks until supper. From where you’ll be standing, Pharaoh, you won’t be able to tell.",
     ],
-    red: [
-      "Red.",
-      "Red earth, from the desert behind Aswan",
-      "You know what the priests will say. It’s the colour of the desert, and of Seth, and scribes use it for bad days. But soldiers like to stand under it, and it doesn’t fade, Pharaoh. There’s red on walls that were painted before anybody had thought of the pyramids.",
+    palace: [
+      "The one with the spirals.",
+      "Pale blue and soft red, from a palace that has fallen in",
+      "There’s a pharaoh’s house across the river, or there was. The roof is lying on the floor now, with the painted side up, and the goats walk about on it. I lay down next to his bedroom to copy that piece. It’s a house for somebody who slept well, Pharaoh. I hope that it helps.",
     ],
-    yellow: [
-      "Yellow.",
-      "A poisonous stone that shines, brought from far away",
-      "It’s as near to gold as a brush can get. I’ll do the high parts myself, because whoever grinds it mustn’t lick their fingers, and I have two boys who lick their fingers.",
+    tomb: [
+      "The white one with the stars.",
+      "Every colour we have, on white",
+      "My family has painted tombs for longer than anybody can count. One of them painted a queen’s, and he wasn’t supposed to say what was in it, so he only told his son, and his son only told his. I’ve never seen it. If I’ve got the green wrong, there’s one person who’d know, and she isn’t going to complain.",
     ],
-    purple: [
-      "Purple.",
-      "Red root over blue leaf, and dyed twice",
-      "I hoped that you’d pick that one, and I was afraid of it too. There’s no stone in the world that gives it. We have to dye the cloth blue, and dry it, and dye it again in red, and I’ll have to find a way to lay it on plaster that nobody has shown me. Give me a few weeks before you look closely.",
+    coffins: [
+      "The yellow one.",
+      "Yellow like gold, with red and green in every corner",
+      "Everybody in Thebes wants to be buried in that yellow now, Pharaoh, because it’s as near to gold as a brush can get. I didn’t know whether to bring it. But then I thought, why should people have to wait until they’re dead? I’ll do the high parts myself, because whoever grinds the yellow mustn’t lick their fingers, and I have two boys who lick their fingers.",
+    ],
+    tiles: [
+      "The one like water.",
+      "Blue-green and white, from under the oldest pyramid of all",
+      "There are rooms down there that are covered in little tiles, thousands of them, and every one came out of the fire a different blue. I don’t believe that they meant it to happen. I think they opened the oven, and looked, and decided not to say anything. We’ll have to work hard, Pharaoh, to be that careless.",
+    ],
+    boats: [
+      "The one with the boats.",
+      "Dark red on the colour of clay, from before there were pharaohs",
+      "A farmer dug up a pot behind his house, and it had that on it. He wanted to know who had ruled when it was made, and I asked everybody, and nobody had. There wasn’t any pharaoh yet, and somebody sat down and painted a boat with twenty oars. I’ve put in all twenty. You can count them.",
+    ],
+    garden: [
+      "The one with the lotus flowers.",
+      "Green, white and a little purple, from a city that people don’t talk about",
+      "I’m not going to say where I saw that, Pharaoh, because the man who built the place isn’t supposed to have existed. There’s only sand and broken walls there now. But they’d made flowers out of glass and clay, and they’re all still open. It’s the only garden I know that doesn’t need a gardener.",
+    ],
+    feathers: [
+      "The dark one.",
+      "Black-green and red, from coffins that are painted like wings",
+      "My grandmother’s people were buried in those. There were strangers ruling in the north then, and there wasn’t much gold in Thebes, or much of anything. So they painted wings round their dead with what they had, and it came out dark. It makes me stand up straighter, Pharaoh. You may find that people talk more quietly in the corridors.",
+    ],
+    tent: [
+      "The one with the zigzags.",
+      "Wine red and orange, from a ceiling that is painted like a tent",
+      "A steward had his tomb painted like that, so that he could lie under a tent for ever, with the flap open and guests on their way. You can’t be sad under it. I’ve tried, when my mother-in-law was ill. We’ll begin where you eat, Pharaoh, and you’d better tell the kitchens that there will be more people.",
     ],
   },
+  // When somebody from the house has painted it already.
+  sawIt:
+    "I’ve seen what was done to your walls while we were busy, Pharaoh. I walked past it yesterday with my eyes shut, and I had to be led. The colours are right, I’ll say that. Somebody chose well. But one of the birds has three legs. We’ve got the pigments now, and the time, and I’d like to ask you, as politely as I can, to let us do it again.",
+  whoDidIt: {
+    t: "The man who did it worked hard.",
+    text: "I know he did, Pharaoh. I went to see him. He told me that he’d done the last wall by lamplight, because he didn’t want you to wake up to half of it. I’ve asked him to grind for us. He’s got good wrists, and he shouldn’t be left alone with a brush.",
+  },
+  properly: "Do it again, and do it properly.",
+  another: "Yes, but I’d like the other one this time.",
+  likesIt: "I like it as it is.",
+  leftIt:
+    "Then it stays, Pharaoh, and I’ll tell the others that it was meant. I may ask for the other staircase, from now on.",
   keep: "Leave the walls as they are.",
-  kept: "Then I’ll put the lids back on, Pharaoh. They keep for a long time, if nobody opens them to look. Send some gold again next year and I’ll take it that you’re still thinking.",
-  keepOld: "Keep the {old}. I grew up with it.",
-  keptOld:
-    "I hoped that you might say that. There are some places by the stairs where children’s hands have worn it away, and I think that two of the hands were yours. I’ll touch it up everywhere else.",
+  kept: "Then I’ll wrap the boards up again, Pharaoh. They’ll keep. Send some gold again next year and I’ll take it that you’re still thinking.",
+};
+
+// Somebody from the house, who comes to every new pharaoh. He does it for nothing, and it's never quite straight.
+export const HOUSE_PAINTER = {
+  role: "The man who whitewashes the kitchens",
+  first:
+    "I do the kitchens, Pharaoh, and the wall behind the ovens every spring. I’ve been looking at the front of your house, and there’s nothing on it that says who lives here. I’m not a painter. But I’ve got brushes, and I’ve got whatever is left at the bottom of other people’s pots, and I’ve seen some fine things on walls in my life and tried to remember them. If you tell me which of these two you like, I’ll do my best.",
+  again:
+    "I do the kitchens, Pharaoh. The pharaoh before you had {old} on these walls, and I thought that you might like your own. I’m not a painter. But I’ve got brushes, and I’ve got whatever is left at the bottom of other people’s pots. If you tell me which of these two you like, I’ll do my best.",
+  asks: [
+    {
+      t: "Will it look like the real ones?",
+      text: "From the river it will, Pharaoh, if you’re in a boat, and the boat is moving.",
+    },
+    {
+      t: "Who does it properly?",
+      text: "The painters in the artisans’ workshop. They’d want gold for it, and more than once, and then they’d want to be left alone for a year. When you see what they do, you understand it. I had to sit down once in front of a duck.",
+    },
+  ],
+  answers: {
+    geese:
+      "I like that one too. I can do the back of a goose and I can do the front of a goose, and I’ll have to see what happens where they meet.",
+    jewels:
+      "That’s a lot of blue, Pharaoh, and blue is what people don’t leave in their pots. I’ll put chalk in it. It may come out more like the sky than like the stone.",
+    palace: "Spirals. All right. I’ll start each one in the middle and stop when I meet the next one.",
+    tomb: "That one has every colour in it, so if I run out of one I can go on with another. I’ll count the stars’ points as I go, but I can’t promise you five.",
+    coffins:
+      "That’s the yellow that they put on coffins. I can’t get that, but there’s a bank of yellow earth behind the donkey sheds, and I’ve always thought that it was too good for donkeys.",
+    tiles:
+      "I’ll never get that blue. But I’ve noticed, Pharaoh, that if you look at any wall for long enough in the sun, and then shut your eyes, it’s blue.",
+    boats:
+      "I can do boats. My brother has one. It hasn’t got that many oars, and it’s got a hole in it, but I know what it ought to look like.",
+    garden:
+      "Flowers are good, because nobody can tell you that a flower is wrong. I’ll mix the purple out of grape skins, and I’ll do that part last, in case it smells.",
+    feathers:
+      "That’s mostly soot, Pharaoh, and I’ve got more soot than anybody in Egypt. I’ve been scraping it off your ceilings for twenty years. I knew that it would be good for something.",
+    tent: "Up and down, up and down, all the way round the house. I’ll need somebody to tell me when I’m back at the beginning.",
+  },
+  kept: "That’s all right, Pharaoh. White is good too. I do a very good white.",
 };
 
 export const COLOUR_NOTES = {
-  chosen: "The painters have begun to paint the palace {colour}. It’s the pharaoh’s own colour now.",
-  hung: "People in {city} have hung {colour} cloth along the river, because it’s the pharaoh’s colour. Nobody asked them to.",
-  down: "The {colour} cloth is gone from the river front at {city}. Nobody will say who took it down.",
+  chosen: "The painters have begun to paint the palace in {colour}. They’re the pharaoh’s own now.",
+  hung: "People in {city} have hung cloth in {colour} along the river, because the pharaoh chose them. Nobody asked them to.",
+  down: "The cloth in {colour} is gone from the river front at {city}. Nobody will say who took it down.",
 };
 
 // In the window about a city.
 export const ON_THE_QUAY = {
-  yours: "Your {colour} hangs along the river here.",
-  old: "They still hang the {colour} of a pharaoh who ruled before you.",
+  yours: "Cloth in your own colours hangs along the river here.",
+  old: "They still hang {colour}, which a pharaoh before you chose.",
 };
 
 export const CROWN_NAMES = {
