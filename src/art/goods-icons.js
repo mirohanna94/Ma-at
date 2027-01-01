@@ -212,3 +212,19 @@ export function goodsIcon(thing) {
   return holder;
 }
 export const ICON_NAMES = Object.keys(PICTURES);
+
+// The same pictures for a canvas, such as the scribe's scrolls. They have to be fetched before anything is drawn with them.
+const FOR_CANVAS = {};
+const BIG = 128; // so that they stay sharp on a scroll that lies close
+export const pictureOf = (thing) => FOR_CANVAS[thing];
+export const fetchPictures = () =>
+  Promise.all(
+    ICON_NAMES.map(async (thing) => {
+      const filter = BRUSH.slice(BRUSH.indexOf("<filter"), BRUSH.indexOf("</svg>"));
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${BIG}" height="${BIG}" viewBox="0 0 48 48" stroke="${INK}" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">${filter}<g filter="url(#painted)">${PICTURES[thing]}</g></svg>`;
+      const image = new Image();
+      image.src = "data:image/svg+xml," + encodeURIComponent(svg);
+      await image.decode();
+      FOR_CANVAS[thing] = image;
+    }),
+  );

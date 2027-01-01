@@ -199,35 +199,25 @@ function resultOf(job) {
     ...(cost ? [bad(inUnits(cost))] : []),
   ];
 }
-// What a job eats and brings, the most important first, for the red ink. `more` is a group that isn't there yet.
-const FITS = 44; // letters, on the two lines beside the signs
-export function comesTo(job, more = null, nobodyYet = more !== null) {
-  const look = () => {
-    const lines = resultOf(job)
-      .filter(({ text, kind }, index) => (index ? text.length <= FITS : kind || job !== "scrolls"))
+// What a job eats, in sacks, and what comes of it, the most important first. `more` is a group that isn't there yet.
+export function outcomeOf(job, more = null, nobodyYet = more !== null) {
+  const look = () => ({
+    sacks: inHundreds(eats(job)) * 100,
+    lines: resultOf(job)
       .filter(({ text }) => !nobodyYet || text !== SHOP_WORDS.stay) // first what they would bring in
-      .sort((one, other) => RANK[one.kind] - RANK[other.kind])
-      .map(({ text }) => text.replace(/^\+(\d)/, "+$1"))
-      // Papyrus is worth what it buys, so that has to fit in as well.
-      .map((text) => (job === "scrolls" ? text.replace(/( rolls) a season$/, "$1") : text));
-    const use = lines[0]?.startsWith("+") ? goodFor(job) : "";
-    return [
-      COMES_TO.eats + ` ${inHundreds(eats(job))} ${COIL}`,
-      ...lines.flatMap((text, index) => (index || !use ? [text] : [text, use])),
-    ];
-  };
-  return more === null ? look().slice(0, 4) : withCrew(more, job, look).slice(0, 3);
+      .sort((one, other) => RANK[one.kind] - RANK[other.kind]),
+    use: goodFor(job),
+    left: leftNow() * 100,
+  });
+  return more === null ? look() : withCrew(more, job, look);
 }
 // What an ordinary group would bring in, for work that nobody does yet, so that you know it before you pick anybody up.
 export function wouldBring(job) {
   const ready = groups().filter((crew) => !isMarching(crew) && !cannotGo(crew, job));
   const somebody = ready.find((crew) => !jobOf(crew)) ?? ready[0];
-  if (somebody === undefined) {
-    return [];
-  }
-  const look = () =>
-    resultOf(job).some(({ kind }) => kind === "gain") ? comesTo(job, null, true).slice(1, 3) : [];
-  return withCrew(somebody, job, look);
+  return somebody === undefined
+    ? { sacks: oneEats(job) * 100, lines: [], use: "" }
+    : outcomeOf(job, somebody);
 }
 // What the scroll says that a mine brings, when the vizier has written down only some of the people who are there.
 export function claimOf(job) {

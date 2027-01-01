@@ -4,6 +4,7 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { byId, make } from "../lib/dom.js";
+import { fetchPictures } from "../art/goods-icons.js";
 import { lendForNow } from "../rules/placed-by-pharaoh.js";
 import { planNow, pharaohSent } from "../rules/vizier-plan.js";
 import { state } from "../rules/state.js";
@@ -31,6 +32,7 @@ import {
   harvestOf,
   isLost,
   isMarching,
+  jobName,
   jobOf,
   nameOf,
   partOf,
@@ -57,6 +59,8 @@ import {
   page,
   pictures,
   redBox,
+  drawIcon,
+  exactly,
   redInk,
   homeSpot,
   jobSpot,
@@ -66,8 +70,8 @@ import {
   UNIT,
 } from "./sheet.js";
 import { sound, startSounds } from "./sound.js";
-import { ASK_AWAY, BUTTONS, HINTS, KEY, WHAT_TO_SEE } from "./text.js";
-import { explain, greeting, wishes, wishFor } from "./vizier.js";
+import { ASK_AWAY, BUTTONS, HINTS, KEY, WARNING, WHAT_TO_SEE } from "./text.js";
+import { explain, greeting, warning, wishes, wishFor } from "./vizier.js";
 import { CITIES } from "../text/cities.js";
 
 const { smoothstep } = THREE.MathUtils;
@@ -409,6 +413,27 @@ function hangTag() {
   const half = tag.offsetWidth / 2 + 6;
   x = THREE.MathUtils.clamp(x, half, innerWidth - half);
   tag.style.transform = `translate(${Math.round(x)}px, ${Math.round(y - (narrow ? 30 : 38))}px) translate(-50%, -100%)`;
+}
+// What a job's numbers mean in words, on a slip beside the pointer. On a phone you touch the work instead.
+let told = null; // { job, held }
+function tellExactly(job, { clientX, clientY }) {
+  const slip = $("worktip");
+  if (told?.job !== job || told.held !== held) {
+    told = { job, held };
+    slip.replaceChildren(
+      make("b", "", jobName(job)),
+      ...exactly(job, held).map(({ text, kind }) => make("p", kind || "", inTheirNames(text))),
+    );
+  }
+  slip.hidden = false;
+  const [wide, tall] = [slip.offsetWidth, slip.offsetHeight];
+  const x = clientX + 22 + wide < innerWidth ? clientX + 22 : Math.max(6, clientX - 22 - wide);
+  const y = THREE.MathUtils.clamp(clientY - tall / 2, 6, Math.max(6, innerHeight - tall - 6));
+  slip.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+}
+function stopTelling() {
+  told = null;
+  $("worktip").hidden = true;
 }
 // The heap of one city can be on a patch of its own, so that you see it get smaller or bigger.
 let heapOf = null;
@@ -925,8 +950,10 @@ async function giveOrder(crew, job, lent) {
   await dip();
   if (job !== null) {
     result.lay(scrolls[open], redBox(job));
-    for (const { text, at } of redInk(job)) {
-      await inkWords(result, text, at, RED);
+    for (const ink of redInk(job)) {
+      await inkWords(result, ink.text, ink.at, ink.colour);
+      drawIcon(result.ctx, ink);
+      result.texture.needsUpdate = true;
     }
   }
   // What stood at their place is struck out, and what they do now is written there.
@@ -1175,7 +1202,22 @@ async function rollAll(share) {
   await Promise.all([work(left, -1, [CITIES_SCROLL, 0]), work(right, 1, narrow ? [1, 3, 2] : [3, 2, 1])]);
 }
 // Rolls them all up and closes each with clay.
+// The vizier counsels against orders that will leave people hungry, and you can still seal them. Gives back whether you do.
+export async function vizierAgrees() {
+  const text = showing && !sealed ? warning() : "";
+  if (!text) {
+    return true;
+  }
+  stopTelling();
+  const answer = await hear({ who: "vizier", mood: "worried", text }, WARNING.answers);
+  if (answer === 1) {
+    hear({ who: "vizier", mood: "calm", text: WARNING.changing }, []);
+    goesOut(2600);
+  }
+  return answer === 0;
+}
 export async function sealScrolls() {
+  stopTelling();
   while (busy) {
     hurry = true;
     await frame();
@@ -1257,6 +1299,7 @@ function sealAt({ index, x, y }) {
 }
 let last = 0; // the work you were on before you stepped back
 function tap(event) {
+  stopTelling();
   if (guided) {
     return;
   }
@@ -1319,6 +1362,7 @@ function tap(event) {
     const crew = sealAt(hit);
     if (crew === undefined) {
       say(HINTS.pickFirst);
+      tellExactly(job, event);
     } else {
       pickUp(crew);
     }
@@ -1333,6 +1377,7 @@ function listen() {
     }
     start = null;
   });
+  $("papyri").addEventListener("pointerleave", (event) => event.pointerType === "mouse" && stopTelling());
   $("papyri").addEventListener("pointermove", (event) => {
     if (event.pointerType === "mouse") {
       const hit = !busy && !sealed && !guided && touched(event);
@@ -1341,6 +1386,13 @@ function listen() {
       if (crew != null || pointed) {
         pointed = crew == null ? null : { crew, x: event.clientX, y: event.clientY };
         dirty = true;
+      }
+      const work = hit && crew == null && !asking && hit.index !== CITIES_SCROLL;
+      const job = work ? jobAt(hit.index, hit.y) : null;
+      if (job) {
+        tellExactly(job, event);
+      } else {
+        stopTelling();
       }
     }
   });
@@ -1547,6 +1599,7 @@ export function prepareRoom() {
 }
 async function setUp() {
   await Promise.all([
+    fetchPictures(),
     ...["papyrus.webp", "floor.webp", "palette.webp", "closing.webp", MURAL].map(loadPicture),
     getFile("strokes.json").then(async (answer) => setSigns(await answer.json())),
     document.fonts.load("20px Hand"),
@@ -1608,6 +1661,7 @@ export async function enterRoom(given, whenChanged) {
   cameIn = planNow().came === state.turn || Math.random() < NOBODY_COMES;
   $("work").classList.remove("shown-round");
   $("visitor").hidden = $("sealkey").hidden = $("sealtag").hidden = true;
+  stopTelling();
   narrow = null;
   showing = true;
   walking = false;
@@ -1650,6 +1704,7 @@ export function leaveRoom() {
   waiting.length = 0;
   hurry = busy;
   $("sealtag").hidden = true;
+  stopTelling();
 }
 // Something else has changed what is on the scrolls: more people, a new guild, or what the trades are for.
 export async function refreshRoom() {

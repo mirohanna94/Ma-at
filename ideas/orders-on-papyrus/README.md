@@ -26,13 +26,20 @@ give are always the same, so nothing gives away whether you're right.
   you've shamed somebody who did nothing. Then you decide.
 - **Execute with no trial:** it frightens the court, and only months later do you hear whether you were right.
 
-## Making it less cluttered (proposed, 2027-01-01)
+## Making it less cluttered (second idea chosen, 2027-01-01)
 
-Yousef asked for the work page to be less cluttered, and for ideas. None of these is built or approved.
+Yousef asked for the work page to be less cluttered, and for ideas. They chose the second one only.
 
 1. Only work that somebody does is written out. The rest is one quiet line of names, and touching a name opens it.
 2. Icons and numbers in place of sentences, as on the tablet at the top. The words come when you touch a place.
 3. The vizier's page first: what changes this season in a few lines, to seal at once. The scrolls open only to change something.
+
+They asked for three more things. Each job keeps a sentence that says what it is. Pointing at a job gives the exact implications
+in words (a phone: touch the job). And a plan that will starve people is counselled against, but you can go ahead with it.
+
+Built as a rough version: the numbers and sentences are in `src/scribe/sheet.js` (`redInk`, `exactly`), the words in
+`src/scribe/text.js`, and the vizier's warning in `src/scribe/vizier.js` (`warning`). The vizier warns whenever the grain runs out
+before the harvest, and never lies about that, whoever they are. There's no warning in the childhood lessons or the first morning.
 
 ## Why
 
