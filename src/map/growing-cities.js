@@ -3,7 +3,7 @@
 // that the pharaoh may build is in the way.
 import { cityLots, cityMiddle, ISLAND_CITY } from "./city-lots.js";
 import { HOUSE_SIZE, KINDS_OF_HOUSE, LARGEST, planCity } from "./city-plan.js";
-import { layOutDistricts, shrinesOf, yardsOf } from "./district-ground.js";
+import { inAYard, layOutDistricts, shrinesOf, yardsOf } from "./district-ground.js";
 import { CITY_SPOTS, riverZ, stretchX, WORK_SPOTS } from "./geography.js";
 import { thebes } from "./great-city.js";
 import { gardensOf } from "./town-gardens.js";
@@ -60,7 +60,7 @@ const LOOKS = {
     tint: "#ffe9d8",
     edge: 0.4,
   },
-  abd: { squares: [[4.4, 3.4, 1.4, 1, 8]], wide: 8, deep: 17, templeShare: 0.5, tint: "#f6e6c6", edge: 0.4 },
+  abd: { squares: [[5.9, 3.4, 1.4, 1, 8]], wide: 8, deep: 17, templeShare: 0.5, tint: "#f6e6c6", edge: 0.4 },
   sai: { squares: [[3.8, 2.8, 1.5, 1, 8]], wide: 9, deep: 11, templeShare: 0.44, tint: "#efdcb8", edge: 0.6 },
   edf: {
     squares: [[4.4, 3, 1.7, 1.1, 12]],
@@ -120,7 +120,7 @@ const isOnIsland = ({ x, z }, room) => fromIslandShore(x, z - riverZ(x)) > room;
 
 // There is less ground on the island than on the bank where Elephantine was, so it has the same number of places, nearest to the
 // temple first.
-function lotsOnTheIsland(statues, buildings, toMap, T) {
+function lotsOnTheIsland(statues, buildings, toMap, T, yards) {
   const taken = [];
   const places = [];
   for (let v = 1.2; v < 9; v += 0.45) {
@@ -134,6 +134,7 @@ function lotsOnTheIsland(statues, buildings, toMap, T) {
       ([u, v]) =>
         Math.abs(u) > (v > 3.6 * T ? 3.7 * T + 1 : 0.95 * T + room) &&
         isOnIsland(toMap(u, v), room * HOUSE_SIZE + 0.2) &&
+        !inAYard({ yards }, u, v, room - 0.15) &&
         taken.every(([a, b, other]) => Math.abs(a - u) >= room + other || Math.abs(b - v) >= room + other),
     );
     if (!found) {
@@ -152,13 +153,17 @@ function lotsOnTheIsland(statues, buildings, toMap, T) {
 // temple now stands on move to the side of it.
 function keptLots(index, toPlan, toMap, T) {
   const taken = [];
+  const yards = yardsOf(CITY_SPOTS[index].id);
   const beside = ({ x, z }, room) => {
     let [u, v] = toPlan(x, z);
     v = Math.max(v, 1.2);
     const way = u < 0 ? -1 : 1;
     const least = v > 3.6 * T ? 3.7 * T + 1 : 0.95 * T + room;
     u = way * Math.max(Math.abs(u), least);
-    while (taken.some(([a, b, other]) => Math.abs(a - u) < room + other && Math.abs(b - v) < room + other)) {
+    while (
+      inAYard({ yards }, u, v, room - 0.15) ||
+      taken.some(([a, b, other]) => Math.abs(a - u) < room + other && Math.abs(b - v) < room + other)
+    ) {
       u += way * 0.4;
     }
     taken.push([u, v, room]);
@@ -166,7 +171,7 @@ function keptLots(index, toPlan, toMap, T) {
   };
   const { buildings, statues } = cityLots(index);
   if (index === ISLAND_CITY.index) {
-    return lotsOnTheIsland(statues.length, buildings.length, toMap, T);
+    return lotsOnTheIsland(statues.length, buildings.length, toMap, T, yards);
   }
   return {
     statues: statues.map((lot) => beside(lot, 0.55)),
@@ -221,10 +226,10 @@ function plan(id) {
   };
 }
 // The palms that stand on the island already, for as long as the town hasn't grown over them.
-function keepPalms({ trees, mayBeCity: isInside, coveredFrom }) {
+function keepPalms({ trees, yards, toPlan, mayBeCity: isInside, coveredFrom }) {
   ISLAND_PALMS.forEach(({ x, d, size }, i) => {
     const z = riverZ(x) + d;
-    if (isInside(x, z)) {
+    if (isInside(x, z) && !inAYard({ yards }, ...toPlan(x, z), 0.1)) {
       trees.push({ x, z, size: size * 1.8, turn: i, kind: i % 3, from: 0, until: coveredFrom(x, z) - 0.03 });
     }
   });

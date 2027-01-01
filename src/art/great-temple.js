@@ -9,6 +9,7 @@ import { godShapes, goldenLook } from "./gods.js";
 import { addMesh, box, builtMaterial, stoneMaterial } from "./shapes.js";
 import { world } from "./stage.js";
 import { carvingsOn } from "./temple-carvings.js";
+import { KINDS_OF_TEMPLE } from "./temples-by-god.js";
 import { aged } from "./worn.js";
 import { chance } from "../lib/chance.js";
 import { HOUSE_SIZE } from "../map/city-plan.js";
@@ -138,21 +139,28 @@ function smallTemple(stone, carved) {
 
 const shapes = {};
 const STONES = [STONE, "#f1e6cc", "#e2a78f"];
-// `kind` is "small" or "great". The temple of one of the other cities has that city's own things in front of it: `city` is its id.
-export function buildTemple(kind, number = 0, city = "wst") {
+// `kind` is "small" or "great", and `city` the id of the city it stands in, which decides its stone. `god` is the id of the city that its
+// god comes from: what the temple looks like and what stands in front of it go with the god.
+export function buildTemple(kind, number = 0, city = "wst", god = city) {
   const own = city !== "wst";
   const carved = yardsOf(city).length > 0;
-  const name = kind + (kind === "small" ? number % 3 : "") + (own ? city : "");
+  const name = kind + (kind === "small" ? number % 3 : "") + (own ? city + god : "");
+  const ofItsGod = KINDS_OF_TEMPLE[god];
   if (!shapes[name]) {
     const stone = own ? CITY_LOOKS[city].stone : STONES[number % 3];
-    const parts =
-      kind === "small"
-        ? city === "abd"
+    const parts = ofItsGod
+      ? resized(ofItsGod.build(stone), ofItsGod.size[kind], 0)
+      : kind === "small"
+        ? god === "abd"
           ? stepsOfOsiris()
           : smallTemple(stone, carved)
         : greatTemple(carved);
     if (own) {
-      parts.push(...inFront(city, kind === "small" ? 1.5 : 1.9));
+      parts.push(
+        ...(ofItsGod && carved
+          ? resized(ofItsGod.before(), ofItsGod.size[kind], 0)
+          : inFront(god, kind === "small" ? 1.5 : 1.9)),
+      );
     }
     // A town that you walk into has a landing and paving of its own (stone-quay.js).
     if (!carved && (own || kind === "great")) {
@@ -174,8 +182,10 @@ export function buildTemple(kind, number = 0, city = "wst") {
   if (trees) {
     addMesh(trees, builtMaterial, 0, 0, 0, 0, group).userData.isTree = true;
   }
-  if (carved) {
-    carvingsOn(group, kind === "small" ? SMALL_GATES : GREAT_GATES);
+  if (carved && ofItsGod) {
+    ofItsGod.adorn(group, ofItsGod.size[kind]);
+  } else if (carved && god !== "abd") {
+    carvingsOn(group, kind === "small" ? SMALL_GATES : GREAT_GATES, god === "mem" ? "ptah" : null);
   }
   return group;
 }

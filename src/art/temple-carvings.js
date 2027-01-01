@@ -23,13 +23,27 @@ const look = new MeshStandardMaterial({
 
 const fadedLook = look.clone();
 fadedLook.opacity = 0.72;
+const looksOfGods = {
+  ptah: [look, fadedLook],
+  thoth: [look.clone()],
+  horus: [look.clone()],
+  bastet: [look.clone()],
+  wing: [look.clone()],
+};
 
-export function hangCarvings(picture) {
+/** `pictures` has one for each of looksOfGods. */
+export function hangCarvings(pictures) {
+  for (const god in looksOfGods) {
+    hang(pictures[god], looksOfGods[god]);
+  }
+}
+
+function hang(picture, looks) {
   new TextureLoader().load(picture, (texture) => {
     texture.colorSpace = SRGBColorSpace;
     texture.anisotropy = 8;
     texture.wrapS = MirroredRepeatWrapping;
-    for (const one of [look, fadedLook]) {
+    for (const one of looks) {
       one.map = texture;
       one.visible = true;
       one.needsUpdate = true;
@@ -40,55 +54,105 @@ export function hangCarvings(picture) {
 const FOOT = 0.2; // as a share of the height of the tower, above the painted bands
 const TOP = 0.96;
 
+// Which parts of the picture: [from, to] across and up, in the picture and on the tower. Other gods than Ptah have no carvings of
+// their own yet, so their temples only show the frieze and the pharaoh.
+const WHOLE = [{ across: [0, 1], up: [0, 1], at: [0, 1] }];
+const WITHOUT_HIM = [
+  { across: [0, 1], up: [0.74, 1], at: [0, 1] },
+  { across: [0.33, 1], up: [0, 0.74], at: [0.165, 0.835] },
+];
+
 /** Where the picture goes on both towers of a gate: { places, spots }. Ptah stands next to the door, so one side is turned round. */
-export function towerPictures({ z, width, height, depth }) {
+export function towerPictures({ z, width, height, depth }, ofPtah = true) {
   // The same measures as pylon() in city-parts.js.
   const gap = 0.2 + width * 0.03;
   const tower = (width - gap) / 2;
   const lean = height * 0.045;
   const long = Math.min((TOP - FOOT) * height, tower - lean * 2 - 0.04);
   const low = FOOT * height;
+  const parts = ofPtah ? WHOLE : WITHOUT_HIM;
   const places = [];
   const spots = [];
   for (const side of [-1, 1]) {
     const middle = side * (gap / 2 + tower / 2);
-    const corner = (across, up) => {
+    const corner = (part, right, top) => {
+      const up = part.up[top];
+      const across = part.at[side > 0 ? right : 1 - right];
+      const shown = part.across[side > 0 ? right : 1 - right];
       const y = low + up * long;
-      places.push(middle + (across - 0.5) * long, y, z + depth / 2 - (lean * y) / height + 0.006);
-      spots.push(side > 0 ? across : 1 - across, up);
+      places.push(
+        middle + (side > 0 ? across - 0.5 : 0.5 - across) * long,
+        y,
+        z + depth / 2 - (lean * y) / height + 0.006,
+      );
+      spots.push(shown, up);
     };
-    [
-      [0, 0],
-      [1, 0],
-      [1, 1],
-      [0, 0],
-      [1, 1],
-      [0, 1],
-    ].forEach(([across, up]) => corner(across, up));
+    for (const part of parts) {
+      [
+        [0, 0],
+        [1, 0],
+        [1, 1],
+        [0, 0],
+        [1, 1],
+        [0, 1],
+      ].forEach(([right, top]) => corner(part, right, top));
+    }
   }
   return { places, spots };
 }
 
-export function carvingsOn(group, gates) {
-  const all = gates.map(towerPictures);
+/** `god` is "ptah" or "horus", who have a picture of this kind. Without one the gates have only the frieze and the pharaoh. */
+export function carvingsOn(group, gates, god, size = 1) {
+  hangOn(
+    group,
+    gates.map((gate) => towerPictures(gate, Boolean(god))),
+    looksOfGods[god ?? "ptah"][0],
+    size,
+  );
+}
+
+/** Flat pieces of a picture in looksOfGods: [{ at: [x0, y0, x1, y1], z, from: [left, top, right, bottom] }], where `from` is in dots of
+ * the picture, which is 1024 each way. A piece is turned round if its right is left of its left. */
+export function piecesOn(group, name, pieces, size = 1) {
+  const all = pieces.map(({ at: [x0, y0, x1, y1], z, from: [left, top, right, bottom] }) => {
+    const corners = [
+      [x0, y0, left, bottom],
+      [x1, y0, right, bottom],
+      [x1, y1, right, top],
+      [x0, y0, left, bottom],
+      [x1, y1, right, top],
+      [x0, y1, left, top],
+    ];
+    return {
+      places: corners.flatMap(([x, y]) => [x, y, z]),
+      spots: corners.flatMap(([, , u, v]) => [u / 1024, 1 - v / 1024]),
+    };
+  });
+  hangOn(group, all, looksOfGods[name][0], size);
+}
+
+function hangOn(group, all, material, size) {
   const shape = new BufferGeometry();
   const flat = (name) => all.flatMap((one) => one[name]);
   shape.setAttribute("position", new Float32BufferAttribute(flat("places"), 3));
   shape.setAttribute("uv", new Float32BufferAttribute(flat("spots"), 2));
+  shape.scale(size, size, size);
   shape.computeVertexNormals();
-  const mesh = addMesh(shape, look, 0, 0, 0, 0, group);
+  const mesh = addMesh(shape, material, 0, 0, 0, 0, group);
   mesh.castShadow = false;
   mesh.userData.isCarving = true;
+  mesh.userData.painted = material;
 }
 
 /** The painters come when the walls stand: `share` goes from 0 to 1 while they work. */
 export function showCarvings(mesh, share) {
+  const { painted } = mesh.userData;
   mesh.visible = share > 0;
-  if (share < 1 && mesh.material === look) {
-    mesh.material = look.clone();
+  if (share < 1 && mesh.material === painted) {
+    mesh.material = painted.clone();
   }
   if (share === 1) {
-    mesh.material = look;
+    mesh.material = painted;
   } else {
     mesh.material.opacity = share;
   }

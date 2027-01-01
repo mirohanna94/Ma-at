@@ -22,6 +22,7 @@ import { lookThroughTheDoor, scribeIsOpen } from "./ui/scribe-visit.js";
 import { setUpStart } from "./ui/start-game.js";
 import { setUpTitle, titleOpen } from "./ui/title-wall.js";
 import { loadWallsEarly } from "./ui/wall-picture.js";
+import { offerGardensNearby } from "./ui/move-gardens.js";
 import { senetTable, setUpTurnButtons } from "./ui/turn.js";
 import { setUpQuay } from "./ui/quay-view.js";
 import { setUpWorkersSheet } from "./ui/workers-sheet.js";
@@ -45,6 +46,7 @@ function loop(now) {
     drawFrame(seconds);
     lookThroughTheDoor();
     positionLabels();
+    offerGardensNearby();
   }
   requestAnimationFrame(loop);
 }
